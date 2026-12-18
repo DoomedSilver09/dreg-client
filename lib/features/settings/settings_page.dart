@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_info.dart';
 import '../../core/links.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/password_dialogs.dart';
+import '../auth/session.dart';
 import '../auth/unofficial_notice.dart';
 import 'settings.dart';
 import 'update.dart';
@@ -16,6 +18,7 @@ class SettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
+    final session = ref.watch(sessionProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
@@ -68,6 +71,15 @@ class SettingsPage extends ConsumerWidget {
               subtitle: Text(_languageName(l10n, settings.languageCode)),
               onTap: () => _pickLanguage(context, ref, settings.languageCode),
             ),
+            if (session != null && !session.isDemo) ...[
+              _Header(l10n.settingsAccount),
+              ListTile(
+                leading: const Icon(Icons.password),
+                title: Text(l10n.passwordChangeTitle),
+                subtitle: Text(session.account.username),
+                onTap: () => _changePassword(context, ref, session),
+              ),
+            ],
             _Header(l10n.settingsUpdates),
             SwitchListTile(
               secondary: const Icon(Icons.system_update_outlined),
@@ -184,6 +196,23 @@ class SettingsPage extends ConsumerWidget {
 }
 
 /// Keeps the list readable on wide windows.
+Future<void> _changePassword(
+  BuildContext context,
+  WidgetRef ref,
+  Session session,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final done = AppLocalizations.of(context).passwordChanged;
+  final newPassword = await showChangePasswordDialog(
+    context,
+    auth: session.auth,
+    username: session.account.username,
+  );
+  if (newPassword == null) return;
+  await ref.read(sessionProvider.notifier).passwordChanged(newPassword);
+  messenger.showSnackBar(SnackBar(content: Text(done)));
+}
+
 class _Centered extends StatelessWidget {
   const _Centered({required this.child});
 

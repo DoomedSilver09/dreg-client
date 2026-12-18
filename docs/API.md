@@ -10,6 +10,8 @@ Unofficial, reverse-engineered. The server can change at any time — parse defe
   The old client saw this "unexpected logout" often even with a fresh session
   (parallel requests, clock skew?) and only retried a re-login at most once a
   minute to avoid loops.
+- **HTTP redirect variant:** handled the same way if a `3xx` with a `Location`
+  containing `/login` ever shows up (the client does not follow redirects).
 - **Roles:** unless noted, endpoints are the student/parent views
   (`isStudentOrParent = 1`). Teacher endpoints are not known yet.
 
@@ -27,10 +29,16 @@ Synthetic example responses for every documented endpoint live in
 | POST | `api/auth/login` | `{"username","password"}` (+ `"two_factor"`) | Response: `loggedIn` (bool); on failure `error` = `two_factor_needed` / `two_factor_wrong` / `password_expired`, plus `message`. |
 | GET | `/v2/` | – | HTML page; inline JS holds the user config, see below. |
 | GET | `logout` | – | Logout. |
-| POST | `api/auth/extendSession` | `{"lastAction": <unix seconds>}` | Response: `forceLogout` (bool), `newExpiration` (unix seconds). The old client called it ~25 s before the expected auto-logout. |
-| POST | `api/auth/setNewPassword` | `{"username","oldPassword","newPassword"}` | Change (expired) password. Response has `error`/`message` on failure. |
-| POST | `/api/auth/resetPassword` (**no** `/v2/`) | `{"email","username"}` | Request reset mail. |
-| POST | `/api/auth/setNewPassword` (**no** `/v2/`) | `{"username":"","token","email","oldPassword":"","newPassword"}` | Reset with token from mail. |
+| POST | `api/auth/extendSession` | `{"lastAction": <unix seconds>}` | Response: `forceLogout` (bool), `newExpiration` (unix seconds). The old client called it ~25 s before the expected auto-logout. dreg-client calls it within the last minute before expiry, and only if the user tapped or scrolled since the last call (an idle app lets the session expire). |
+| POST | `api/auth/setNewPassword` | `{"username","oldPassword","newPassword"}` | Change password (also after `password_expired`). Response has `error`/`message` on failure. Used by the sign-in page and Settings → Account. |
+| POST | `/api/auth/resetPassword` (**no** `/v2/`) | `{"email","username"}` | Request reset mail. Response: `message` on success, `error` + `message` on failure. |
+| POST | `/api/auth/setNewPassword` (**no** `/v2/`) | `{"username":"","token","email","oldPassword":"","newPassword"}` | Reset with token from mail. Not used by dreg-client: the mail link opens the website. |
+| GET | `logout` | – | Ends the session server-side. dreg-client calls it on sign-out and when switching accounts, then drops its cookies. |
+
+Two-factor: a login with `two_factor` that is wrong answers
+`error: "two_factor_wrong"`. Silent re-login after an expired session is not
+possible for two-factor accounts (it would need a new code); the app then
+returns to the sign-in page.
 
 ### Inline config in `GET /v2/`
 
@@ -77,10 +85,10 @@ Response of `dashboard`: list of days.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
-| POST | `?semesterWechsel=<1\|2>` | – | Switch semester before grade calls (server-side state!). |
+| POST | `?semesterWechsel=<1\|2>` | – | Switch semester before grade calls (server-side state!). Answers with the HTML home page, not JSON. dreg-client serialises the switch with the following grade call so two semesters never interleave. |
 | POST | `api/student/all_subjects` | `{"studentId"}` | `studentId` = `currentUserId`. |
 | POST | `api/student/subject_detail` | `{"studentId","subjectId"}` | Grades incl. cancelled ones, observations, absences of one subject. |
-| POST | `api/student/entry/getGrade` | `{"gradeId"}` | Details of a cancelled grade. |
+| POST | `api/student/entry/getGrade` | `{"gradeId"}` | Details of a cancelled grade. Not used by dreg-client yet: `subject_detail` already carries `cancelled`, `cancelledTimeStamp` and `created`. |
 
 - Grades are strings `"7.25"`; South Tyrol notation: `.25` = `+`, `.50` = `½`,
   `.75` = `-` of the next grade (7.75 = "8-").
@@ -103,6 +111,13 @@ The two middle levels have always held a single entry; the old client took
 (`{"h":"07","m":"50"}`), `subject.name`, `teachers[]` (`firstName`, `lastName`),
 `rooms[].name`, `homeworkExams[]`, `lessonContents[]` (with `submissions[]`),
 `linkedHours[]` (double lessons).
+
+Double lessons arrive as **one** entry: `hour` = first, `toHour` = last lesson
+number, the lesson's own `timeEndObject` is the end of the *first* hour, and
+`linkedHours[]` holds `{hour, timeStartObject, timeEndObject}` for each later
+hour (the last one's end time is the real end). `lessonContents[]` items with
+`homework` ≠ 0 are homework given in the lesson; `homeworkExams[]` items with
+`homework` = 0 are tests.
 
 ## Absences
 

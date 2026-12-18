@@ -1,0 +1,5 @@
+{
+  "loggedIn": false,
+  "error": "two_factor_wrong",
+  "message": "Der eingegebene Code ist falsch."
+}

@@ -14,9 +14,11 @@ students, teachers or schools.
 
 | File | Endpoint |
 |---|---|
-| `auth_login_ok.json`, `auth_login_wrong.json`, `auth_login_two_factor_needed.json` | `api/auth/login` |
+| `auth_login_ok.json`, `auth_login_wrong.json`, `auth_login_two_factor_needed.json`, `auth_login_two_factor_wrong.json`, `auth_login_password_expired.json` | `api/auth/login` |
 | `auth_extend_session.json` | `api/auth/extendSession` |
-| `home.html` | `GET /v2/` |
+| `home.html` | `GET /v2/` (student) |
+| `home_teacher.html` | `GET /v2/` (teacher: `isStudentOrParent=0`) |
+| `session_expired.html` | any `/v2/` endpoint after the session ended (JS redirect to `/v2/login`) |
 | `dashboard.json` | `api/student/dashboard/dashboard` |
 | `all_subjects.json` | `api/student/all_subjects` |
 | `subject_detail_<subjectId>.json` | `api/student/subject_detail` |
