@@ -1,0 +1,285 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app.dart' show resolveLocale;
+import '../../core/preferences.dart';
+import '../../l10n/app_localizations.dart';
+import '../auth/session.dart';
+import '../dashboard/dashboard_providers.dart';
+import '../grades/grades_providers.dart';
+import '../notifications/notifications_providers.dart';
+import 'background_sync.dart';
+import 'seen_store.dart';
+import 'sync_engine.dart';
+import 'sync_settings.dart';
+import 'system_notifications.dart';
+import 'whats_new.dart';
+
+final notificationSinkProvider = Provider<NotificationSink>(
+  (ref) => SystemNotifications(),
+);
+
+final backgroundSchedulerProvider = Provider<BackgroundScheduler>(
+  (ref) => platformBackgroundScheduler(),
+);
+
+/// When each dashboard/grade item was first seen by the app (null: it
+/// already existed at the first sync). Refreshed after every sync.
+final firstSeenProvider = Provider<Map<String, DateTime?>>((ref) {
+  ref.watch(syncControllerProvider.select((s) => s.lastSync));
+  final session = ref.watch(sessionProvider);
+  if (session == null || session.isDemo) return const {};
+  return SeenStore(
+    ref.watch(sharedPreferencesProvider),
+    session.account.id,
+  ).firstSeen();
+});
+
+class SyncStatus {
+  const SyncStatus({
+    this.lastSync,
+    this.lastGrades,
+    this.failures = 0,
+    this.running = false,
+    this.unseen = 0,
+    this.nextSync,
+  });
+
+  final DateTime? lastSync;
+  final DateTime? lastGrades;
+
+  /// Failed syncs in a row (for backoff).
+  final int failures;
+  final bool running;
+
+  /// New items found since the news page was last opened (badge).
+  final int unseen;
+  final DateTime? nextSync;
+
+  SyncStatus copyWith({
+    DateTime? lastSync,
+    DateTime? lastGrades,
+    int? failures,
+    bool? running,
+    int? unseen,
+    DateTime? Function()? nextSync,
+  }) => SyncStatus(
+    lastSync: lastSync ?? this.lastSync,
+    lastGrades: lastGrades ?? this.lastGrades,
+    failures: failures ?? this.failures,
+    running: running ?? this.running,
+    unseen: unseen ?? this.unseen,
+    nextSync: nextSync != null ? nextSync() : this.nextSync,
+  );
+}
+
+/// Delay until the next sync: the chosen interval while the app is in
+/// front, 15 minutes while a desktop window is hidden, nothing while an
+/// Android app is in the background (the background task takes over).
+/// Failures double the delay, up to 30 minutes.
+@visibleForTesting
+Duration? nextDelay({
+  required int refreshMinutes,
+  required bool visible,
+  required bool desktop,
+  required int failures,
+}) {
+  final Duration base;
+  if (visible) {
+    if (refreshMinutes == 0) return null;
+    base = Duration(minutes: refreshMinutes);
+  } else {
+    if (!desktop) return null;
+    base = SyncSettings.backgroundInterval;
+  }
+  if (failures == 0) return base;
+  const cap = Duration(minutes: 30);
+  final backoff = base * (1 << failures.clamp(0, 5));
+  return backoff > cap ? cap : backoff;
+}
+
+/// Refreshes the data while the app runs and notifies about news.
+class SyncController extends Notifier<SyncStatus> {
+  Timer? _timer;
+  AppLifecycleListener? _lifecycle;
+  bool _visible = true;
+
+  static bool get _desktop =>
+      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+
+  @override
+  SyncStatus build() {
+    final session = ref.watch(sessionProvider);
+    ref.onDispose(() {
+      _timer?.cancel();
+      _lifecycle?.dispose();
+    });
+    ref.listen(syncSettingsProvider, (previous, next) {
+      _schedule();
+      if (previous?.notify != next.notify ||
+          previous?.background != next.background) {
+        unawaited(_updateBackground());
+      }
+    });
+    if (session == null || session.isDemo) {
+      Future.microtask(_updateBackground);
+      return const SyncStatus();
+    }
+
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (s) {
+        final visible =
+            s == AppLifecycleState.resumed || s == AppLifecycleState.inactive;
+        if (visible == _visible) return;
+        _visible = visible;
+        // Coming back after a while: check right away (if it's been long).
+        final last = stateOrNull?.lastSync;
+        final interval = ref.read(syncSettingsProvider).refreshMinutes;
+        if (visible &&
+            interval > 0 &&
+            last != null &&
+            DateTime.now().difference(last) > Duration(minutes: interval)) {
+          unawaited(syncNow());
+        } else {
+          _schedule();
+        }
+      },
+    );
+    Future.microtask(() async {
+      _schedule();
+      await _askPermissionOnce();
+      await _updateBackground();
+    });
+    return const SyncStatus();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    final session = ref.read(sessionProvider);
+    if (session == null || session.isDemo) return;
+    final delay = nextDelay(
+      refreshMinutes: ref.read(syncSettingsProvider).refreshMinutes,
+      visible: _visible,
+      desktop: _desktop,
+      failures: stateOrNull?.failures ?? 0,
+    );
+    if (stateOrNull != null) {
+      state = state.copyWith(
+        nextSync: () => delay == null ? null : DateTime.now().add(delay),
+      );
+    }
+    if (delay != null) _timer = Timer(delay, () => unawaited(syncNow()));
+  }
+
+  /// Android 13+: ask for the notification permission after the first real
+  /// sign-in (once; later only when switched on in Settings).
+  Future<void> _askPermissionOnce() async {
+    const key = 'sync.permissionAsked';
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (!ref.read(syncSettingsProvider).notify || prefs.getBool(key) == true) {
+      return;
+    }
+    await prefs.setBool(key, true);
+    await requestPermission();
+  }
+
+  /// Returns whether notifications may be shown.
+  Future<bool> requestPermission() async {
+    try {
+      return await ref.read(notificationSinkProvider).requestPermission();
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<void> _updateBackground() async {
+    final session = ref.read(sessionProvider);
+    final settings = ref.read(syncSettingsProvider);
+    final scheduler = ref.read(backgroundSchedulerProvider);
+    try {
+      if (session != null &&
+          !session.isDemo &&
+          session.account.savePassword &&
+          settings.notify &&
+          settings.background) {
+        await scheduler.enable();
+      } else {
+        await scheduler.disable();
+      }
+    } on Object catch (e) {
+      debugPrint('dreg: background scheduling failed: ${e.runtimeType}');
+    }
+  }
+
+  /// Runs one sync now (also from "Refresh now" in Settings).
+  Future<void> syncNow() async {
+    final session = ref.read(sessionProvider);
+    if (session == null || session.isDemo || state.running) return;
+    _timer?.cancel();
+    state = state.copyWith(running: true);
+    final now = DateTime.now();
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.reload(); // the background task may have written
+    final semester = session.config.currentSemester ?? 1;
+    final last = state.lastGrades;
+    final outcome = await runSync(
+      sources: SyncSources(
+        notifications: () => ref.refresh(serverNotificationsProvider.future),
+        upcoming: () async {
+          await ref.read(dashboardProvider(true).notifier).refresh();
+          return ref.read(dashboardProvider(true)).requireValue;
+        },
+        grades: () => ref.refresh(gradesOverviewProvider(semester).future),
+      ),
+      seen: SeenStore(prefs, session.account.id),
+      gradesDue:
+          last == null ||
+          now.difference(last) >= SyncSettings.backgroundInterval,
+      now: now,
+    );
+    // The user may have signed out meanwhile.
+    if (!ref.mounted || ref.read(sessionProvider) != session) return;
+    await prefs.setInt(foregroundSyncKey, now.millisecondsSinceEpoch);
+    await _notify(outcome.fresh);
+    state = state.copyWith(
+      running: false,
+      lastSync: outcome.failed ? null : now,
+      lastGrades: outcome.checkedGrades ? now : null,
+      failures: outcome.failed ? state.failures + 1 : 0,
+      unseen: state.unseen + outcome.fresh.length,
+    );
+    _schedule();
+  }
+
+  Future<void> _notify(List<NewsItem> fresh) async {
+    final settings = ref.read(syncSettingsProvider);
+    if (!settings.notify) return;
+    final wanted = fresh.where((i) => i.wantedBy(settings)).toList();
+    if (wanted.isEmpty) return;
+    final code = ref
+        .read(sharedPreferencesProvider)
+        .getString('settings.language');
+    final l10n = lookupAppLocalizations(
+      code != null
+          ? Locale(code)
+          : resolveLocale(
+              WidgetsBinding.instance.platformDispatcher.locales,
+              AppLocalizations.supportedLocales,
+            ),
+    );
+    await ref.read(notificationSinkProvider).show(wanted, settings, l10n);
+  }
+
+  /// The news page was opened.
+  void markSeen() {
+    if (state.unseen != 0) state = state.copyWith(unseen: 0);
+  }
+}
+
+final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(
+  SyncController.new,
+);

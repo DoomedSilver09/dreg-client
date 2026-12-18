@@ -1,0 +1,105 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/preferences.dart';
+
+/// What to check for and how often. Stored in shared preferences so the
+/// Android background task can read it too (no secrets in here).
+class SyncSettings {
+  const SyncSettings({
+    this.refreshMinutes = 2,
+    this.notify = true,
+    this.grades = true,
+    this.homework = true,
+    this.messages = true,
+    this.absences = true,
+    this.hideDetails = false,
+    this.background = true,
+  });
+
+  /// Automatic refresh while the app is open; 0 = off.
+  final int refreshMinutes;
+
+  /// Master switch for system notifications.
+  final bool notify;
+  final bool grades;
+
+  /// Tests and homework.
+  final bool homework;
+  final bool messages;
+  final bool absences;
+
+  /// Lock-screen privacy: only "New grade", no subject or text.
+  final bool hideDetails;
+
+  /// Android: check every 15 minutes while the app is closed.
+  final bool background;
+
+  static const refreshChoices = [0, 2, 5, 15];
+
+  /// Spec: background sync at most every 15 minutes (also Android's minimum).
+  static const backgroundInterval = Duration(minutes: 15);
+
+  static const _p = 'sync.';
+
+  static SyncSettings fromPrefs(SharedPreferences p) {
+    final minutes = p.getInt('${_p}refreshMinutes');
+    return SyncSettings(
+      refreshMinutes: refreshChoices.contains(minutes) ? minutes! : 2,
+      notify: p.getBool('${_p}notify') ?? true,
+      grades: p.getBool('${_p}grades') ?? true,
+      homework: p.getBool('${_p}homework') ?? true,
+      messages: p.getBool('${_p}messages') ?? true,
+      absences: p.getBool('${_p}absences') ?? true,
+      hideDetails: p.getBool('${_p}hideDetails') ?? false,
+      background: p.getBool('${_p}background') ?? true,
+    );
+  }
+
+  Future<void> save(SharedPreferences p) async {
+    await p.setInt('${_p}refreshMinutes', refreshMinutes);
+    await p.setBool('${_p}notify', notify);
+    await p.setBool('${_p}grades', grades);
+    await p.setBool('${_p}homework', homework);
+    await p.setBool('${_p}messages', messages);
+    await p.setBool('${_p}absences', absences);
+    await p.setBool('${_p}hideDetails', hideDetails);
+    await p.setBool('${_p}background', background);
+  }
+
+  SyncSettings copyWith({
+    int? refreshMinutes,
+    bool? notify,
+    bool? grades,
+    bool? homework,
+    bool? messages,
+    bool? absences,
+    bool? hideDetails,
+    bool? background,
+  }) => SyncSettings(
+    refreshMinutes: refreshMinutes ?? this.refreshMinutes,
+    notify: notify ?? this.notify,
+    grades: grades ?? this.grades,
+    homework: homework ?? this.homework,
+    messages: messages ?? this.messages,
+    absences: absences ?? this.absences,
+    hideDetails: hideDetails ?? this.hideDetails,
+    background: background ?? this.background,
+  );
+}
+
+class SyncSettingsController extends Notifier<SyncSettings> {
+  @override
+  SyncSettings build() =>
+      SyncSettings.fromPrefs(ref.watch(sharedPreferencesProvider));
+
+  Future<void> update(SyncSettings Function(SyncSettings) change) async {
+    state = change(state);
+    await state.save(ref.read(sharedPreferencesProvider));
+  }
+}
+
+final syncSettingsProvider =
+    NotifierProvider<SyncSettingsController, SyncSettings>(
+      SyncSettingsController.new,
+    );

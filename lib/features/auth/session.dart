@@ -10,6 +10,8 @@ import '../../core/api/fixture_transport.dart';
 import '../../core/api/http_transport.dart';
 import '../../core/api/user_config.dart';
 import '../../core/school_host.dart';
+import '../../core/preferences.dart';
+import '../sync/seen_store.dart';
 import 'accounts.dart';
 
 export 'accounts.dart' show Account;
@@ -226,6 +228,14 @@ class SessionController extends Notifier<Session?> {
     lastAccount = null;
     _replace(null); // also ends the session on the server
     if (!session.isDemo) {
+      try {
+        await SeenStore(
+          ref.read(sharedPreferencesProvider),
+          session.account.id,
+        ).clear();
+      } on Object {
+        // no preferences (tests)
+      }
       final saved = await _store.remove(session.account);
       ref.read(savedAccountsProvider.notifier).set(saved);
     }
