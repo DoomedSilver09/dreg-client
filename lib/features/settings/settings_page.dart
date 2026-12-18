@@ -79,7 +79,7 @@ class SettingsPage extends ConsumerWidget {
                 leading: const Icon(Icons.password),
                 title: Text(l10n.passwordChangeTitle),
                 subtitle: Text(session.account.username),
-                onTap: () => _changePassword(context, ref, session),
+                onTap: () => changePassword(context, ref, session),
               ),
             ],
             _Header(l10n.settingsSync),
@@ -244,23 +244,6 @@ class SettingsPage extends ConsumerWidget {
 }
 
 /// Keeps the list readable on wide windows.
-Future<void> _changePassword(
-  BuildContext context,
-  WidgetRef ref,
-  Session session,
-) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final done = AppLocalizations.of(context).passwordChanged;
-  final newPassword = await showChangePasswordDialog(
-    context,
-    auth: session.auth,
-    username: session.account.username,
-  );
-  if (newPassword == null) return;
-  await ref.read(sessionProvider.notifier).passwordChanged(newPassword);
-  messenger.showSnackBar(SnackBar(content: Text(done)));
-}
-
 class _Centered extends StatelessWidget {
   const _Centered({required this.child});
 

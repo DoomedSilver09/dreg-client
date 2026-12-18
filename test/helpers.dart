@@ -14,6 +14,7 @@ import 'package:dreg_client/features/auth/session.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +34,7 @@ Future<ProviderContainer> pumpApp(
   ApiTransport Function(String host)? transport,
   NotificationSink? notifications,
   CacheDb? cache,
+  List<Override> overrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = [systemLocale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -50,6 +52,7 @@ Future<ProviderContainer> pumpApp(
       notificationSinkProvider.overrideWithValue(notifications ?? FakeSink()),
       cacheDbProvider.overrideWithValue(db),
       attachmentsRootProvider.overrideWithValue(() async => files),
+      ...overrides,
       if (transport != null)
         transportFactoryProvider.overrideWithValue(transport),
     ],
