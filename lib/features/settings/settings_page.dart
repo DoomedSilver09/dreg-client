@@ -19,99 +19,101 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          _Header(l10n.settingsAppearance),
-          ListTile(
-            leading: const Icon(Icons.brightness_6_outlined),
-            title: Text(l10n.settingsTheme),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(72, 0, 16, 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SegmentedButton<ThemeMode>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: Text(l10n.themeSystem),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.light,
-                    label: Text(l10n.themeLight),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.dark,
-                    label: Text(l10n.themeDark),
-                  ),
-                ],
-                selected: {settings.themeMode},
-                onSelectionChanged: (s) => controller.setThemeMode(s.first),
+      body: _Centered(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            _Header(l10n.settingsAppearance),
+            ListTile(
+              leading: const Icon(Icons.brightness_6_outlined),
+              title: Text(l10n.settingsTheme),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(72, 0, 16, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text(l10n.themeSystem),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text(l10n.themeLight),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text(l10n.themeDark),
+                    ),
+                  ],
+                  selected: {settings.themeMode},
+                  onSelectionChanged: (s) => controller.setThemeMode(s.first),
+                ),
               ),
             ),
-          ),
-          SwitchListTile(
-            secondary: const Icon(Icons.contrast),
-            title: Text(l10n.settingsAmoled),
-            subtitle: Text(l10n.settingsAmoledSubtitle),
-            value: settings.amoled,
-            onChanged: settings.themeMode == ThemeMode.light
-                ? null
-                : controller.setAmoled,
-          ),
-          ListTile(
-            leading: const Icon(Icons.language),
-            title: Text(l10n.settingsLanguage),
-            subtitle: Text(_languageName(l10n, settings.languageCode)),
-            onTap: () => _pickLanguage(context, ref, settings.languageCode),
-          ),
-          _Header(l10n.settingsUpdates),
-          SwitchListTile(
-            secondary: const Icon(Icons.system_update_outlined),
-            title: Text(l10n.settingsUpdateCheck),
-            subtitle: Text(l10n.settingsUpdateCheckSubtitle),
-            value: settings.updateCheck,
-            onChanged: controller.setUpdateCheck,
-          ),
-          ListTile(
-            leading: const Icon(Icons.refresh),
-            title: Text(l10n.settingsCheckNow),
-            onTap: () => _checkNow(context, ref),
-          ),
-          _Header(l10n.settingsAbout),
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(l10n.settingsVersion),
-            subtitle: const Text(AppInfo.version),
-          ),
-          ListTile(
-            leading: const Icon(Icons.gpp_maybe_outlined),
-            title: Text(l10n.noticeTitle),
-            onTap: () => showUnofficialNotice(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.code),
-            title: Text(l10n.settingsSourceCode),
-            subtitle: const Text(AppInfo.repoUrl),
-            onTap: () => openLink(context, AppInfo.repoUrl),
-          ),
-          ListTile(
-            leading: const Icon(Icons.balance),
-            title: Text(l10n.settingsLicense),
-            subtitle: const Text('GPL-3.0-or-later'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.description_outlined),
-            title: Text(l10n.settingsLicenses),
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: 'dreg-client',
-              applicationVersion: AppInfo.version,
+            SwitchListTile(
+              secondary: const Icon(Icons.contrast),
+              title: Text(l10n.settingsAmoled),
+              subtitle: Text(l10n.settingsAmoledSubtitle),
+              value: settings.amoled,
+              onChanged: settings.themeMode == ThemeMode.light
+                  ? null
+                  : controller.setAmoled,
             ),
-          ),
-        ],
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(l10n.settingsLanguage),
+              subtitle: Text(_languageName(l10n, settings.languageCode)),
+              onTap: () => _pickLanguage(context, ref, settings.languageCode),
+            ),
+            _Header(l10n.settingsUpdates),
+            SwitchListTile(
+              secondary: const Icon(Icons.system_update_outlined),
+              title: Text(l10n.settingsUpdateCheck),
+              subtitle: Text(l10n.settingsUpdateCheckSubtitle),
+              value: settings.updateCheck,
+              onChanged: controller.setUpdateCheck,
+            ),
+            ListTile(
+              leading: const Icon(Icons.refresh),
+              title: Text(l10n.settingsCheckNow),
+              onTap: () => _checkNow(context, ref),
+            ),
+            _Header(l10n.settingsAbout),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.settingsVersion),
+              subtitle: const Text(AppInfo.version),
+            ),
+            ListTile(
+              leading: const Icon(Icons.gpp_maybe_outlined),
+              title: Text(l10n.noticeTitle),
+              onTap: () => showUnofficialNotice(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.code),
+              title: Text(l10n.settingsSourceCode),
+              subtitle: const Text(AppInfo.repoUrl),
+              onTap: () => openLink(context, AppInfo.repoUrl),
+            ),
+            ListTile(
+              leading: const Icon(Icons.balance),
+              title: Text(l10n.settingsLicense),
+              subtitle: const Text('GPL-3.0-or-later'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l10n.settingsLicenses),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: 'dreg-client',
+                applicationVersion: AppInfo.version,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -179,6 +181,22 @@ class SettingsPage extends ConsumerWidget {
       messenger.showSnackBar(SnackBar(content: Text(l10n.updateCheckFailed)));
     }
   }
+}
+
+/// Keeps the list readable on wide windows.
+class _Centered extends StatelessWidget {
+  const _Centered({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: child,
+    ),
+  );
 }
 
 class _Header extends StatelessWidget {

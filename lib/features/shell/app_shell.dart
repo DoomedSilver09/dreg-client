@@ -45,10 +45,17 @@ class _AppShellState extends State<AppShell> {
           children: [
             SizedBox(
               width: AppTheme.drawerWidth,
-              child: _Drawer(
-                selected: _shell.currentIndex,
-                onSelected: _go,
-                permanent: true,
+              // Square edges: it sits flush against the divider.
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  drawerTheme: Theme.of(context).drawerTheme
+                      .copyWith(shape: const RoundedRectangleBorder()),
+                ),
+                child: _Drawer(
+                  selected: _shell.currentIndex,
+                  onSelected: _go,
+                  permanent: true,
+                ),
               ),
             ),
             const VerticalDivider(width: 1),
@@ -176,29 +183,42 @@ class _Drawer extends ConsumerWidget {
             ),
           ),
         const Divider(indent: 28, endIndent: 28),
+        // Actions rather than destinations, styled to line up with them.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.settings_outlined),
-                title: Text(l10n.navSettings),
-                shape: const StadiumBorder(),
-                onTap: () {
-                  closeIfModal();
-                  context.push('/settings');
-                },
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.drawerTilePadding,
+          ),
+          child: ListTileTheme(
+            data: ListTileThemeData(
+              shape: const StadiumBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              horizontalTitleGap: 12,
+              minLeadingWidth: 24,
+              titleTextStyle: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: Text(l10n.signOut),
-                shape: const StadiumBorder(),
-                onTap: () {
-                  closeIfModal();
-                  ref.read(sessionProvider.notifier).signOut();
-                },
-              ),
-            ],
+              iconColor: theme.colorScheme.onSurfaceVariant,
+            ),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.settings_outlined),
+                  title: Text(l10n.navSettings),
+                  onTap: () {
+                    closeIfModal();
+                    context.push('/settings');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.logout),
+                  title: Text(l10n.signOut),
+                  onTap: () {
+                    closeIfModal();
+                    ref.read(sessionProvider.notifier).signOut();
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ],
