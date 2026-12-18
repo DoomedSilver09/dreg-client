@@ -12,6 +12,7 @@ class Grade {
     this.name,
     this.description,
     this.createdBy,
+    this.createdAt,
     this.cancelled = false,
     this.cancelledAt,
     this.semester,
@@ -34,6 +35,9 @@ class Grade {
 
   /// e.g. "Von Anna Beispiel am 2025-10-08 eingetragen".
   final String? createdBy;
+
+  /// When the teacher entered the grade (`createdTimeStamp`).
+  final DateTime? createdAt;
   final bool cancelled;
   final DateTime? cancelledAt;
   final int? semester;
@@ -54,6 +58,7 @@ class Grade {
       name: asText(j['name']),
       description: asText(j['description']),
       createdBy: asText(j['created']),
+      createdAt: asDateTime(j['createdTimeStamp']),
       cancelled: asBool(j['cancelled']) ?? false,
       cancelledAt: asDateTime(j['cancelledTimeStamp']),
       semester: asInt(j['semester']),

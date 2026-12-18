@@ -1,15 +1,170 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/coming_soon.dart';
+import '../../core/format.dart';
+import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import '../sync/sync_controller.dart';
+import '../sync/whats_new.dart';
+import 'news_feed.dart';
 
-class NotificationsPage extends StatelessWidget {
+/// What's new, and when teachers entered it.
+class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => PageScaffold(
-    title: AppLocalizations.of(context).navNotifications,
-    body: const ComingSoon(icon: Icons.notifications_outlined),
-  );
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(
+      () => ref.read(syncControllerProvider.notifier).markSeen(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final feed = ref.watch(newsFeedProvider);
+    // Keep the badge at zero while this page is open.
+    ref.listen(syncControllerProvider.select((s) => s.unseen), (_, n) {
+      if (n > 0) ref.read(syncControllerProvider.notifier).markSeen();
+    });
+    return PageScaffold(
+      title: l10n.navNotifications,
+      body: AsyncBody(
+        value: feed,
+        onRetry: () => ref.invalidate(newsFeedProvider),
+        data: (entries) => RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(syncControllerProvider.notifier).syncNow();
+            ref.invalidate(newsFeedProvider);
+            await ref.read(newsFeedProvider.future);
+          },
+          child: _Feed(entries: entries),
+        ),
+      ),
+    );
+  }
+}
+
+class _Feed extends StatelessWidget {
+  const _Feed({required this.entries});
+
+  final List<FeedEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final note = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      child: Text(
+        l10n.newsExplain,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+    if (entries.isEmpty) {
+      return ListView(
+        children: [
+          SizedBox(
+            height: 260,
+            child: EmptyView(
+              icon: Icons.notifications_none,
+              text: l10n.newsEmpty,
+            ),
+          ),
+          MaxWidth(child: note),
+        ],
+      );
+    }
+    final children = <Widget>[];
+    DateTime? day;
+    for (final e in entries) {
+      if (day == null || !isSameDay(day, e.time)) {
+        day = e.time;
+        children.add(
+          MaxWidth(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                dayHeading(l10n, e.time),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      children.add(MaxWidth(child: _EntryTile(entry: e)));
+    }
+    children.add(MaxWidth(child: note));
+    return ListView(children: children);
+  }
+}
+
+class _EntryTile extends StatelessWidget {
+  const _EntryTile({required this.entry});
+
+  final FeedEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final i = entry.item;
+    final time = DateFormat.Hm(l10n.localeName).format(entry.time);
+    final when = switch (entry.timeKind) {
+      FeedTime.entered => l10n.newsEnteredAt(time),
+      FeedTime.sent => l10n.newsSentAt(time),
+      FeedTime.firstSeen => l10n.newsFirstSeenAt(time),
+    };
+    final (icon, color) = switch (i.kind) {
+      NewsKind.grade => (Icons.grade_outlined, scheme.primaryContainer),
+      NewsKind.observation => (
+        Icons.visibility_outlined,
+        scheme.surfaceContainerHighest,
+      ),
+      NewsKind.test => (Icons.assignment_late_outlined, scheme.errorContainer),
+      NewsKind.homework => (
+        Icons.menu_book_outlined,
+        scheme.secondaryContainer,
+      ),
+      NewsKind.message => (Icons.mail_outline, scheme.tertiaryContainer),
+      NewsKind.absence => (
+        Icons.event_busy_outlined,
+        scheme.surfaceContainerHighest,
+      ),
+      NewsKind.other => (
+        Icons.notifications_none,
+        scheme.surfaceContainerHighest,
+      ),
+    };
+    final lines = [
+      if (i.subject != null) i.text,
+      ?i.detail,
+      if (i.due != null) l10n.newsDue(shortDate(l10n, i.due!)),
+      when,
+    ];
+    return ListTile(
+      leading: CircleAvatar(backgroundColor: color, child: Icon(icon)),
+      title: Text(i.subject ?? i.text),
+      subtitle: Text(
+        lines.join(' · '),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      isThreeLine: lines.length > 2,
+      onTap: () => context.go(i.route),
+    );
+  }
 }

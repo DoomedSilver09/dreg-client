@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/password_dialogs.dart';
 import '../auth/session.dart';
 import '../auth/unofficial_notice.dart';
+import '../sync/sync_settings_section.dart';
 import 'settings.dart';
 import 'update.dart';
 
@@ -80,6 +81,8 @@ class SettingsPage extends ConsumerWidget {
                 onTap: () => _changePassword(context, ref, session),
               ),
             ],
+            _Header(l10n.settingsSync),
+            const SyncSettingsSection(),
             _Header(l10n.settingsUpdates),
             SwitchListTile(
               secondary: const Icon(Icons.system_update_outlined),

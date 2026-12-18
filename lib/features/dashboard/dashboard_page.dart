@@ -6,6 +6,7 @@ import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
 import '../grades/grade_math.dart';
 import '../shell/page_scaffold.dart';
+import '../sync/sync_controller.dart';
 import 'dashboard_models.dart';
 import 'dashboard_providers.dart';
 
@@ -187,7 +188,7 @@ class _DayList extends StatelessWidget {
   }
 }
 
-class _ItemCard extends StatelessWidget {
+class _ItemCard extends ConsumerWidget {
   const _ItemCard({
     required this.item,
     required this.onToggle,
@@ -199,12 +200,21 @@ class _ItemCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final done = item.checked;
-    final subtitle = [item.subject, item.subtitle].nonNulls.join(' · ');
+    // The server sends no entry time for homework and tests; show when the
+    // app first noticed it (only for items that appeared after the first sync).
+    final seen = ref.watch(
+      firstSeenProvider.select((m) => m['d:${item.type.name}:${item.id}']),
+    );
+    final subtitle = [
+      item.subject,
+      item.subtitle,
+      if (seen != null) l10n.dashboardFirstSeen(dayAndTime(l10n, seen)),
+    ].nonNulls.join(' · ');
 
     final Widget leading = switch (item.type) {
       DashboardItemType.grade => CircleAvatar(

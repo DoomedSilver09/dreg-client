@@ -188,5 +188,138 @@
         "type": "int"
       }
     }
+  },
+  "notifyGrade": "Neue Note",
+  "notifyObservation": "Neue Beobachtung",
+  "notifyTest": "Neue Prüfung",
+  "notifyHomework": "Neue Hausaufgabe",
+  "notifyMessage": "Neue Mitteilung",
+  "notifyAbsence": "Neue Absenz",
+  "notifyOther": "Neuigkeit im Register",
+  "notifyChannel": "Neuigkeiten",
+  "notifyChannelDescription": "Neue Noten, Prüfungen, Hausaufgaben, Mitteilungen und Absenzen",
+  "settingsSync": "Aktualisieren & Benachrichtigungen",
+  "syncRefresh": "Automatisch aktualisieren",
+  "syncRefreshOff": "Aus",
+  "syncNow": "Jetzt aktualisieren",
+  "syncDemoHint": "Im Demo-Modus wird nichts aktualisiert.",
+  "syncNever": "Noch nicht automatisch aktualisiert",
+  "syncNotify": "Benachrichtigungen",
+  "syncNotifySubtitle": "Bei neuen Einträgen im Register",
+  "syncPermissionDenied": "Benachrichtigungen sind in den Systemeinstellungen ausgeschaltet.",
+  "syncGrades": "Noten und Beobachtungen",
+  "syncHomework": "Prüfungen und Hausaufgaben",
+  "syncMessages": "Mitteilungen",
+  "syncAbsences": "Absenzen",
+  "syncHideDetails": "Details ausblenden",
+  "syncHideDetailsSubtitle": "Nur z. B. „Neue Note“, ohne Fach und Inhalt (Sperrbildschirm)",
+  "syncBackground": "Auch im Hintergrund prüfen",
+  "syncBackgroundSubtitle": "Alle 15 Minuten, wenn die App geschlossen ist (das Minimum von Android). Nur mit „Angemeldet bleiben“.",
+  "newsEmpty": "Noch keine Neuigkeiten.",
+  "newsExplain": "Bei Noten zeigt die Uhrzeit, wann die Lehrkraft sie eingetragen hat, bei Benachrichtigungen, wann die Schule sie gesendet hat. Für Prüfungen und Hausaufgaben schickt der Server keine Uhrzeit – dort steht, wann die App sie zum ersten Mal gesehen hat (bei offener App auf etwa 2 Minuten genau).",
+  "gradeEnteredAt": "Eingetragen am",
+  "notifyGradeIn": "Neue Note in {subject}",
+  "@notifyGradeIn": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyObservationIn": "Neue Beobachtung in {subject}",
+  "@notifyObservationIn": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyTestIn": "Neue Prüfung in {subject}",
+  "@notifyTestIn": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyHomeworkIn": "Neue Hausaufgabe in {subject}",
+  "@notifyHomeworkIn": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifySummary": "{count} neue Einträge im Register",
+  "@notifySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRefreshEvery": "Alle {minutes} Minuten, solange die App offen ist",
+  "@syncRefreshEvery": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRefreshMinutes": "Alle {minutes} Minuten",
+  "@syncRefreshMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "syncLast": "Zuletzt: {time}",
+  "@syncLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsEnteredAt": "eingetragen {time}",
+  "@newsEnteredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsSentAt": "gesendet {time}",
+  "@newsSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsFirstSeenAt": "zuerst gesehen {time}",
+  "@newsFirstSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDue": "fällig {date}",
+  "@newsDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardFirstSeen": "neu seit {time}",
+  "@dashboardFirstSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

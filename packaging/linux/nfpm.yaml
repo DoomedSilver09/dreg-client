@@ -12,8 +12,11 @@ maintainer: dreg-client contributors <noreply@github.com>
 description: Unofficial client for Digitales Register.
 license: GPL-3.0-or-later
 contents:
-  - src: build/linux/x64/release/bundle/
-    dst: /opt/dreg-client/
+  # "tree" keeps the folder structure (a glob flattened it, and two shaders
+  # named ink_sparkle.frag then collided).
+  - src: build/linux/x64/release/bundle
+    dst: /opt/dreg-client
+    type: tree
   - src: /opt/dreg-client/dreg_client
     dst: /usr/bin/dreg-client
     type: symlink

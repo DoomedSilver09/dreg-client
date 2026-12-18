@@ -107,12 +107,16 @@ class _DetailList extends StatelessWidget {
               ),
               subtitle: Text(
                 [
-                  if (g.date != null) shortDate(l10n, g.date!),
-                  if (g.type != null && g.type != g.name) g.type!,
-                  l10n.gradeWeight(g.weight),
-                  if (g.cancelled) l10n.gradeCancelled,
-                ].join(' · '),
+                      if (g.date != null) shortDate(l10n, g.date!),
+                      if (g.type != null && g.type != g.name) g.type!,
+                      l10n.gradeWeight(g.weight),
+                      if (g.cancelled) l10n.gradeCancelled,
+                    ].join(' · ') +
+                    (g.createdAt == null
+                        ? ''
+                        : '\n${l10n.newsEnteredAt(dayAndTime(l10n, g.createdAt!))}'),
               ),
+              isThreeLine: g.createdAt != null,
               onTap: () => _showGrade(context, g),
             ),
           ),
@@ -167,6 +171,8 @@ class _DetailList extends StatelessWidget {
               _Line(l10n.gradeWeightLabel, '${g.weight} %'),
               if (g.description != null && g.description != g.name)
                 _Line(l10n.gradeDescription, g.description!),
+              if (g.createdAt != null)
+                _Line(l10n.gradeEnteredAt, dayAndTime(l10n, g.createdAt!)),
               if (g.createdBy != null) _Line(l10n.gradeEntered, g.createdBy!),
               if (g.cancelled)
                 _Line(

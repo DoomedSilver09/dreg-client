@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Refresh and notifications
+- Automatic refresh every 2 minutes while the app is visible (5, 15 or off);
+  on desktop every 15 minutes while minimised; exponential backoff on errors.
+- System notifications for new grades and observations, tests and homework,
+  messages and absences, with per-category switches and "hide details".
+  The first check after sign-in is silent, so old entries are never reported.
+- Android: optional background check every 15 minutes (WorkManager), only
+  with a saved password, not while the app is open, not for two-factor
+  accounts; signs out again afterwards.
+- Notifications page: timeline of what's new, with the time a grade was
+  entered, a notification was sent or (homework/tests) first seen.
+- Grade details show when the grade was entered; new dashboard items say
+  "new since".
+- Badge with the number of unseen entries in the navigation.
+
 ### Milestone 2: sign-in, dashboard, grades, calendar
 - Sign-in page: school (tfobz pre-filled, demo chip, custom HTTPS host under
   "Advanced"), user name, password, "Stay signed in", two-factor code,

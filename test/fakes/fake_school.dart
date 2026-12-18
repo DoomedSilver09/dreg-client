@@ -55,10 +55,33 @@ class FakeSchool implements ApiTransport {
     return '';
   }
 
+  /// Extra items for the upcoming dashboard, as if a teacher just entered
+  /// them (date → items).
+  final extraUpcoming = <String, List<Map<String, Object?>>>{};
+
+  /// Extra unread notifications of the bell.
+  final extraNotifications = <Map<String, Object?>>[];
+
   @override
-  Future<Object?> post(String path, [Map<String, Object?> body = const {}]) {
+  Future<Object?> post(
+    String path, [
+    Map<String, Object?> body = const {},
+  ]) async {
     requests.add(path);
-    return _data.post(path, body);
+    final data = await _data.post(path, body);
+    if (path == 'api/student/dashboard/dashboard' &&
+        body['viewFuture'] == true &&
+        extraUpcoming.isNotEmpty) {
+      return [
+        for (final e in extraUpcoming.entries)
+          {'date': e.key, 'items': e.value},
+        ...data! as List,
+      ];
+    }
+    if (path == 'api/notification/unread') {
+      return [...extraNotifications, ...data! as List];
+    }
+    return data;
   }
 
   @override

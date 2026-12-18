@@ -41,13 +41,20 @@ Works today:
 - Material 3 design, light/dark mode following the system, optional pure black (AMOLED)
 - German, Italian and English
 - Adaptive layout: bottom bar on phones, side navigation on desktop
+- Refreshes itself every 2 minutes while open (5, 15 or off in Settings)
+- Notifications for new grades, tests, homework, messages and absences, each
+  switchable; "hide details" keeps subjects and grades off the lock screen.
+  On Android also in the background every 15 minutes (the system's minimum,
+  needs "Stay signed in"; not for two-factor accounts)
+- "Notifications" page: what's new, with the time a teacher entered a grade or
+  the school sent a message. Homework and tests have no time on the server, so
+  the app shows when it first saw them
 - Tells you when a new version is out (can be turned off)
 
 Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 
 - Absences, messages, notifications, profile; switching between children for
   parents; teacher views later
-- push notifications for new grades, homework, absences, messages
 - offline mode with local cache
 - grade calculator, charts, "what do I need?" simulator
 - Android home-screen widgets, desktop tray
@@ -58,6 +65,8 @@ The app only talks to your school's server and, for the update check, to
 `api.github.com`. No telemetry, no analytics, no ads. Passwords are kept only
 in the system's secure storage (Android Keystore, Windows DPAPI,
 Linux Secret Service) and only if you tick "Stay signed in".
+To tell what is new, the app remembers only IDs and times of entries it has
+seen (no grades, subjects or texts), and forgets them when you sign out.
 
 ## Building the app with AI
 

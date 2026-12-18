@@ -25,5 +25,17 @@ String clockTime(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
     '${(minutes % 60).toString().padLeft(2, '0')}';
 
+/// "Heute, 14:05", "Gestern, 09:10" or "18.12., 14:05".
+String dayAndTime(AppLocalizations l10n, DateTime t, {DateTime? now}) {
+  final diff = _day(t).difference(_day(now ?? DateTime.now())).inDays;
+  final time = DateFormat.Hm(l10n.localeName).format(t);
+  final day = switch (diff) {
+    0 => l10n.today,
+    -1 => l10n.yesterday,
+    _ => DateFormat.Md(l10n.localeName).format(t),
+  };
+  return '$day, $time';
+}
+
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

@@ -7,6 +7,8 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/account_switcher.dart';
 import '../auth/session.dart';
+import '../sync/sync_controller.dart';
+import '../sync/system_notifications.dart';
 import 'destinations.dart';
 
 /// Navigation frame around the signed-in pages.
@@ -14,7 +16,7 @@ import 'destinations.dart';
 /// - Wide windows (desktop, tablets in landscape): permanent navigation drawer.
 /// - Phones: bottom bar with the primary sections plus "More", which opens
 ///   the drawer with everything else.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -23,11 +25,26 @@ class AppShell extends StatefulWidget {
   static const wideBreakpoint = 840.0;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Tapping a notification opens the matching page.
+    final sink = ref.read(notificationSinkProvider);
+    if (sink is SystemNotifications) {
+      sink.onTap = (route) {
+        if (mounted) GoRouter.of(context).go(route);
+      };
+      sink.launchRoute().then((route) {
+        if (route != null && mounted) GoRouter.of(context).go(route);
+      });
+    }
+  }
 
   StatefulNavigationShell get _shell => widget.navigationShell;
 
@@ -39,6 +56,8 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Watching keeps the automatic refresh running while signed in.
+    final unseen = ref.watch(syncControllerProvider.select((s) => s.unseen));
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     if (wide) {
       return Scaffold(
@@ -97,7 +116,11 @@ class _AppShellState extends State<AppShell> {
               label: appDestinations[i].label(l10n),
             ),
           NavigationDestination(
-            icon: const Icon(Icons.menu),
+            icon: Badge(
+              isLabelVisible: unseen > 0,
+              label: Text('$unseen'),
+              child: const Icon(Icons.menu),
+            ),
             label: l10n.navMore,
           ),
         ],
@@ -128,6 +151,7 @@ class _Drawer extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final theme = Theme.of(context);
     final name = session?.config.fullName ?? session?.account.username ?? '';
+    final unseen = ref.watch(syncControllerProvider.select((s) => s.unseen));
 
     void closeIfModal() {
       if (!permanent) Navigator.of(context).pop();
@@ -181,8 +205,8 @@ class _Drawer extends ConsumerWidget {
         const Divider(indent: 28, endIndent: 28),
         for (final d in appDestinations)
           NavigationDrawerDestination(
-            icon: Icon(d.icon),
-            selectedIcon: Icon(d.selectedIcon),
+            icon: _badged(d, Icon(d.icon), unseen),
+            selectedIcon: _badged(d, Icon(d.selectedIcon), unseen),
             // The drawer lays labels out in a plain Row (no Flexible), so long
             // labels or large text sizes would overflow. Give them a fixed
             // width and ellipsize instead.
@@ -238,3 +262,9 @@ class _Drawer extends ConsumerWidget {
     );
   }
 }
+
+/// The news section gets a badge with the number of new entries.
+Widget _badged(AppDestination d, Widget icon, int unseen) =>
+    d.path == '/notifications' && unseen > 0
+    ? Badge(label: Text('$unseen'), child: icon)
+    : icon;
