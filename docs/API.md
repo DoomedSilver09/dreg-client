@@ -7,46 +7,121 @@ Unofficial, reverse-engineered. The server can change at any time — parse defe
 - **Session:** cookies. Clear the cookie jar before each new login.
 - **Expired session:** the server answers with HTML containing
   `window.location = ".../v2/login"` instead of JSON → re-login once, retry.
+  The old client saw this "unexpected logout" often even with a fresh session
+  (parallel requests, clock skew?) and only retried a re-login at most once a
+  minute to avoid loops.
+- **Roles:** unless noted, endpoints are the student/parent views
+  (`isStudentOrParent = 1`). Teacher endpoints are not known yet.
 
 Source: behaviour of the unmaintained GPL-3.0 client `miDeb/digitales_register`
 (last commit 2024-07), not yet re-verified against the live server.
 Mark entries ✅ once you have confirmed them yourself.
+
+Synthetic example responses for every documented endpoint live in
+[`test/fixtures/`](../test/fixtures/) (see its README for the mapping).
 
 ## Auth
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `api/auth/login` | `{"username","password"}` (+ `"two_factor"`) | Response: `loggedIn` (bool); on failure `error` = `two_factor_needed` / `two_factor_wrong` / `password_expired`, plus `message`. |
-| GET | `/v2/` | – | HTML page; inline JS holds `currentUserId`, `navigationProfilePicture`, `auto_logout_seconds`, `isStudentOrParent`. |
+| GET | `/v2/` | – | HTML page; inline JS holds the user config, see below. |
 | GET | `logout` | – | Logout. |
-| POST | `api/auth/extendSession` | `{"lastAction": <unix seconds>}` | Response: `forceLogout`, `newExpiration`. |
-| POST | `api/auth/setNewPassword` | `{"username","oldPassword","newPassword"}` | Change (expired) password. |
+| POST | `api/auth/extendSession` | `{"lastAction": <unix seconds>}` | Response: `forceLogout` (bool), `newExpiration` (unix seconds). The old client called it ~25 s before the expected auto-logout. |
+| POST | `api/auth/setNewPassword` | `{"username","oldPassword","newPassword"}` | Change (expired) password. Response has `error`/`message` on failure. |
 | POST | `/api/auth/resetPassword` (**no** `/v2/`) | `{"email","username"}` | Request reset mail. |
 | POST | `/api/auth/setNewPassword` (**no** `/v2/`) | `{"username":"","token","email","oldPassword":"","newPassword"}` | Reset with token from mail. |
 
+### Inline config in `GET /v2/`
+
+What the old client scraped from the HTML (plain string searches, no DOM):
+
+| Value | How to find it |
+|---|---|
+| user id | `currentUserId=<int>;` |
+| role flag | `var isStudentOrParent=0;` means *not* student/parent (teacher, staff). |
+| auto logout | `auto_logout_seconds: <int>,` |
+| full name | text after the `>` that closes the element with `navigationProfilePicture`, up to the next `<` |
+| picture URL | `src="…"` inside that same element (relative to the host) |
+| current semester | the page links to the *other* semester: `semesterWechsel=2` ⇒ semester 1 is active, `semesterWechsel=1` ⇒ semester 2 |
+
 ## Dashboard / homework
 
-| Method | Path | Body |
-|---|---|---|
-| POST | `api/student/dashboard/dashboard` | `{"viewFuture": bool}` |
-| POST | `api/student/dashboard/save_reminder` | `{"date":"yyyy-MM-dd","text"}` |
-| POST | `api/student/dashboard/delete_reminder` | `{"id"}` |
-| POST | `api/student/dashboard/toggle_reminder` | `{"id","type","value"}` |
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `api/student/dashboard/dashboard` | `{"viewFuture": bool}` | `true` = upcoming, `false` = past. |
+| POST | `api/student/dashboard/save_reminder` | `{"date":"yyyy-MM-dd","text"}` | Returns the new item (`type: "homework"`). |
+| POST | `api/student/dashboard/delete_reminder` | `{"id"}` | Only for items with `deleteable: true`. |
+| POST | `api/student/dashboard/toggle_reminder` | `{"id","type","value"}` | `type` = the item's `type`, `value` = new checked state. Response `{"success": true}`. |
+
+Response of `dashboard`: list of days.
+
+```jsonc
+[{ "date": "2026-01-13",
+   "items": [{
+     "id": 1001,
+     "type": "gradeGroup",      // gradeGroup = test/homework set by a teacher
+                                // lessonHomework = homework from a lesson
+                                // homework = own reminder, grade, observation
+     "title": "Schularbeit", "subtitle": "…", "label": "Mathematik",  // label = subject
+     "warning": true,           // shown highlighted (tests)
+     "checkable": true, "checked": false, "deleteable": false,
+     "deadline": "2026-01-13 07:50:00",
+     "homework": 0,             // gradeGroup only: 0 = test, >0 = homework kinds
+     "grade": "8.50"            // type "grade" only
+   }]
+}]
+```
 
 ## Grades
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
-| POST | `?semesterWechsel=<1\|2>` | – | Switch semester before grade calls. |
+| POST | `?semesterWechsel=<1\|2>` | – | Switch semester before grade calls (server-side state!). |
 | POST | `api/student/all_subjects` | `{"studentId"}` | `studentId` = `currentUserId`. |
-| POST | `api/student/subject_detail` | `{"studentId","subjectId"}` | |
+| POST | `api/student/subject_detail` | `{"studentId","subjectId"}` | Grades incl. cancelled ones, observations, absences of one subject. |
 | POST | `api/student/entry/getGrade` | `{"gradeId"}` | Details of a cancelled grade. |
+
+- Grades are strings `"7.25"`; South Tyrol notation: `.25` = `+`, `.50` = `½`,
+  `.75` = `-` of the next grade (7.75 = "8-").
+- `weight` is a percentage (`100`, `50`, `25`).
+- `cancelled` is `0`/`1`. Cancelled grades must not count towards averages.
+- `averageSemester` / `averageYear` at the top level are strings (`"7.62"` or `"-"`).
+- Observations (`typeName` e.g. `Plus`, `Minus`, `Hausaufgabe vergessen`) have no grade.
 
 ## Calendar
 
 | Method | Path | Body |
 |---|---|---|
 | POST | `api/calendar/student` | `{"startDate":"yyyy-MM-dd"}` (Monday of the week) |
+
+Response: `{ "<yyyy-MM-dd>": { "<?>": { "<?>": { "<hour>": { "isLesson": 1, "lesson": {…} } } } } }`.
+The two middle levels have always held a single entry; the old client took
+`.values.first.values.first`. Entries with `isLesson: 0` are skipped.
+
+`lesson` fields used: `hour`, `toHour`, `date`, `timeStartObject`/`timeEndObject`
+(`{"h":"07","m":"50"}`), `subject.name`, `teachers[]` (`firstName`, `lastName`),
+`rooms[].name`, `homeworkExams[]`, `lessonContents[]` (with `submissions[]`),
+`linkedHours[]` (double lessons).
+
+## Absences
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `api/student/dashboard/absences` | – | Past absence groups, future (pre-announced) absences, statistics. |
+
+- `absences[]` are *groups* (one per day/reason) with `justified`
+  (`1` = not yet justified, `2` = justified, `3` = not justified, `4` = school
+  event / for school), `reason`, `reason_signature`, `reason_timestamp`, `note`
+  and `group[]` of single hours (`date`, `hour`, `minutes`, `minutes_begin` =
+  came late, `minutes_end` = left early). A full hour is `minutes: 50`.
+- `futureAbsences[]`: `startDate`, `endDate`, `startTime`/`endTime` (hours),
+  `justified`, `reason`, `note`.
+- `statistics`: `counter`, `counterForSchool`, `percentage`, `justified`,
+  `notJustified`, `delayed`.
+- `canEdit`, `selfDeclarationsList[]` (HTML texts of COVID-era
+  self-declarations), `isAbsencesSelfDeclarationActive`.
+- Justifying an absence from the app: endpoint **unknown**.
 
 ## Messages & files
 
@@ -58,11 +133,36 @@ Mark entries ✅ once you have confirmed them yourself.
 | POST | `api/gradeGroup/gradeGroupSubmissionDownloadEntry` | `{"submissionId","parentId"}` |
 | POST | `api/lessonContent/lessonContentSubmissionDownloadEntry` | `{"parentId","submissionId"}` |
 
+Message: `id`, `subject`, `text` (a **Quill delta** as a JSON *string*:
+`{"ops":[{"insert":"…"}]}`), `timeSent`, `timeRead` (null = unread),
+`fromName`, `recipientString`, `submissions[]`. Attachments are submissions
+with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
+`originalName`, `file`. Download endpoints return the file bytes.
+
+## Notifications
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `api/notification/unread` | – | List: `id`, `title`, `subTitle`, `type`, `objectId`, `timeSent`. |
+| POST | `api/notification/markAsRead` | `{"id"}` | Mark one as read. With an empty body `{}` it marks **all** as read. |
+
+## Profile
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `api/profile/get` | – | `name`, `username`, `email`, `roleName`, `notificationsEnabled` (server e-mails). |
+| POST | `api/profile/updateNotificationSettings` | `{"notificationsEnabled": bool}` | |
+| POST | `api/profile/updateProfile` | `{"email","password"}` | Change e-mail (needs the current password). Response: `message`, or `error` + `message`. |
+
+## Certificate (Zeugnis)
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| GET | `student/certificate` | – | Returns an **HTML** fragment, not JSON. |
+
 ## Still unknown — capture with browser DevTools → Network
 
-- Absences (list, justify)
-- Notifications (list, mark read)
-- Certificate / Zeugnis
-- Profile (email, notification settings, picture)
+- Absences: justify / announce from the app
 - Parent: how one login switches between several children
 - Teacher: everything
+- Everything above: re-verify against the live server and mark ✅

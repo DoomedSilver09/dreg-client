@@ -1,0 +1,119 @@
+{
+  "absences": [
+    {
+      "justified": 2,
+      "reason": "Krankheit",
+      "reason_signature": "Erziehungsberechtigte/r",
+      "reason_timestamp": "2025-11-19 07:30:00",
+      "note": "",
+      "group": [
+        {
+          "minutes": 50,
+          "date": "2025-11-18",
+          "hour": 1,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        },
+        {
+          "minutes": 50,
+          "date": "2025-11-18",
+          "hour": 2,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        },
+        {
+          "minutes": 50,
+          "date": "2025-11-18",
+          "hour": 3,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        },
+        {
+          "minutes": 50,
+          "date": "2025-11-18",
+          "hour": 4,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        },
+        {
+          "minutes": 50,
+          "date": "2025-11-18",
+          "hour": 5,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        },
+        {
+          "minutes": 50,
+          "date": "2025-11-18",
+          "hour": 6,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        }
+      ]
+    },
+    {
+      "justified": 1,
+      "reason": null,
+      "reason_signature": null,
+      "reason_timestamp": null,
+      "note": "",
+      "group": [
+        {
+          "minutes": 10,
+          "date": "2025-12-05",
+          "hour": 1,
+          "minutes_begin": 10,
+          "minutes_end": 0
+        }
+      ]
+    },
+    {
+      "justified": 4,
+      "reason": "Schulveranstaltung",
+      "reason_signature": null,
+      "reason_timestamp": null,
+      "note": "Lehrausgang",
+      "group": [
+        {
+          "minutes": 50,
+          "date": "2025-10-22",
+          "hour": 3,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        },
+        {
+          "minutes": 50,
+          "date": "2025-10-22",
+          "hour": 4,
+          "minutes_begin": 0,
+          "minutes_end": 0
+        }
+      ]
+    }
+  ],
+  "futureAbsences": [
+    {
+      "note": "Arzttermin",
+      "startDate": "2026-01-15",
+      "endDate": "2026-01-15",
+      "startTime": 5,
+      "endTime": 6,
+      "justified": 2,
+      "reason": "Arzttermin",
+      "reason_signature": "Erziehungsberechtigte/r"
+    }
+  ],
+  "canEdit": true,
+  "statistics": {
+    "counter": 8,
+    "counterForSchool": 2,
+    "percentage": 1.9,
+    "justified": 6,
+    "notJustified": 0,
+    "delayed": 1
+  },
+  "selfDeclarationsList": [],
+  "selfDeclarationsActiveList": [],
+  "isAbsencesSelfDeclarationActive": false,
+  "isAbsencesSelfDeclarationMandatory": false
+}

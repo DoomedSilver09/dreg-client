@@ -1,0 +1,5 @@
+{
+  "loggedIn": false,
+  "error": "two_factor_needed",
+  "message": "Bitte geben Sie den Code aus Ihrer Authenticator-App ein."
+}
