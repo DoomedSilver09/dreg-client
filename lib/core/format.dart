@@ -37,5 +37,12 @@ String dayAndTime(AppLocalizations l10n, DateTime t, {DateTime? now}) {
   return '$day, $time';
 }
 
+/// "Freitag, 6. November", with the year only if it is not this year.
+String longDate(AppLocalizations l10n, DateTime d, {DateTime? now}) =>
+    (d.year == (now ?? DateTime.now()).year
+            ? DateFormat.MMMMEEEEd(l10n.localeName)
+            : DateFormat.yMMMMEEEEd(l10n.localeName))
+        .format(d);
+
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

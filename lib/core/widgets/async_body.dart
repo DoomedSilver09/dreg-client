@@ -125,7 +125,8 @@ class MaxWidth extends StatelessWidget {
     alignment: Alignment.topCenter,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
-      child: child,
+      // Full width up to [width], so headings stay left-aligned.
+      child: SizedBox(width: double.infinity, child: child),
     ),
   );
 }
