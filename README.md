@@ -15,7 +15,7 @@ Go to **Releases** (right side of the repo page) and pick the file for your syst
 |---|---|
 | Windows | `dreg-client-<version>-setup.exe` (or the portable `.zip`) |
 | Android | `dreg-client-<version>.apk` (allow "install unknown apps") |
-| Ubuntu / Debian | `dreg-client_<version>_amd64.deb` → `sudo apt install ./dreg-client_*.deb` |
+| Ubuntu / Debian | `dreg-client_<version>-1_amd64.deb` → `sudo apt install ./dreg-client_*.deb` |
 | Fedora | `dreg-client-<version>-1.x86_64.rpm` → `sudo dnf install ./dreg-client-*.rpm` |
 
 The app tells you when a new version is out.
