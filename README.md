@@ -4,7 +4,8 @@ Unofficial, open-source client for **Digitales Register**
 (e.g. [tfobz.digitalesregister.it](https://tfobz.digitalesregister.it/v2/login)),
 for **Windows, Android, Ubuntu/Debian and Fedora**, built with Flutter.
 
-> Status: **in development** (milestone 1 of 5: app shell + demo). The app
+> Status: **in development** (milestone 2 of 5: sign-in, dashboard, grades,
+> calendar). Not yet tested against the live server: please report problems. The app
 > gets built step by step from [`PROMPT.md`](PROMPT.md).
 > Not affiliated with the vendor of Digitales Register or any school.
 
@@ -25,6 +26,17 @@ The app tells you when a new version is out.
 
 Works today:
 
+- Sign in with your school account (`tfobz` is pre-filled, other schools by
+  name), two-factor codes, expired-password change, "forgot password"
+- Stay signed in (password stored encrypted on the device) or not, several
+  accounts with a quick switcher, silent re-login when the session expires
+- Dashboard: upcoming and past homework, tests and reminders; tick items off,
+  add and delete your own reminders
+- Grades per subject and semester with averages; subject details with
+  cancelled grades, observations and absence hours
+- Calendar: week timetable, swipe between weeks, lesson details (homework,
+  tests, lesson contents); week grid on wide windows
+- Teachers get a friendly note and an "Open in browser" button for now
 - Demo mode ("Try the demo"): explore the app with made-up data, no account needed
 - Material 3 design, light/dark mode following the system, optional pure black (AMOLED)
 - German, Italian and English
@@ -33,8 +45,8 @@ Works today:
 
 Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 
-- Everything the website does (dashboard, homework, grades, calendar, absences,
-  messages) for students, parents (multiple accounts/children) and later teachers
+- Absences, messages, notifications, profile; switching between children for
+  parents; teacher views later
 - push notifications for new grades, homework, absences, messages
 - offline mode with local cache
 - grade calculator, charts, "what do I need?" simulator
@@ -43,7 +55,9 @@ Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 ### Privacy
 
 The app only talks to your school's server and, for the update check, to
-`api.github.com`. No telemetry, no analytics, no ads.
+`api.github.com`. No telemetry, no analytics, no ads. Passwords are kept only
+in the system's secure storage (Android Keystore, Windows DPAPI,
+Linux Secret Service) and only if you tick "Stay signed in".
 
 ## Building the app with AI
 

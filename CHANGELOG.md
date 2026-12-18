@@ -1,6 +1,29 @@
 # Changelog
 
 ## Unreleased
+
+### Milestone 2: sign-in, dashboard, grades, calendar
+- Sign-in page: school (tfobz pre-filled, demo chip, custom HTTPS host under
+  "Advanced"), user name, password, "Stay signed in", two-factor code,
+  expired-password change, password reset request.
+- Accounts and passwords in secure storage only; several accounts with a
+  switcher in the drawer; automatic sign-in at start-up.
+- Silent re-login (once, at most once a minute) when the server ends the
+  session; keep-alive via `extendSession` while you use the app.
+- Teachers see a "not supported yet" page with "Open in browser".
+- Dashboard: upcoming/past, tick off, add and delete reminders.
+- Grades: semesters, subject averages, subject details with cancelled grades
+  and observations, grade detail sheet.
+- Calendar: week view with swipe, double lessons, lesson details, week grid on
+  wide windows.
+- Change password in Settings.
+- No automatic retries of failed requests (no request storms); errors show a
+  short message with "Try again".
+- Demo data: subject details for every subject, double lessons in the
+  timetable, more sign-in fixtures (two-factor wrong, password expired,
+  teacher, expired session).
+
+### Milestone 1: app shell
 - Project skeleton, build prompt, release pipeline for Windows, Android, Ubuntu and Fedora.
 - Platform folders for Android, Windows and Linux.
 - App shell: adaptive navigation (bottom bar + drawer on phones, permanent
