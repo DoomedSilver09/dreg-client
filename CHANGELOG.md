@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Milestone 3: offline copy, absences, messages, profile
+- Offline copy (drift/SQLite): every page shows the saved data at once and
+  refreshes in the background; without internet the app opens with it and
+  signs in on its own once the server is back. Banner "Offline · last
+  synced …" with retry.
+- Extra pages (absences, messages, profile, timetable, past homework) are
+  saved after a sync at most every 6 hours, so they work offline too.
+- Settings → Offline data: delete on sign-out (default on), delete now.
+- Absences: statistics, announced absences, groups with status, reason,
+  signature, late arrivals / early leaves. Justifying stays on the website.
+- Messages: list with unread marks, formatted text (bold, lists, links),
+  attachments open in the system viewer and can be saved (desktop:
+  Downloads) or shared (Android). Opening a message marks it read.
+- Profile: name, user name, e-mail, role, the school's e-mail switch,
+  change password; e-mail address changes via the website.
+- No new Android permissions (open_filex's storage permissions removed).
+
 ### Refresh and notifications
 - Automatic refresh every 2 minutes while the app is visible (5, 15 or off);
   on desktop every 15 minutes while minimised; exponential backoff on errors.

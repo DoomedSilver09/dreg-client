@@ -49,13 +49,18 @@ Works today:
 - "Notifications" page: what's new, with the time a teacher entered a grade or
   the school sent a message. Homework and tests have no time on the server, so
   the app shows when it first saw them
+- Absences with statistics, announced absences and their status
+- Messages with formatting and attachments (open, save or share); opening a
+  message marks it as read, like on the website
+- Profile with the school's e-mail notification switch
+- Works offline: every page shows the saved copy at once and refreshes in
+  the background; without internet the app opens with the saved data and
+  shows "Offline · last synced …"
 - Tells you when a new version is out (can be turned off)
 
 Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 
-- Absences, messages, notifications, profile; switching between children for
-  parents; teacher views later
-- offline mode with local cache
+- Switching between children for parents; teacher views later
 - grade calculator, charts, "what do I need?" simulator
 - Android home-screen widgets, desktop tray
 
@@ -67,6 +72,10 @@ in the system's secure storage (Android Keystore, Windows DPAPI,
 Linux Secret Service) and only if you tick "Stay signed in".
 To tell what is new, the app remembers only IDs and times of entries it has
 seen (no grades, subjects or texts), and forgets them when you sign out.
+For offline use it keeps a copy of your grades, timetable, messages etc. and
+downloaded attachments in the app's private folder on the device (never
+your password). It is deleted when you sign out (switchable) or with
+Settings → Offline data → "Delete saved data now".
 
 ## Building the app with AI
 

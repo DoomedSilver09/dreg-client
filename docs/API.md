@@ -148,19 +148,33 @@ hour (the last one's end time is the real end). `lessonContents[]` items with
 
 ## Messages & files
 
-| Method | Path | Body |
-|---|---|---|
-| POST | `api/message/getMyMessages` | – |
-| POST | `api/message/markAsRead` | `{"messageId"}` |
-| POST | `api/message/messageSubmissionDownloadEntry` | `{"messageId","submissionId"}` |
-| POST | `api/gradeGroup/gradeGroupSubmissionDownloadEntry` | `{"submissionId","parentId"}` |
-| POST | `api/lessonContent/lessonContentSubmissionDownloadEntry` | `{"parentId","submissionId"}` |
+| Method | Path | Body / query | Notes |
+|---|---|---|---|
+| POST | `api/message/getMyMessages` | – | All messages, read and unread. |
+| POST | `api/message/markAsRead` | `{"messageId"}` | dreg-client calls it when a message is **opened**, like the website (maintainer's decision; the sender may see it). |
+| GET | `api/message/messageSubmissionDownloadEntry` | `?messageId=…&submissionId=…` | Attachment bytes. |
+| GET | `api/gradeGroup/gradeGroupSubmissionDownloadEntry` | `?submissionId=…&parentId=…` | Not used yet. |
+| GET | `api/lessonContent/lessonContentSubmissionDownloadEntry` | `?parentId=…&submissionId=…` | Not used yet. |
+
+The download endpoints are **GET with query parameters** (that is how the old
+client called them; *unconfirmed* on today's server). With an expired
+session they answer with the small login-redirect HTML instead of the file;
+dreg-client then signs in again once and retries.
 
 Message: `id`, `subject`, `text` (a **Quill delta** as a JSON *string*:
 `{"ops":[{"insert":"…"}]}`), `timeSent`, `timeRead` (null = unread),
 `fromName`, `recipientString`, `submissions[]`. Attachments are submissions
 with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
-`originalName`, `file`. Download endpoints return the file bytes.
+`originalName`, `file`.
+
+- Delta ops seen/handled: string `insert`s with `bold`, `italic`,
+  `underline`, `strike`, `link`; line formats on the `"\n"` insert (`list`:
+  `bullet`/`ordered`, `header`). Non-string inserts (images) are skipped.
+  Only `http(s)` links are made clickable.
+- `originalName` comes from whoever uploaded the file: dreg-client keeps
+  letters, digits and `._()[]-` only before using it as a file name.
+- Attachments are stored in the app's private cache folder (no storage
+  permission) and handed to the viewer via a FileProvider on Android.
 
 ## Notifications
 
@@ -184,8 +198,8 @@ with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `api/profile/get` | – | `name`, `username`, `email`, `roleName`, `notificationsEnabled` (server e-mails). |
-| POST | `api/profile/updateNotificationSettings` | `{"notificationsEnabled": bool}` | |
-| POST | `api/profile/updateProfile` | `{"email","password"}` | Change e-mail (needs the current password). Response: `message`, or `error` + `message`. |
+| POST | `api/profile/updateNotificationSettings` | `{"notificationsEnabled": bool}` | Used by the switch on the profile page. Response may carry `error` + `message`. |
+| POST | `api/profile/updateProfile` | `{"email","password"}` | Change e-mail (needs the current password). Response: `message`, or `error` + `message`. **Not used**: the app opens the website for this (maintainer's decision). |
 
 ## Certificate (Zeugnis)
 
@@ -193,9 +207,26 @@ with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
 |---|---|---|---|
 | GET | `student/certificate` | – | Returns an **HTML** fragment, not JSON. |
 
+## Offline copy (dreg-client only)
+
+dreg-client keeps the last answer of these read-only requests in a local
+SQLite database (drift), per account, so pages appear at once and work
+offline: `dashboard/dashboard`, `all_subjects`, `subject_detail` (keyed by
+the semester chosen with `?semesterWechsel=`), `calendar/student`,
+`dashboard/absences`, `message/getMyMessages`, `notification/unread`,
+`profile/get`, plus the parsed `GET /v2/` config. Never sign-in requests,
+passwords or writes.
+
+- A saved answer younger than a minute is shown without asking the server.
+- After a successful sync, at most every 6 hours, the app also loads
+  absences, messages, profile, this and next week's timetable and past
+  homework (6 requests, one after the other) so those pages work offline
+  even if never opened.
+
 ## Still unknown — capture with browser DevTools → Network
 
-- Absences: justify / announce from the app
+- Absences: justify / announce from the app (the app shows a hint and
+  "Open in browser" instead)
 - Parent: how one login switches between several children
 - Teacher: everything
 - Everything above: re-verify against the live server and mark ✅
