@@ -96,6 +96,14 @@ Response of `dashboard`: list of days.
 - `cancelled` is `0`/`1`. Cancelled grades must not count towards averages.
 - `averageSemester` / `averageYear` at the top level are strings (`"7.62"` or `"-"`).
 - Observations (`typeName` e.g. `Plus`, `Minus`, `Hausaufgabe vergessen`) have no grade.
+- `createdTimeStamp` (`"2026-11-16 14:05:00"`) is when the teacher **entered**
+  the grade; `date` is the day it counts for. dreg-client shows both
+  ("eingetragen …") and uses `createdTimeStamp` for the news page.
+  `created` is a ready-made "Lehrer, Datum" string.
+- Dashboard items (homework, tests, reminders) carry **no** creation time —
+  only the due day. dreg-client records when it first saw them instead.
+  *Unconfirmed:* the live server may send more fields than the old client
+  parsed; a HAR capture of `api/student/dashboard/dashboard` would tell.
 
 ## Calendar
 
@@ -159,7 +167,17 @@ with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `api/notification/unread` | – | List: `id`, `title`, `subTitle`, `type`, `objectId`, `timeSent`. |
-| POST | `api/notification/markAsRead` | `{"id"}` | Mark one as read. With an empty body `{}` it marks **all** as read. |
+| POST | `api/notification/markAsRead` | `{"id"}` | Mark one as read. With an empty body `{}` it marks **all** as read. **Not used by dreg-client** (writes to the server; the bell on the website stays as it is). |
+
+- `timeSent` (`"2026-01-11 13:20:00"`) is when the school sent it.
+- `type` seen so far: `grade`, `gradeGroup`, `homework`, `lessonHomework`,
+  `observation`, `message`; absence notifications contain "absen" in the type.
+  Unknown types are shown as generic news.
+- dreg-client polls this endpoint (read-only) on every refresh: every 2
+  minutes by default while the app is visible, every 15 minutes on desktop
+  when hidden or in the Android background task. It then loads the upcoming
+  dashboard; `all_subjects` only when the bell has something new or the last
+  grade check is 15 minutes old. Errors back off exponentially up to 30 minutes.
 
 ## Profile
 
