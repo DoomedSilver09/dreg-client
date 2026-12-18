@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Digitales Register
+GenericName=School register
+Comment=Unofficial Digitales Register client
+Exec=dreg-client
+Icon=dreg-client
+Terminal=false
+Categories=Education;Office;
+StartupWMClass=dreg_client

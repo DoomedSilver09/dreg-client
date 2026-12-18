@@ -1,0 +1,18 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+# Android signing (never commit)
+*.jks
+*.keystore
+key.properties
+android/local.properties
+# Packaging output
+dist/

@@ -1,0 +1,11 @@
+# Opens PRs when GitHub Actions or Dart packages have updates.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly

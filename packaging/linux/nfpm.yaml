@@ -1,0 +1,26 @@
+# Builds both the .deb (Ubuntu/Debian) and .rpm (Fedora) from the Flutter Linux bundle.
+# Run from the repo root with VERSION set, e.g.  VERSION=1.2.0 nfpm pkg -f packaging/linux/nfpm.yaml -p rpm
+name: dreg-client
+arch: amd64
+platform: linux
+version: ${VERSION}
+version_schema: semver
+release: 1
+section: education
+priority: optional
+maintainer: dreg-client contributors <noreply@github.com>
+description: Unofficial client for Digitales Register.
+license: GPL-3.0-or-later
+contents:
+  - src: build/linux/x64/release/bundle/
+    dst: /opt/dreg-client/
+  - src: /opt/dreg-client/dreg_client
+    dst: /usr/bin/dreg-client
+    type: symlink
+  - src: packaging/linux/dreg-client.desktop
+    dst: /usr/share/applications/dreg-client.desktop
+overrides:
+  deb:
+    depends: [libgtk-3-0, libsecret-1-0]
+  rpm:
+    depends: [gtk3, libsecret]

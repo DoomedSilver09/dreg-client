@@ -1,0 +1,152 @@
+name: Release
+
+# Push a tag like v1.2.0 (scripts/release.sh does it for you) to build all
+# platforms and publish a GitHub Release. "Run workflow" by hand builds test
+# artifacts without publishing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V=$(sed -nE 's/^version: *([^+]+).*/\1/p' pubspec.yaml)
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "${GITHUB_REF_NAME#v}" != "$V" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $V"
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      V: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/ensure_platforms.sh
+      - run: >
+          flutter build apk --release
+          --dart-define=APP_VERSION=$V
+          --dart-define=GITHUB_REPO=${{ github.repository }}
+      - name: Sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p dist
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+            "${BT}apksigner" sign --ks "$RUNNER_TEMP/release.jks" \
+              --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS \
+              --out "dist/dreg-client-$V.apk" "$APK"
+            rm "$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set: APK uses the debug key. See README → Android signing."
+            cp "$APK" "dist/dreg-client-$V.apk"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/*
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    env:
+      V: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/ensure_platforms.sh
+        shell: bash
+      - run: flutter build windows --release --dart-define=APP_VERSION=$V --dart-define=GITHUB_REPO=${{ github.repository }}
+        shell: bash
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "dist\dreg-client-$env:V-windows-portable.zip"
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$env:V" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  linux:
+    needs: version
+    # Oldest supported runner = widest glibc compatibility (works on newer Ubuntu and Fedora).
+    runs-on: ubuntu-22.04
+    env:
+      V: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/ensure_platforms.sh
+      - run: flutter build linux --release --dart-define=APP_VERSION=$V --dart-define=GITHUB_REPO=${{ github.repository }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+      - name: Build .deb, .rpm and .tar.gz
+        run: |
+          mkdir -p dist
+          export VERSION=$V
+          nfpm pkg -f packaging/linux/nfpm.yaml -p deb -t dist/
+          nfpm pkg -f packaging/linux/nfpm.yaml -p rpm -t dist/
+          tar -C build/linux/x64/release/bundle -czf "dist/dreg-client-$V-linux-x64.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  publish:
+    needs: [version, android, windows, linux]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
