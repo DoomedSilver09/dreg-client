@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'api_transport.dart';
 import 'date_shift.dart';
+import 'json.dart';
 
 /// Loads a fixture file by name, e.g. `dashboard.json`.
 typedef FixtureLoader = Future<String> Function(String name);
@@ -10,8 +11,11 @@ typedef FixtureLoader = Future<String> Function(String name);
 ///
 /// The fixtures are written for the reference week starting [referenceMonday].
 /// Every date inside them is shifted by whole weeks so that this week becomes
-/// the current week (weekdays stay correct). Write requests succeed without
-/// doing anything: demo mode never talks to a real server.
+/// the current week (weekdays stay correct).
+///
+/// Nothing ever leaves the device. Changes (reminders added, ticked or
+/// deleted, the selected semester) are kept in memory for this demo session
+/// so the app behaves as it would against a real server.
 class FixtureTransport implements ApiTransport {
   FixtureTransport(this._load, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -21,28 +25,31 @@ class FixtureTransport implements ApiTransport {
   final FixtureLoader _load;
   final DateTime Function() _clock;
 
+  int _semester = 1;
+  int _nextId = -1;
+  final _added = <({String date, Map<String, Object?> item})>[];
+  final _deleted = <int>{};
+  final _checked = <int, bool>{};
+
   int get _offsetDays => mondayOf(_clock()).difference(referenceMonday).inDays;
 
   static const _byPath = {
     'api/auth/login': 'auth_login_ok.json',
     'api/auth/extendSession': 'auth_extend_session.json',
-    'api/student/dashboard/dashboard': 'dashboard.json',
-    'api/student/all_subjects': 'all_subjects.json',
     'api/student/dashboard/absences': 'absences.json',
     'api/message/getMyMessages': 'messages.json',
     'api/notification/unread': 'notifications_unread.json',
     'api/profile/get': 'profile.json',
   };
 
-  /// Endpoints that change data on the server. In demo mode they just succeed.
+  /// Endpoints that would change data on the server; they just succeed.
   static const _writes = {
-    'api/student/dashboard/save_reminder',
-    'api/student/dashboard/delete_reminder',
-    'api/student/dashboard/toggle_reminder',
     'api/message/markAsRead',
     'api/notification/markAsRead',
     'api/profile/updateNotificationSettings',
     'api/profile/updateProfile',
+    'api/auth/setNewPassword',
+    '/api/auth/resetPassword',
   };
 
   @override
@@ -52,22 +59,73 @@ class FixtureTransport implements ApiTransport {
   ]) async {
     if (_writes.contains(path)) return {'success': true};
 
-    if (path == 'api/calendar/student') {
-      // Show the reference timetable in whatever week was asked for.
-      final start = DateTime.tryParse('${body['startDate']}');
-      final days = start == null
-          ? _offsetDays
-          : mondayOf(start).difference(referenceMonday).inDays;
-      return shiftDates(await _json('calendar_student.json'), days);
-    }
+    switch (path) {
+      case 'api/calendar/student':
+        // Show the reference timetable in whatever week was asked for.
+        final start = DateTime.tryParse('${body['startDate']}');
+        final days = start == null
+            ? _offsetDays
+            : mondayOf(start).difference(referenceMonday).inDays;
+        return shiftDates(await _json('calendar_student.json'), days);
 
-    if (path == 'api/student/subject_detail') {
-      final id = body['subjectId'];
-      try {
-        return shiftDates(await _json('subject_detail_$id.json'), _offsetDays);
-      } on Object {
-        return {'grades': [], 'observations': [], 'absences': []};
-      }
+      case 'api/student/subject_detail':
+        final id = body['subjectId'];
+        try {
+          final detail = asMap(
+            shiftDates(await _json('subject_detail_$id.json'), _offsetDays),
+          )!;
+          if (_semester != 1) detail['grades'] = <Object?>[];
+          return detail;
+        } on Object {
+          return {'grades': [], 'observations': [], 'absences': []};
+        }
+
+      case 'api/student/all_subjects':
+        final all = asMap(
+          shiftDates(await _json('all_subjects.json'), _offsetDays),
+        )!;
+        // (mapsIn returns copies, so build new maps instead of editing.)
+        return {
+          ...all,
+          'subjects': [
+            for (final s in mapsIn(all['subjects']))
+              {
+                ...s,
+                'grades': [
+                  for (final g in mapsIn(s['grades']))
+                    if (asInt(g['semester']) == _semester) g,
+                ],
+              },
+          ],
+        };
+
+      case 'api/student/dashboard/dashboard':
+        return _dashboard(future: asBool(body['viewFuture']) ?? true);
+
+      case 'api/student/dashboard/save_reminder':
+        final item = <String, Object?>{
+          'id': _nextId--,
+          'type': 'homework',
+          'title': '${body['text'] ?? ''}',
+          'subtitle': '',
+          'label': null,
+          'warning': false,
+          'checkable': true,
+          'checked': false,
+          'deleteable': true,
+        };
+        _added.add((date: '${body['date']}', item: item));
+        return item;
+
+      case 'api/student/dashboard/delete_reminder':
+        final id = asInt(body['id']);
+        if (id != null) _deleted.add(id);
+        return {'success': true};
+
+      case 'api/student/dashboard/toggle_reminder':
+        final id = asInt(body['id']);
+        if (id != null) _checked[id] = asBool(body['value']) ?? false;
+        return {'success': true};
     }
 
     final file = _byPath[path];
@@ -77,11 +135,71 @@ class FixtureTransport implements ApiTransport {
     return shiftDates(await _json(file), _offsetDays);
   }
 
+  Future<List<Object?>> _dashboard({required bool future}) async {
+    final today = isoDate(_clock());
+    final days = <String, List<Object?>>{};
+    for (final day in mapsIn(
+      shiftDates(await _json('dashboard.json'), _offsetDays),
+    )) {
+      days['${day['date']}'] = [...asList(day['items'])];
+    }
+    for (final a in _added) {
+      (days[a.date] ??= []).add(a.item);
+    }
+    final dates =
+        days.keys
+            .where(
+              (d) => future ? d.compareTo(today) >= 0 : d.compareTo(today) < 0,
+            )
+            .toList()
+          ..sort();
+    return [
+      for (final d in future ? dates : dates.reversed)
+        {
+          'date': d,
+          'items': [
+            for (final item
+                in days[d]!.map(asMap).whereType<Map<String, Object?>>())
+              if (!_deleted.contains(asInt(item['id'])))
+                {
+                  ...item,
+                  if (_checked.containsKey(asInt(item['id'])))
+                    'checked': _checked[asInt(item['id'])],
+                },
+          ],
+        },
+    ];
+  }
+
+  @override
+  Future<String> postText(
+    String path, [
+    Map<String, Object?> body = const {},
+  ]) async {
+    final semester = RegExp(r'semesterWechsel=(\d)').firstMatch(path);
+    if (semester != null) {
+      _semester = int.parse(semester[1]!);
+      return '';
+    }
+    return jsonEncode(await post(path, body));
+  }
+
   @override
   Future<String> getText(String path) async {
     if (path == '' || path == '/') return _load('home.html');
+    if (path == 'logout') return '';
     throw ApiException('No demo data for this page', path: path);
   }
+
+  @override
+  Future<Object?> postDirect(String path, Map<String, Object?> body) =>
+      post(path, body);
+
+  @override
+  Future<String> getTextDirect(String path) => getText(path);
+
+  @override
+  void clearSession() {}
 
   Future<Object?> _json(String name) async => jsonDecode(await _load(name));
 }

@@ -26,10 +26,16 @@ void main() {
   });
 
   test('dashboard dates are moved to the current week', () async {
-    final days = await transport.post('api/student/dashboard/dashboard', {
+    final upcoming = await transport.post('api/student/dashboard/dashboard', {
       'viewFuture': true,
     }) as List;
-    expect((days.first as Map)['date'], '2026-12-14');
+    // Upcoming starts today (Thursday), ascending.
+    expect((upcoming.first as Map)['date'], '2026-12-17');
+    final past = await transport.post('api/student/dashboard/dashboard', {
+      'viewFuture': false,
+    }) as List;
+    // Past ends yesterday, newest first.
+    expect((past.first as Map)['date'], '2026-12-16');
   });
 
   test('calendar follows the requested week', () async {

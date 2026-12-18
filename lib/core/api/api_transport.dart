@@ -1,16 +1,32 @@
 /// Low-level access to a Digitales Register server.
 ///
-/// Two implementations exist: the real HTTP client and [FixtureTransport]
-/// (demo mode). Typed endpoint methods are written once on top of this
-/// interface, so the demo exercises exactly the same parsing code.
+/// Two implementations exist: [HttpTransport] (the real server) and
+/// [FixtureTransport] (demo mode). Typed endpoint functions are written once
+/// on top of this interface, so the demo exercises the same parsing code.
+///
+/// Paths are relative to `<school>/v2/` (e.g. `api/student/all_subjects`).
+/// A path starting with `/` is relative to the school's root instead; a few
+/// password endpoints live there.
 abstract interface class ApiTransport {
-  /// POSTs the JSON [body] to [path] (relative to `<school>/v2/`) and returns
-  /// the decoded JSON response.
+  /// POSTs the JSON [body] and returns the decoded JSON response.
   Future<Object?> post(String path, [Map<String, Object?> body = const {}]);
 
-  /// GETs [path] (relative to `<school>/v2/`) and returns the response text.
-  /// Used for HTML pages such as `GET /v2/` that carry inline config.
+  /// POSTs [body] and returns the raw response text (for endpoints that
+  /// answer with HTML, such as switching the semester).
+  Future<String> postText(String path, [Map<String, Object?> body = const {}]);
+
+  /// GETs [path] and returns the response text (e.g. `GET /v2/` HTML).
   Future<String> getText(String path);
+
+  /// Like [post], but never tries to sign in again when the session has
+  /// expired. For the sign-in request itself and the password endpoints.
+  Future<Object?> postDirect(String path, Map<String, Object?> body);
+
+  /// Like [getText], without re-login.
+  Future<String> getTextDirect(String path);
+
+  /// Forgets the session cookies.
+  void clearSession();
 }
 
 /// A request failed or the server answered with something unusable.
@@ -22,5 +38,15 @@ class ApiException implements Exception {
 
   @override
   String toString() =>
-      path == null ? 'ApiException: $message' : 'ApiException($path): $message';
+      path == null ? '$runtimeType: $message' : '$runtimeType($path): $message';
+}
+
+/// The server could not be reached (offline, DNS, timeout, TLS).
+class NetworkException extends ApiException {
+  const NetworkException(super.message, {super.path});
+}
+
+/// The server logged us out and signing in again did not help.
+class SessionExpiredException extends ApiException {
+  const SessionExpiredException({super.path}) : super('Session expired');
 }
