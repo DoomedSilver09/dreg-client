@@ -11,6 +11,9 @@ You are building **dreg-client**, an unofficial, open-source client for
 the school instance `https://tfobz.digitalesregister.it/v2/login`, but the school
 host must be configurable (any `https://<school>.digitalesregister.it`).
 
+Work in the repository https://github.com/DoomedSilver09/dreg-client (clone it
+first if you are not already inside it).
+
 ## 0. Read first
 
 - `README.md` — how the repo, CI and releases work.
@@ -33,8 +36,8 @@ One Flutter codebase that ships as:
 |---|---|---|
 | Windows 10/11 x64 | `dreg-client-<ver>-setup.exe` installer + portable `.zip` | `release.yml` |
 | Android 8+ | `dreg-client-<ver>.apk` (signed) | `release.yml` |
-| Ubuntu / Debian | `dreg-client_<ver>_amd64.deb` | `release.yml` (nfpm) |
-| Fedora / RHEL | `dreg-client-<ver>.x86_64.rpm` | `release.yml` (nfpm) |
+| Ubuntu / Debian | `dreg-client_<ver>-1_amd64.deb` | `release.yml` (nfpm) |
+| Fedora / RHEL | `dreg-client-<ver>-1.x86_64.rpm` | `release.yml` (nfpm) |
 
 Everything must work the same on all four, with platform-specific extras
 (widgets on Android, tray on desktop) clearly isolated.
