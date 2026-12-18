@@ -1,5 +1,8 @@
 import 'package:dreg_client/app.dart';
+import 'package:dreg_client/core/api/api_transport.dart';
 import 'package:dreg_client/core/preferences.dart';
+import 'package:dreg_client/core/riverpod.dart';
+import 'package:dreg_client/features/auth/accounts.dart';
 import 'package:dreg_client/features/auth/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +19,8 @@ Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   Locale systemLocale = const Locale('de', 'IT'),
+  SecretStore? secrets,
+  ApiTransport Function(String host)? transport,
 }) async {
   tester.platformDispatcher.localesTestValue = [systemLocale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -25,7 +30,11 @@ Future<ProviderContainer> pumpApp(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(sharedPrefs),
       fixtureLoaderProvider.overrideWithValue(loadFixture),
+      secretStoreProvider.overrideWithValue(secrets ?? MemorySecretStore()),
+      if (transport != null)
+        transportFactoryProvider.overrideWithValue(transport),
     ],
+    retry: noAutomaticRetry,
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(

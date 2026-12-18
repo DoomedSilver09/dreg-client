@@ -1,8 +1,9 @@
 {
   "@@locale": "de",
   "appTitle": "Digitales Register",
-  "@appTitle": {"description": "App name shown in the title bar and launcher."},
-
+  "@appTitle": {
+    "description": "App name shown in the title bar and launcher."
+  },
   "navDashboard": "Übersicht",
   "navGrades": "Noten",
   "navCalendar": "Kalender",
@@ -13,8 +14,9 @@
   "navProfile": "Profil",
   "navSettings": "Einstellungen",
   "navMore": "Mehr",
-  "@navMore": {"description": "Bottom bar item that opens the navigation drawer."},
-
+  "@navMore": {
+    "description": "Bottom bar item that opens the navigation drawer."
+  },
   "welcomeTitle": "Willkommen",
   "welcomeSubtitle": "Inoffizieller Client für das Digitale Register.",
   "signIn": "Anmelden",
@@ -22,22 +24,25 @@
   "signOut": "Abmelden",
   "demoBanner": "Demo-Modus: Alle Daten sind erfunden.",
   "demoStartFailed": "Die Demo konnte nicht gestartet werden.",
-
   "comingSoonTitle": "Kommt bald",
   "comingSoonBody": "Dieser Bereich ist in dieser Version noch nicht verfügbar.",
-
   "noticeTitle": "Inoffizielle App",
   "noticeBody": "dreg-client ist ein unabhängiges Open-Source-Projekt. Es steht in keiner Verbindung zum Anbieter des Digitalen Registers oder zu deiner Schule.\n\nDie App spricht nur mit dem Server deiner Schule und – für die Update-Prüfung, die du abschalten kannst – mit GitHub. Es gibt keine Werbung und kein Tracking.",
   "noticeAccept": "Verstanden",
-
   "updateAvailable": "Version {version} ist verfügbar.",
-  "@updateAvailable": {"placeholders": {"version": {"type": "String", "example": "1.2.0"}}},
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.2.0"
+      }
+    }
+  },
   "updateDownload": "Herunterladen",
   "updateLater": "Später",
   "updateUpToDate": "Du verwendest die neueste Version.",
   "updateCheckFailed": "Die Update-Prüfung ist fehlgeschlagen.",
   "updateDevBuild": "Entwicklungsversionen suchen nicht nach Updates.",
-
   "settingsAppearance": "Darstellung",
   "settingsTheme": "Design",
   "themeSystem": "System",
@@ -59,6 +64,129 @@
   "settingsSourceCode": "Quellcode",
   "settingsLicense": "Lizenz",
   "settingsLicenses": "Open-Source-Lizenzen",
-
-  "linkOpenFailed": "Der Link konnte nicht geöffnet werden."
+  "linkOpenFailed": "Der Link konnte nicht geöffnet werden.",
+  "cancel": "Abbrechen",
+  "delete": "Löschen",
+  "save": "Speichern",
+  "ok": "OK",
+  "retry": "Erneut versuchen",
+  "today": "Heute",
+  "tomorrow": "Morgen",
+  "yesterday": "Gestern",
+  "errorOffline": "Keine Verbindung zum Schulserver. Bist du online?",
+  "errorSessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich neu an.",
+  "errorLoadFailed": "Konnte nicht geladen werden.",
+  "loginSchool": "Schule",
+  "loginSchoolHelper": "Name aus der Adresse, z. B. tfobz",
+  "loginCustomHostHelper": "Vollständige HTTPS-Adresse des Servers",
+  "loginSchoolRequired": "Bitte gib deine Schule ein.",
+  "loginSchoolInvalid": "Das ist keine gültige Adresse.",
+  "loginSchoolInsecure": "Nur HTTPS-Adressen sind erlaubt.",
+  "loginSchoolNotOfficial": "Nur Adressen unter digitalesregister.it. Andere Server kannst du unter „Erweitert“ erlauben.",
+  "loginDemoSchool": "Demo",
+  "loginUsername": "Benutzername",
+  "loginUsernameRequired": "Bitte gib deinen Benutzernamen ein.",
+  "loginPassword": "Passwort",
+  "loginPasswordRequired": "Bitte gib dein Passwort ein.",
+  "loginShowPassword": "Passwort anzeigen",
+  "loginHidePassword": "Passwort verbergen",
+  "loginRemember": "Angemeldet bleiben",
+  "loginRememberHint": "Speichert das Passwort verschlüsselt auf diesem Gerät.",
+  "loginFailed": "Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.",
+  "loginForgotPassword": "Passwort vergessen?",
+  "loginAdvanced": "Erweitert",
+  "loginCustomHost": "Anderen Server erlauben",
+  "loginCustomHostWarning": "Nur für Server außerhalb von digitalesregister.it. Dein Passwort wird an diesen Server gesendet – nutze das nur, wenn du ihm vertraust.",
+  "noticeSessionExpired": "Du wurdest abgemeldet. Bitte melde dich erneut an.",
+  "noticeAutoLoginFailed": "Die automatische Anmeldung hat nicht funktioniert. Bitte melde dich erneut an.",
+  "noticeOffline": "Keine Verbindung zum Schulserver. Versuche es erneut, sobald du online bist.",
+  "twoFactorTitle": "Zwei-Faktor-Code",
+  "twoFactorBody": "Gib den Code aus deiner Authenticator-App ein.",
+  "twoFactorCode": "Code",
+  "twoFactorWrong": "Der Code ist falsch. Versuche es noch einmal.",
+  "passwordChangeTitle": "Passwort ändern",
+  "passwordExpired": "Dein Passwort ist abgelaufen. Bitte wähle ein neues.",
+  "passwordCurrent": "Aktuelles Passwort",
+  "passwordNew": "Neues Passwort",
+  "passwordRepeat": "Neues Passwort wiederholen",
+  "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+  "passwordChangeFailed": "Das Passwort konnte nicht geändert werden.",
+  "passwordChanged": "Passwort geändert.",
+  "passwordResetTitle": "Passwort zurücksetzen",
+  "passwordResetBody": "Die Schule schickt dir einen Link zum Zurücksetzen an die hinterlegte E-Mail-Adresse.",
+  "passwordResetEmail": "E-Mail-Adresse",
+  "passwordResetEmailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+  "passwordResetSend": "Link anfordern",
+  "passwordResetSent": "Falls die Angaben stimmen, bekommst du gleich eine E-Mail.",
+  "passwordResetFailed": "Die Anfrage hat nicht funktioniert.",
+  "openInBrowser": "Im Browser öffnen",
+  "teacherBody": "Diese App unterstützt bisher nur Schüler- und Elternkonten. Lehrkräfte können das Digitale Register weiterhin im Browser verwenden.",
+  "accounts": "Konten",
+  "accountAdd": "Konto hinzufügen",
+  "accountRemove": "Entfernen",
+  "accountRemoveTitle": "Konto entfernen?",
+  "settingsAccount": "Konto",
+  "dashboardUpcoming": "Anstehend",
+  "dashboardPast": "Vergangen",
+  "dashboardEmpty": "Nichts eingetragen.",
+  "reminderAdd": "Erinnerung",
+  "reminderText": "Was musst du erledigen?",
+  "reminderDeleteTitle": "Erinnerung löschen?",
+  "markDone": "Erledigt",
+  "semester1": "1. Semester",
+  "semester2": "2. Semester",
+  "gradesOverall": "Gesamtdurchschnitt",
+  "gradesEmpty": "Keine Fächer gefunden.",
+  "gradesNone": "Noch keine Noten",
+  "gradesAverage": "Durchschnitt",
+  "gradesAbsenceHours": "Fehlstunden",
+  "gradesObservations": "Beobachtungen",
+  "gradeCancelled": "Gestrichen",
+  "gradeType": "Art",
+  "gradeDate": "Datum",
+  "gradeWeightLabel": "Gewichtung",
+  "gradeDescription": "Beschreibung",
+  "gradeEntered": "Eingetragen",
+  "calendarThisWeek": "Diese Woche",
+  "calendarPreviousWeek": "Vorherige Woche",
+  "calendarNextWeek": "Nächste Woche",
+  "calendarEmpty": "Kein Unterricht in dieser Woche.",
+  "calendarTest": "Prüfung",
+  "calendarHomework": "Hausaufgaben",
+  "calendarTestsAndHomework": "Prüfungen und Abgaben",
+  "calendarContents": "Unterrichtsinhalte",
+  "calendarTeachers": "Lehrkräfte",
+  "calendarRooms": "Räume",
+  "accountRemoveBody": "Das Konto „{name}“ und sein gespeichertes Passwort werden von diesem Gerät entfernt.",
+  "@accountRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherTitle": "Hallo {name}!",
+  "@teacherTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gradeWeight": "Gewichtung {percent} %",
+  "@gradeWeight": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesSubjectsWithGrades": "{count, plural, =0{Noch keine Fächer mit Noten} =1{1 Fach mit Noten} other{{count} Fächer mit Noten}}",
+  "@gradesSubjectsWithGrades": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/school_host.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/account_switcher.dart';
 import '../auth/session.dart';
 import 'destinations.dart';
 
@@ -137,32 +138,44 @@ class _Drawer extends ConsumerWidget {
       onDestinationSelected: onSelected,
       elevation: permanent ? 0 : null,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(28, 16, 16, 12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                child: Text(name.isEmpty ? '?' : name.characters.first),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: theme.textTheme.titleSmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (session != null)
-                      Text(
-                        SchoolHost.shortName(session.account.host),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                  ],
+        InkWell(
+          key: const Key('drawer.accounts'),
+          onTap: () {
+            closeIfModal();
+            showAccountSwitcher(context);
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 16, 16, 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  child: Text(name.isEmpty ? '?' : name.characters.first),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: theme.textTheme.titleSmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (session != null)
+                        Text(
+                          SchoolHost.shortName(session.account.host),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.unfold_more,
+                  semanticLabel: l10n.accounts,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
           ),
         ),
         const Divider(indent: 28, endIndent: 28),
