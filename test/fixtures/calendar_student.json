@@ -5,10 +5,10 @@
         "1": {
           "isLesson": 1,
           "lesson": {
-            "id": 8001,
+            "id": 8002,
             "date": "2026-01-12",
             "hour": 1,
-            "toHour": 1,
+            "toHour": 2,
             "timeStart": 28200,
             "timeEnd": 31200,
             "timeStartObject": {
@@ -56,56 +56,28 @@
                 "submissions": []
               }
             ],
-            "linkedHours": []
-          }
-        },
-        "2": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8002,
-            "date": "2026-01-12",
-            "hour": 2,
-            "toHour": 2,
-            "timeStart": 31200,
-            "timeEnd": 34200,
-            "timeStartObject": {
-              "h": "08",
-              "m": "40",
-              "ts": 31200,
-              "text": "08:40",
-              "html": "08<sup>40</sup>"
-            },
-            "timeEndObject": {
-              "h": "09",
-              "m": "30",
-              "ts": 34200,
-              "text": "09:30",
-              "html": "09<sup>30</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 904,
-                "firstName": "Thomas",
-                "lastName": "Probe"
+                "id": 8001,
+                "date": "2026-01-12",
+                "hour": 2,
+                "toHour": 2,
+                "timeStartObject": {
+                  "h": "08",
+                  "m": "40",
+                  "ts": 31200,
+                  "text": "08:40",
+                  "html": "08<sup>40</sup>"
+                },
+                "timeEndObject": {
+                  "h": "09",
+                  "m": "30",
+                  "ts": 34200,
+                  "text": "09:30",
+                  "html": "09<sup>30</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 304,
-                "name": "Raum 2.14"
-              }
-            ],
-            "subject": {
-              "id": 4,
-              "name": "Mathematik"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         },
         "3": {
@@ -209,10 +181,10 @@
         "5": {
           "isLesson": 1,
           "lesson": {
-            "id": 8005,
+            "id": 8006,
             "date": "2026-01-12",
             "hour": 5,
-            "toHour": 5,
+            "toHour": 6,
             "timeStart": 41400,
             "timeEnd": 44400,
             "timeStartObject": {
@@ -252,56 +224,28 @@
             },
             "homeworkExams": [],
             "lessonContents": [],
-            "linkedHours": []
-          }
-        },
-        "6": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8006,
-            "date": "2026-01-12",
-            "hour": 6,
-            "toHour": 6,
-            "timeStart": 44400,
-            "timeEnd": 47400,
-            "timeStartObject": {
-              "h": "12",
-              "m": "20",
-              "ts": 44400,
-              "text": "12:20",
-              "html": "12<sup>20</sup>"
-            },
-            "timeEndObject": {
-              "h": "13",
-              "m": "10",
-              "ts": 47400,
-              "text": "13:10",
-              "html": "13<sup>10</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 905,
-                "firstName": "Giulia",
-                "lastName": "Prova"
+                "id": 8005,
+                "date": "2026-01-12",
+                "hour": 6,
+                "toHour": 6,
+                "timeStartObject": {
+                  "h": "12",
+                  "m": "20",
+                  "ts": 44400,
+                  "text": "12:20",
+                  "html": "12<sup>20</sup>"
+                },
+                "timeEndObject": {
+                  "h": "13",
+                  "m": "10",
+                  "ts": 47400,
+                  "text": "13:10",
+                  "html": "13<sup>10</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 305,
-                "name": "Labor 2"
-              }
-            ],
-            "subject": {
-              "id": 5,
-              "name": "Informatik"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         }
       }
@@ -339,20 +283,20 @@
             "note": "",
             "teachers": [
               {
-                "id": 902,
-                "firstName": "Paolo",
-                "lastName": "Esempio"
+                "id": 904,
+                "firstName": "Thomas",
+                "lastName": "Probe"
               }
             ],
             "rooms": [
               {
-                "id": 302,
+                "id": 304,
                 "name": "Raum 2.14"
               }
             ],
             "subject": {
-              "id": 2,
-              "name": "Italienisch"
+              "id": 4,
+              "name": "Mathematik"
             },
             "homeworkExams": [
               {
@@ -372,10 +316,10 @@
         "2": {
           "isLesson": 1,
           "lesson": {
-            "id": 8008,
+            "id": 8009,
             "date": "2026-01-13",
             "hour": 2,
-            "toHour": 2,
+            "toHour": 3,
             "timeStart": 31200,
             "timeEnd": 34200,
             "timeStartObject": {
@@ -415,56 +359,28 @@
             },
             "homeworkExams": [],
             "lessonContents": [],
-            "linkedHours": []
-          }
-        },
-        "3": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8009,
-            "date": "2026-01-13",
-            "hour": 3,
-            "toHour": 3,
-            "timeStart": 34800,
-            "timeEnd": 37800,
-            "timeStartObject": {
-              "h": "09",
-              "m": "40",
-              "ts": 34800,
-              "text": "09:40",
-              "html": "09<sup>40</sup>"
-            },
-            "timeEndObject": {
-              "h": "10",
-              "m": "30",
-              "ts": 37800,
-              "text": "10:30",
-              "html": "10<sup>30</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 905,
-                "firstName": "Giulia",
-                "lastName": "Prova"
+                "id": 8008,
+                "date": "2026-01-13",
+                "hour": 3,
+                "toHour": 3,
+                "timeStartObject": {
+                  "h": "09",
+                  "m": "40",
+                  "ts": 34800,
+                  "text": "09:40",
+                  "html": "09<sup>40</sup>"
+                },
+                "timeEndObject": {
+                  "h": "10",
+                  "m": "30",
+                  "ts": 37800,
+                  "text": "10:30",
+                  "html": "10<sup>30</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 306,
-                "name": "Labor 1"
-              }
-            ],
-            "subject": {
-              "id": 6,
-              "name": "Systeme und Netze"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         },
         "4": {
@@ -519,10 +435,10 @@
         "5": {
           "isLesson": 1,
           "lesson": {
-            "id": 8011,
+            "id": 8012,
             "date": "2026-01-13",
             "hour": 5,
-            "toHour": 5,
+            "toHour": 6,
             "timeStart": 41400,
             "timeEnd": 44400,
             "timeStartObject": {
@@ -562,56 +478,28 @@
             },
             "homeworkExams": [],
             "lessonContents": [],
-            "linkedHours": []
-          }
-        },
-        "6": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8012,
-            "date": "2026-01-13",
-            "hour": 6,
-            "toHour": 6,
-            "timeStart": 44400,
-            "timeEnd": 47400,
-            "timeStartObject": {
-              "h": "12",
-              "m": "20",
-              "ts": 44400,
-              "text": "12:20",
-              "html": "12<sup>20</sup>"
-            },
-            "timeEndObject": {
-              "h": "13",
-              "m": "10",
-              "ts": 47400,
-              "text": "13:10",
-              "html": "13<sup>10</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 904,
-                "firstName": "Thomas",
-                "lastName": "Probe"
+                "id": 8011,
+                "date": "2026-01-13",
+                "hour": 6,
+                "toHour": 6,
+                "timeStartObject": {
+                  "h": "12",
+                  "m": "20",
+                  "ts": 44400,
+                  "text": "12:20",
+                  "html": "12<sup>20</sup>"
+                },
+                "timeEndObject": {
+                  "h": "13",
+                  "m": "10",
+                  "ts": 47400,
+                  "text": "13:10",
+                  "html": "13<sup>10</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 309,
-                "name": "Turnhalle"
-              }
-            ],
-            "subject": {
-              "id": 9,
-              "name": "Bewegung und Sport"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         }
       }
@@ -623,10 +511,10 @@
         "1": {
           "isLesson": 1,
           "lesson": {
-            "id": 8013,
+            "id": 8014,
             "date": "2026-01-14",
             "hour": 1,
-            "toHour": 1,
+            "toHour": 2,
             "timeStart": 28200,
             "timeEnd": 31200,
             "timeStartObject": {
@@ -666,56 +554,28 @@
             },
             "homeworkExams": [],
             "lessonContents": [],
-            "linkedHours": []
-          }
-        },
-        "2": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8014,
-            "date": "2026-01-14",
-            "hour": 2,
-            "toHour": 2,
-            "timeStart": 31200,
-            "timeEnd": 34200,
-            "timeStartObject": {
-              "h": "08",
-              "m": "40",
-              "ts": 31200,
-              "text": "08:40",
-              "html": "08<sup>40</sup>"
-            },
-            "timeEndObject": {
-              "h": "09",
-              "m": "30",
-              "ts": 34200,
-              "text": "09:30",
-              "html": "09<sup>30</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 901,
-                "firstName": "Anna",
-                "lastName": "Beispiel"
+                "id": 8013,
+                "date": "2026-01-14",
+                "hour": 2,
+                "toHour": 2,
+                "timeStartObject": {
+                  "h": "08",
+                  "m": "40",
+                  "ts": 31200,
+                  "text": "08:40",
+                  "html": "08<sup>40</sup>"
+                },
+                "timeEndObject": {
+                  "h": "09",
+                  "m": "30",
+                  "ts": 34200,
+                  "text": "09:30",
+                  "html": "09<sup>30</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 301,
-                "name": "Raum 2.14"
-              }
-            ],
-            "subject": {
-              "id": 1,
-              "name": "Deutsch"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         },
         "3": {
@@ -778,10 +638,10 @@
         "4": {
           "isLesson": 1,
           "lesson": {
-            "id": 8016,
+            "id": 8017,
             "date": "2026-01-14",
             "hour": 4,
-            "toHour": 4,
+            "toHour": 5,
             "timeStart": 38100,
             "timeEnd": 41100,
             "timeStartObject": {
@@ -821,56 +681,28 @@
             },
             "homeworkExams": [],
             "lessonContents": [],
-            "linkedHours": []
-          }
-        },
-        "5": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8017,
-            "date": "2026-01-14",
-            "hour": 5,
-            "toHour": 5,
-            "timeStart": 41400,
-            "timeEnd": 44400,
-            "timeStartObject": {
-              "h": "11",
-              "m": "30",
-              "ts": 41400,
-              "text": "11:30",
-              "html": "11<sup>30</sup>"
-            },
-            "timeEndObject": {
-              "h": "12",
-              "m": "20",
-              "ts": 44400,
-              "text": "12:20",
-              "html": "12<sup>20</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 905,
-                "firstName": "Giulia",
-                "lastName": "Prova"
+                "id": 8016,
+                "date": "2026-01-14",
+                "hour": 5,
+                "toHour": 5,
+                "timeStartObject": {
+                  "h": "11",
+                  "m": "30",
+                  "ts": 41400,
+                  "text": "11:30",
+                  "html": "11<sup>30</sup>"
+                },
+                "timeEndObject": {
+                  "h": "12",
+                  "m": "20",
+                  "ts": 44400,
+                  "text": "12:20",
+                  "html": "12<sup>20</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 305,
-                "name": "Labor 2"
-              }
-            ],
-            "subject": {
-              "id": 5,
-              "name": "Informatik"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         },
         "6": {
@@ -1231,10 +1063,10 @@
         "1": {
           "isLesson": 1,
           "lesson": {
-            "id": 8025,
+            "id": 8026,
             "date": "2026-01-16",
             "hour": 1,
-            "toHour": 1,
+            "toHour": 2,
             "timeStart": 28200,
             "timeEnd": 31200,
             "timeStartObject": {
@@ -1274,56 +1106,28 @@
             },
             "homeworkExams": [],
             "lessonContents": [],
-            "linkedHours": []
-          }
-        },
-        "2": {
-          "isLesson": 1,
-          "lesson": {
-            "id": 8026,
-            "date": "2026-01-16",
-            "hour": 2,
-            "toHour": 2,
-            "timeStart": 31200,
-            "timeEnd": 34200,
-            "timeStartObject": {
-              "h": "08",
-              "m": "40",
-              "ts": 31200,
-              "text": "08:40",
-              "html": "08<sup>40</sup>"
-            },
-            "timeEndObject": {
-              "h": "09",
-              "m": "30",
-              "ts": 34200,
-              "text": "09:30",
-              "html": "09<sup>30</sup>"
-            },
-            "classId": 77,
-            "className": "4AI",
-            "description": "",
-            "note": "",
-            "teachers": [
+            "linkedHours": [
               {
-                "id": 905,
-                "firstName": "Giulia",
-                "lastName": "Prova"
+                "id": 8025,
+                "date": "2026-01-16",
+                "hour": 2,
+                "toHour": 2,
+                "timeStartObject": {
+                  "h": "08",
+                  "m": "40",
+                  "ts": 31200,
+                  "text": "08:40",
+                  "html": "08<sup>40</sup>"
+                },
+                "timeEndObject": {
+                  "h": "09",
+                  "m": "30",
+                  "ts": 34200,
+                  "text": "09:30",
+                  "html": "09<sup>30</sup>"
+                }
               }
-            ],
-            "rooms": [
-              {
-                "id": 305,
-                "name": "Labor 2"
-              }
-            ],
-            "subject": {
-              "id": 5,
-              "name": "Informatik"
-            },
-            "homeworkExams": [],
-            "lessonContents": [],
-            "linkedHours": []
+            ]
           }
         },
         "3": {

@@ -1,0 +1,32 @@
+{
+  "grades": [
+    {
+      "id": 5016,
+      "grade": "8.00",
+      "weight": 100,
+      "typeId": 5,
+      "typeName": "Mündliche Prüfung",
+      "name": "Mündliche Prüfung",
+      "description": "",
+      "date": "2025-11-26",
+      "cancelled": 0,
+      "created": "Von Anna Beispiel am 2025-11-26 eingetragen",
+      "subjectId": 8,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-11-26 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    }
+  ],
+  "absences": [],
+  "observations": [],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 0
+}

@@ -1,0 +1,32 @@
+{
+  "grades": [
+    {
+      "id": 5017,
+      "grade": "9.50",
+      "weight": 100,
+      "typeId": 7,
+      "typeName": "Sonstige Bewertung",
+      "name": "Ausdauertest",
+      "description": "Ausdauertest",
+      "date": "2025-10-11",
+      "cancelled": 0,
+      "created": "Von Thomas Probe am 2025-10-11 eingetragen",
+      "subjectId": 9,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-10-11 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    }
+  ],
+  "absences": [],
+  "observations": [],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 0
+}

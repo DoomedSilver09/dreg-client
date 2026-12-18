@@ -1,0 +1,13 @@
+{
+  "grades": [],
+  "absences": [],
+  "observations": [],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 0
+}

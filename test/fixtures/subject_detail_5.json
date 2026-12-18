@@ -1,0 +1,50 @@
+{
+  "grades": [
+    {
+      "id": 5012,
+      "grade": "9.00",
+      "weight": 100,
+      "typeId": 6,
+      "typeName": "Praktische Prüfung",
+      "name": "Arrays und Schleifen",
+      "description": "Arrays und Schleifen",
+      "date": "2025-10-28",
+      "cancelled": 0,
+      "created": "Von Giulia Prova am 2025-10-28 eingetragen",
+      "subjectId": 5,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-10-28 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    },
+    {
+      "id": 5013,
+      "grade": "8.50",
+      "weight": 100,
+      "typeId": 6,
+      "typeName": "Praktische Prüfung",
+      "name": "Rekursion",
+      "description": "Rekursion",
+      "date": "2025-12-09",
+      "cancelled": 0,
+      "created": "Von Giulia Prova am 2025-12-09 eingetragen",
+      "subjectId": 5,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-12-09 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    }
+  ],
+  "absences": [],
+  "observations": [],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 0
+}

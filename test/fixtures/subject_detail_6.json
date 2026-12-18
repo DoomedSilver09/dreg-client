@@ -1,0 +1,50 @@
+{
+  "grades": [
+    {
+      "id": 5014,
+      "grade": "7.00",
+      "weight": 100,
+      "typeId": 4,
+      "typeName": "Test",
+      "name": "OSI-Modell",
+      "description": "OSI-Modell",
+      "date": "2025-11-03",
+      "cancelled": 0,
+      "created": "Von Giulia Prova am 2025-11-03 eingetragen",
+      "subjectId": 6,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-11-03 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    },
+    {
+      "id": 5015,
+      "grade": "6.75",
+      "weight": 50,
+      "typeId": 5,
+      "typeName": "Mündliche Prüfung",
+      "name": "Mündliche Prüfung",
+      "description": "",
+      "date": "2025-12-15",
+      "cancelled": 0,
+      "created": "Von Giulia Prova am 2025-12-15 eingetragen",
+      "subjectId": 6,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-12-15 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    }
+  ],
+  "absences": [],
+  "observations": [],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 0
+}

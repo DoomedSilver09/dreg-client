@@ -1,0 +1,50 @@
+{
+  "grades": [
+    {
+      "id": 5004,
+      "grade": "6.50",
+      "weight": 100,
+      "typeId": 3,
+      "typeName": "Compito in classe",
+      "name": "Compito in classe",
+      "description": "",
+      "date": "2025-10-15",
+      "cancelled": 0,
+      "created": "Von Paolo Esempio am 2025-10-15 eingetragen",
+      "subjectId": 2,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-10-15 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    },
+    {
+      "id": 5005,
+      "grade": "7.00",
+      "weight": 50,
+      "typeId": 5,
+      "typeName": "Interrogazione",
+      "name": "Interrogazione",
+      "description": "",
+      "date": "2025-12-03",
+      "cancelled": 0,
+      "created": "Von Paolo Esempio am 2025-12-03 eingetragen",
+      "subjectId": 2,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-12-03 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    }
+  ],
+  "absences": [],
+  "observations": [],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 0
+}
