@@ -96,4 +96,39 @@ void main() {
     expect(find.text('Gespeicherte Daten gelöscht'), findsOneWidget);
     expect(await db.lastFetched(key), isNull);
   });
+
+  testWidgets('pages never opened still work offline after a sync', (
+    tester,
+  ) async {
+    wide(tester);
+    final school = FakeSchool(clock: () => DateTime(2026, 12, 15, 10));
+    await pumpApp(
+      tester,
+      prefs: {'settings.noticeAccepted': true},
+      transport: (_) => school,
+    );
+    await signIn(tester);
+    await refreshInSettings(tester);
+    expect(
+      school.requests.where((r) => r == 'api/student/dashboard/absences'),
+      hasLength(1),
+    );
+    // Saved at most every 6 hours.
+    await refreshInSettings(tester);
+    expect(
+      school.requests.where((r) => r == 'api/student/dashboard/absences'),
+      hasLength(1),
+    );
+
+    school.offline = true;
+    await tester.tap(find.text('Absenzen'));
+    await tester.pumpAndSettle();
+    expect(find.text('1,9 %'), findsOneWidget);
+    await tester.tap(find.text('Mitteilungen').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Lehrausgang Naturmuseum'), findsOneWidget);
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('lena.muster@example.org'), findsOneWidget);
+  });
 }

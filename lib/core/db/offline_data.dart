@@ -58,12 +58,22 @@ Future<void> deleteOfflineData(
     debugPrint('dreg: could not clear the offline copy: ${e.runtimeType}');
   }
   try {
+    // The next sync saves the pages again.
+    await read(sharedPreferencesProvider).remove(offlineSavedKey(accountId));
+  } on Object {
+    // no preferences (tests)
+  }
+  try {
     final dir = await attachmentsDir(read(attachmentsRootProvider), accountId);
     if (await dir.exists()) await dir.delete(recursive: true);
   } on Object catch (e) {
     debugPrint('dreg: could not delete attachments: ${e.runtimeType}');
   }
 }
+
+/// When the sync last saved the extra pages for offline use (per account).
+String offlineSavedKey(String accountId) =>
+    'offline.savedAt.${accountKey(accountId)}';
 
 /// "Delete saved data when signing out" (default on).
 class DeleteOnSignOut extends Notifier<bool> {

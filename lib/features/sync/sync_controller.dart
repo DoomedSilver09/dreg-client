@@ -6,14 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart' show resolveLocale;
+import '../../core/db/offline_data.dart';
+import '../../core/api/date_shift.dart';
 import '../../core/preferences.dart';
 import '../../l10n/app_localizations.dart';
+import '../absences/absences_providers.dart';
 import '../auth/session.dart';
+import '../calendar/calendar_api.dart';
+import '../calendar/calendar_providers.dart';
 import '../dashboard/dashboard_api.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../grades/grades_providers.dart';
 import '../notifications/notifications_providers.dart';
 import '../notifications/server_notifications.dart';
+import '../messages/messages_providers.dart';
+import '../profile/profile_providers.dart';
 import 'background_sync.dart';
 import 'seen_store.dart';
 import 'sync_engine.dart';
@@ -272,6 +279,68 @@ class SyncController extends Notifier<SyncStatus> {
       unseen: state.unseen + outcome.fresh.length,
     );
     _schedule();
+    if (!outcome.failed) await _saveForOffline(session);
+  }
+
+  static const offlineSaveEvery = Duration(hours: 6);
+
+  /// Every few hours, also loads what the sync does not (absences,
+  /// messages, profile, this and next week's timetable, past homework), so
+  /// those pages work offline even if never opened. One request after the
+  /// other; failures are ignored.
+  Future<void> _saveForOffline(Session session) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final key = offlineSavedKey(session.account.id);
+    final last = prefs.getInt(key);
+    final now = DateTime.now();
+    if (last != null &&
+        now.difference(DateTime.fromMillisecondsSinceEpoch(last)) <
+            offlineSaveEvery) {
+      return;
+    }
+    await prefs.setInt(key, now.millisecondsSinceEpoch);
+    final t = session.transport;
+    final monday = mondayOf(now);
+    final next = monday.add(const Duration(days: 7));
+    Future<void> step<T>(
+      Future<T> Function() load,
+      void Function(T value) show,
+    ) async {
+      if (!ref.mounted || ref.read(sessionProvider) != session) return;
+      try {
+        show(await load());
+      } on Object catch (e) {
+        debugPrint('dreg: saving for offline failed: ${e.runtimeType}');
+      }
+    }
+
+    await step(() => AbsencesApi(t).load(), (v) {
+      if (ref.read(absencesProvider.exists)) {
+        ref.read(absencesProvider.notifier).setFresh(v);
+      }
+    });
+    await step(() => MessagesApi(t).list(), (v) {
+      if (ref.read(messagesProvider.exists)) {
+        ref.read(messagesProvider.notifier).setFresh(v);
+      }
+    });
+    await step(() => ProfileApi(t).load(), (v) {
+      if (ref.read(profileProvider.exists)) {
+        ref.read(profileProvider.notifier).setFresh(v);
+      }
+    });
+    for (final week in [monday, next]) {
+      await step(() => CalendarApi(t).week(week), (v) {
+        if (ref.read(calendarWeekProvider(week).exists)) {
+          ref.read(calendarWeekProvider(week).notifier).setFresh(v);
+        }
+      });
+    }
+    await step(() => DashboardApi(t).days(future: false), (v) {
+      if (ref.read(dashboardProvider(false).exists)) {
+        ref.read(dashboardProvider(false).notifier).setFresh(v);
+      }
+    });
   }
 
   Future<void> _notify(List<NewsItem> fresh) async {
