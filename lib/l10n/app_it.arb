@@ -188,5 +188,14 @@
   "newsSentAt": "inviato {time}",
   "newsFirstSeenAt": "visto per la prima volta {time}",
   "newsDue": "per il {date}",
-  "dashboardFirstSeen": "nuovo da {time}"
+  "dashboardFirstSeen": "nuovo da {time}",
+  "offlineBanner": "Offline – dati salvati",
+  "settingsOffline": "Dati offline",
+  "offlineDeleteOnSignOut": "Elimina alla disconnessione",
+  "offlineDeleteOnSignOutSubtitle": "Voti, messaggi e allegati salvati vengono eliminati dal dispositivo alla disconnessione",
+  "offlineDeleteNow": "Elimina ora i dati salvati",
+  "offlineDeleteNowSubtitle": "Per questo account; verranno riscaricati al prossimo caricamento",
+  "offlineDeleteNowConfirm": "La copia offline e gli allegati scaricati di questo account verranno eliminati da questo dispositivo. Nel registro non cambia nulla.",
+  "offlineDeleted": "Dati salvati eliminati",
+  "offlineBannerSince": "Offline · ultima sincronizzazione {time}"
 }

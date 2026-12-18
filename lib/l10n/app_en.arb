@@ -188,5 +188,14 @@
   "newsSentAt": "sent {time}",
   "newsFirstSeenAt": "first seen {time}",
   "newsDue": "due {date}",
-  "dashboardFirstSeen": "new since {time}"
+  "dashboardFirstSeen": "new since {time}",
+  "offlineBanner": "Offline – saved data",
+  "settingsOffline": "Offline data",
+  "offlineDeleteOnSignOut": "Delete when signing out",
+  "offlineDeleteOnSignOutSubtitle": "Saved grades, messages and attachments are removed from this device when you sign out",
+  "offlineDeleteNow": "Delete saved data now",
+  "offlineDeleteNowSubtitle": "For this account; loaded again next time",
+  "offlineDeleteNowConfirm": "The offline copy and downloaded attachments of this account are removed from this device. Nothing changes in the register itself.",
+  "offlineDeleted": "Saved data deleted",
+  "offlineBannerSince": "Offline · last synced {time}"
 }

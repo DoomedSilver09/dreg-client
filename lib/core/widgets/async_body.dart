@@ -129,3 +129,20 @@ class MaxWidth extends StatelessWidget {
     ),
   );
 }
+
+/// Pull to refresh: a failure keeps the shown data and appears as a snack
+/// bar instead.
+Future<void> refreshWithSnack(
+  BuildContext context,
+  Future<void> Function() refresh,
+) async {
+  try {
+    await refresh();
+  } on Object catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(describeError(AppLocalizations.of(context), e))),
+      );
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Low-level access to a Digitales Register server.
 ///
 /// Two implementations exist: [HttpTransport] (the real server) and
@@ -25,8 +27,17 @@ abstract interface class ApiTransport {
   /// Like [getText], without re-login.
   Future<String> getTextDirect(String path);
 
+  /// GETs a file (attachment) with the query parameters [query] and
+  /// returns its bytes.
+  Future<Uint8List> download(String path, Map<String, Object?> query);
+
   /// Forgets the session cookies.
   void clearSession();
+}
+
+/// Not in the offline copy (never loaded, or deleted).
+class NotCachedException extends ApiException {
+  const NotCachedException({super.path}) : super('Not cached');
 }
 
 /// A request failed or the server answered with something unusable.

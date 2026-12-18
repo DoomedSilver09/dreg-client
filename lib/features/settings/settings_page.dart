@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/password_dialogs.dart';
 import '../auth/session.dart';
 import '../auth/unofficial_notice.dart';
+import '../../core/db/offline_data.dart';
 import '../sync/sync_settings_section.dart';
 import 'settings.dart';
 import 'update.dart';
@@ -83,6 +84,21 @@ class SettingsPage extends ConsumerWidget {
             ],
             _Header(l10n.settingsSync),
             const SyncSettingsSection(),
+            _Header(l10n.settingsOffline),
+            SwitchListTile(
+              secondary: const Icon(Icons.delete_sweep_outlined),
+              title: Text(l10n.offlineDeleteOnSignOut),
+              subtitle: Text(l10n.offlineDeleteOnSignOutSubtitle),
+              value: ref.watch(deleteOnSignOutProvider),
+              onChanged: ref.read(deleteOnSignOutProvider.notifier).set,
+            ),
+            if (session != null && !session.isDemo)
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: Text(l10n.offlineDeleteNow),
+                subtitle: Text(l10n.offlineDeleteNowSubtitle),
+                onTap: () => _deleteOfflineNow(context, ref, session),
+              ),
             _Header(l10n.settingsUpdates),
             SwitchListTile(
               secondary: const Icon(Icons.system_update_outlined),
@@ -166,6 +182,35 @@ class SettingsPage extends ConsumerWidget {
     if (picked != null) {
       await ref.read(settingsProvider.notifier).setLanguage(picked.code);
     }
+  }
+
+  Future<void> _deleteOfflineNow(
+    BuildContext context,
+    WidgetRef ref,
+    Session session,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.offlineDeleteNow),
+        content: Text(l10n.offlineDeleteNowConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await deleteOfflineData(ref.read, session.account.id);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.offlineDeleted)));
   }
 
   Future<void> _checkNow(BuildContext context, WidgetRef ref) async {

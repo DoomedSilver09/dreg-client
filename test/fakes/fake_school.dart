@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dreg_client/core/api/api_transport.dart';
 import 'package:dreg_client/core/api/fixture_transport.dart';
@@ -22,6 +23,7 @@ class FakeSchool implements ApiTransport {
 
   @override
   Future<Object?> postDirect(String path, Map<String, Object?> body) async {
+    _net(path);
     requests.add(path);
     switch (path) {
       case 'api/auth/login':
@@ -46,8 +48,16 @@ class FakeSchool implements ApiTransport {
     }
   }
 
+  /// While true, every request fails as if there was no internet.
+  bool offline = false;
+
+  void _net(String path) {
+    if (offline) throw NetworkException('offline', path: path);
+  }
+
   @override
   Future<String> getTextDirect(String path) async {
+    _net(path);
     requests.add('GET $path');
     if (path == '') {
       return loadFixture(_user == 'anna' ? 'home_teacher.html' : 'home.html');
@@ -67,6 +77,7 @@ class FakeSchool implements ApiTransport {
     String path, [
     Map<String, Object?> body = const {},
   ]) async {
+    _net(path);
     requests.add(path);
     final data = await _data.post(path, body);
     if (path == 'api/student/dashboard/dashboard' &&
@@ -85,13 +96,24 @@ class FakeSchool implements ApiTransport {
   }
 
   @override
-  Future<String> postText(String path, [Map<String, Object?> body = const {}]) {
+  Future<String> postText(
+    String path, [
+    Map<String, Object?> body = const {},
+  ]) async {
+    _net(path);
     requests.add(path);
     return _data.postText(path, body);
   }
 
   @override
   Future<String> getText(String path) => getTextDirect(path);
+
+  @override
+  Future<Uint8List> download(String path, Map<String, Object?> query) async {
+    _net(path);
+    requests.add('GET $path');
+    return _data.download(path, query);
+  }
 
   @override
   void clearSession() {}

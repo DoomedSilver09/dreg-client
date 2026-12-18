@@ -9,9 +9,11 @@ import '../../app.dart' show resolveLocale;
 import '../../core/preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/session.dart';
+import '../dashboard/dashboard_api.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../grades/grades_providers.dart';
 import '../notifications/notifications_providers.dart';
+import '../notifications/server_notifications.dart';
 import 'background_sync.dart';
 import 'seen_store.dart';
 import 'sync_engine.dart';
@@ -227,13 +229,30 @@ class SyncController extends Notifier<SyncStatus> {
     final semester = session.config.currentSemester ?? 1;
     final last = state.lastGrades;
     final outcome = await runSync(
+      // Straight from the server (this also updates the offline copy); open
+      // pages get the fresh data without asking again.
       sources: SyncSources(
-        notifications: () => ref.refresh(serverNotificationsProvider.future),
-        upcoming: () async {
-          await ref.read(dashboardProvider(true).notifier).refresh();
-          return ref.read(dashboardProvider(true)).requireValue;
+        notifications: () async {
+          final v = await NotificationsApi(session.transport).unread();
+          if (ref.read(serverNotificationsProvider.exists)) {
+            ref.read(serverNotificationsProvider.notifier).setFresh(v);
+          }
+          return v;
         },
-        grades: () => ref.refresh(gradesOverviewProvider(semester).future),
+        upcoming: () async {
+          final v = await DashboardApi(session.transport).days(future: true);
+          if (ref.read(dashboardProvider(true).exists)) {
+            ref.read(dashboardProvider(true).notifier).setFresh(v);
+          }
+          return v;
+        },
+        grades: () async {
+          final v = await ref.read(gradesApiProvider).overview(semester);
+          if (ref.read(gradesOverviewProvider(semester).exists)) {
+            ref.read(gradesOverviewProvider(semester).notifier).setFresh(v);
+          }
+          return v;
+        },
       ),
       seen: SeenStore(prefs, session.account.id),
       gradesDue:

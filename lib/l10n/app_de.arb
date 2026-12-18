@@ -321,5 +321,21 @@
         "type": "String"
       }
     }
+  },
+  "offlineBanner": "Offline – gespeicherte Daten",
+  "settingsOffline": "Offline-Daten",
+  "offlineDeleteOnSignOut": "Beim Abmelden löschen",
+  "offlineDeleteOnSignOutSubtitle": "Gespeicherte Noten, Mitteilungen und Anhänge werden beim Abmelden vom Gerät gelöscht",
+  "offlineDeleteNow": "Gespeicherte Daten jetzt löschen",
+  "offlineDeleteNowSubtitle": "Für dieses Konto; wird beim nächsten Laden neu geholt",
+  "offlineDeleteNowConfirm": "Die Offline-Kopie und heruntergeladene Anhänge dieses Kontos werden von diesem Gerät gelöscht. Im Register selbst ändert sich nichts.",
+  "offlineDeleted": "Gespeicherte Daten gelöscht",
+  "offlineBannerSince": "Offline · zuletzt synchronisiert {time}",
+  "@offlineBannerSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -133,7 +133,10 @@ class _WeekView extends ConsumerWidget {
             ? _WeekGrid(days: w.days)
             : _DayList(days: days);
         return RefreshIndicator(
-          onRefresh: () => ref.refresh(calendarWeekProvider(monday).future),
+          onRefresh: () => refreshWithSnack(
+            context,
+            ref.read(calendarWeekProvider(monday).notifier).refresh,
+          ),
           child: body,
         );
       },

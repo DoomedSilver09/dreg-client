@@ -1,11 +1,18 @@
 import 'package:dreg_client/app.dart';
+
+import 'dart:io';
+
 import 'package:dreg_client/core/api/api_transport.dart';
+import 'package:dreg_client/core/db/cache_db.dart';
+import 'package:dreg_client/core/db/offline_data.dart';
 import 'package:dreg_client/core/preferences.dart';
 import 'package:dreg_client/core/riverpod.dart';
 import 'package:dreg_client/features/auth/accounts.dart';
 import 'package:dreg_client/features/sync/sync_controller.dart';
 import 'package:dreg_client/features/sync/system_notifications.dart';
 import 'package:dreg_client/features/auth/session.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
@@ -25,17 +32,24 @@ Future<ProviderContainer> pumpApp(
   SecretStore? secrets,
   ApiTransport Function(String host)? transport,
   NotificationSink? notifications,
+  CacheDb? cache,
 }) async {
   tester.platformDispatcher.localesTestValue = [systemLocale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
+  final db = cache ?? memoryCacheDb();
+  if (cache == null) addTearDown(db.close);
+  final files = Directory.systemTemp.createTempSync('dreg_test_');
+  addTearDown(() => files.deleteSync(recursive: true));
   final container = ProviderContainer(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(sharedPrefs),
       fixtureLoaderProvider.overrideWithValue(loadFixture),
       secretStoreProvider.overrideWithValue(secrets ?? MemorySecretStore()),
       notificationSinkProvider.overrideWithValue(notifications ?? FakeSink()),
+      cacheDbProvider.overrideWithValue(db),
+      attachmentsRootProvider.overrideWithValue(() async => files),
       if (transport != null)
         transportFactoryProvider.overrideWithValue(transport),
     ],
@@ -48,3 +62,8 @@ Future<ProviderContainer> pumpApp(
   await tester.pumpAndSettle();
   return container;
 }
+
+/// An offline copy that lives in memory only.
+CacheDb memoryCacheDb() => CacheDb(
+  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+);

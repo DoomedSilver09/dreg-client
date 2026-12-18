@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'api_transport.dart';
 import 'date_shift.dart';
@@ -198,8 +199,41 @@ class FixtureTransport implements ApiTransport {
   @override
   Future<String> getTextDirect(String path) => getText(path);
 
+  /// Every demo attachment is the same one-page PDF.
+  @override
+  Future<Uint8List> download(String path, Map<String, Object?> query) async =>
+      Uint8List.fromList(latin1.encode(demoPdf));
+
   @override
   void clearSession() {}
 
   Future<Object?> _json(String name) async => jsonDecode(await _load(name));
 }
+
+/// A minimal valid PDF ("Demo") for demo attachments.
+final String demoPdf = () {
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '
+        '/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    '<< /Length 44 >>\nstream\nBT /F1 24 Tf 72 760 Td (Demo-Anhang) Tj ET\nendstream',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  final out = StringBuffer('%PDF-1.4\n');
+  final offsets = <int>[];
+  for (var i = 0; i < objects.length; i++) {
+    offsets.add(out.length);
+    out.write('${i + 1} 0 obj\n${objects[i]}\nendobj\n');
+  }
+  final xref = out.length;
+  out.write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n');
+  for (final o in offsets) {
+    out.write('${o.toString().padLeft(10, '0')} 00000 n \n');
+  }
+  out.write(
+    'trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\n'
+    'startxref\n$xref\n%%EOF\n',
+  );
+  return out.toString();
+}();

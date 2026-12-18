@@ -33,7 +33,10 @@ class SubjectPage extends ConsumerWidget {
         value: detail,
         onRetry: () => ref.invalidate(subjectDetailProvider(key)),
         data: (d) => RefreshIndicator(
-          onRefresh: () => ref.refresh(subjectDetailProvider(key).future),
+          onRefresh: () => refreshWithSnack(
+            context,
+            ref.read(subjectDetailProvider(key).notifier).refresh,
+          ),
           child: _DetailList(detail: d),
         ),
       ),
