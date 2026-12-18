@@ -1,0 +1,426 @@
+{
+  "subjects": [
+    {
+      "subject": {
+        "id": 1,
+        "name": "Deutsch"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "7.50",
+          "weight": 100,
+          "date": "2025-10-08",
+          "type": "Schularbeit",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 1,
+          "semester": 1,
+          "createdTimeStamp": "2025-10-08 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "1. Schularbeit: Textanalyse"
+        },
+        {
+          "grade": "8.00",
+          "weight": 50,
+          "date": "2025-11-20",
+          "type": "Mündliche Prüfung",
+          "typeId": 5,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 1,
+          "semester": 1,
+          "createdTimeStamp": "2025-11-20 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        },
+        {
+          "grade": "7.25",
+          "weight": 100,
+          "date": "2025-12-10",
+          "type": "Schularbeit",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 1,
+          "semester": 1,
+          "createdTimeStamp": "2025-12-10 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "2. Schularbeit: Erörterung"
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 1,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 2,
+        "name": "Italienisch"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "6.50",
+          "weight": 100,
+          "date": "2025-10-15",
+          "type": "Compito in classe",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 2,
+          "semester": 1,
+          "createdTimeStamp": "2025-10-15 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        },
+        {
+          "grade": "7.00",
+          "weight": 50,
+          "date": "2025-12-03",
+          "type": "Interrogazione",
+          "typeId": 5,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 2,
+          "semester": 1,
+          "createdTimeStamp": "2025-12-03 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 2,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 3,
+        "name": "Englisch"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "8.50",
+          "weight": 100,
+          "date": "2025-10-01",
+          "type": "Schularbeit",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 3,
+          "semester": 1,
+          "createdTimeStamp": "2025-10-01 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        },
+        {
+          "grade": "9.00",
+          "weight": 25,
+          "date": "2025-11-05",
+          "type": "Vocabulary test",
+          "typeId": 7,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 3,
+          "semester": 1,
+          "createdTimeStamp": "2025-11-05 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        },
+        {
+          "grade": "8.75",
+          "weight": 100,
+          "date": "2025-12-12",
+          "type": "Schularbeit",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 3,
+          "semester": 1,
+          "createdTimeStamp": "2025-12-12 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 3,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 4,
+        "name": "Mathematik"
+      },
+      "absences": 2,
+      "grades": [
+        {
+          "grade": "5.50",
+          "weight": 100,
+          "date": "2025-10-20",
+          "type": "Schularbeit",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 4,
+          "semester": 1,
+          "createdTimeStamp": "2025-10-20 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "Funktionen"
+        },
+        {
+          "grade": "6.25",
+          "weight": 100,
+          "date": "2025-12-01",
+          "type": "Schularbeit",
+          "typeId": 3,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 4,
+          "semester": 1,
+          "createdTimeStamp": "2025-12-01 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "Gleichungssysteme"
+        },
+        {
+          "grade": "7.00",
+          "weight": 50,
+          "date": "2025-11-12",
+          "type": "Test",
+          "typeId": 4,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 4,
+          "semester": 1,
+          "createdTimeStamp": "2025-11-12 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 4,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 1
+    },
+    {
+      "subject": {
+        "id": 5,
+        "name": "Informatik"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "9.00",
+          "weight": 100,
+          "date": "2025-10-28",
+          "type": "Praktische Prüfung",
+          "typeId": 6,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 5,
+          "semester": 1,
+          "createdTimeStamp": "2025-10-28 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "Arrays und Schleifen"
+        },
+        {
+          "grade": "8.50",
+          "weight": 100,
+          "date": "2025-12-09",
+          "type": "Praktische Prüfung",
+          "typeId": 6,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 5,
+          "semester": 1,
+          "createdTimeStamp": "2025-12-09 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "Rekursion"
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 5,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 6,
+        "name": "Systeme und Netze"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "7.00",
+          "weight": 100,
+          "date": "2025-11-03",
+          "type": "Test",
+          "typeId": 4,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 6,
+          "semester": 1,
+          "createdTimeStamp": "2025-11-03 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "OSI-Modell"
+        },
+        {
+          "grade": "6.75",
+          "weight": 50,
+          "date": "2025-12-15",
+          "type": "Mündliche Prüfung",
+          "typeId": 5,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 6,
+          "semester": 1,
+          "createdTimeStamp": "2025-12-15 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 6,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 8,
+        "name": "Geschichte"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "8.00",
+          "weight": 100,
+          "date": "2025-11-26",
+          "type": "Mündliche Prüfung",
+          "typeId": 5,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 8,
+          "semester": 1,
+          "createdTimeStamp": "2025-11-26 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": ""
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 8,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 9,
+        "name": "Bewegung und Sport"
+      },
+      "absences": 0,
+      "grades": [
+        {
+          "grade": "9.50",
+          "weight": 100,
+          "date": "2025-10-11",
+          "type": "Sonstige Bewertung",
+          "typeId": 7,
+          "studentId": 4711,
+          "cancelled": 0,
+          "subjectId": 9,
+          "semester": 1,
+          "createdTimeStamp": "2025-10-11 14:05:00",
+          "cancelledTimeStamp": null,
+          "description": "Ausdauertest"
+        }
+      ],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 9,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    },
+    {
+      "subject": {
+        "id": 10,
+        "name": "Religion"
+      },
+      "absences": 0,
+      "grades": [],
+      "averageSemester": 0,
+      "averageYear": 0,
+      "subjectId": 10,
+      "student": {
+        "id": 4711,
+        "firstName": "Lena",
+        "lastName": "Muster"
+      },
+      "countCompetences": 0,
+      "countDescriptions": 0,
+      "countObservations": 0
+    }
+  ],
+  "averageSemester": "7.62",
+  "averageYear": "-",
+  "negativeSubjectsSemester": "1",
+  "negativeSubjectsYear": "-",
+  "showGrades": 2
+}

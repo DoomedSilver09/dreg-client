@@ -1,0 +1,107 @@
+{
+  "grades": [
+    {
+      "id": 5009,
+      "grade": "5.50",
+      "weight": 100,
+      "typeId": 3,
+      "typeName": "Schularbeit",
+      "name": "Funktionen",
+      "description": "Funktionen",
+      "date": "2025-10-20",
+      "cancelled": 0,
+      "created": "Von Thomas Probe am 2025-10-20 eingetragen",
+      "subjectId": 4,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-10-20 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    },
+    {
+      "id": 5010,
+      "grade": "6.25",
+      "weight": 100,
+      "typeId": 3,
+      "typeName": "Schularbeit",
+      "name": "Gleichungssysteme",
+      "description": "Gleichungssysteme",
+      "date": "2025-12-01",
+      "cancelled": 0,
+      "created": "Von Thomas Probe am 2025-12-01 eingetragen",
+      "subjectId": 4,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-12-01 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    },
+    {
+      "id": 5011,
+      "grade": "7.00",
+      "weight": 50,
+      "typeId": 4,
+      "typeName": "Test",
+      "name": "Test",
+      "description": "",
+      "date": "2025-11-12",
+      "cancelled": 0,
+      "created": "Von Thomas Probe am 2025-11-12 eingetragen",
+      "subjectId": 4,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-11-12 14:05:00",
+      "cancelledTimeStamp": null,
+      "competences": []
+    },
+    {
+      "id": 5999,
+      "grade": "4.00",
+      "weight": 100,
+      "typeId": 4,
+      "typeName": "Test",
+      "name": "Test (annulliert)",
+      "description": "",
+      "date": "2025-10-02",
+      "cancelled": 1,
+      "created": "Von Thomas Probe am 2025-10-02 eingetragen",
+      "subjectId": 4,
+      "classId": 77,
+      "studentId": 4711,
+      "createdTimeStamp": "2025-10-02 12:00:00",
+      "cancelledTimeStamp": "2025-10-03 08:00:00",
+      "competences": []
+    }
+  ],
+  "absences": [
+    {
+      "id": 7001,
+      "date": "2025-11-18",
+      "hour": 3,
+      "minutes": 50
+    }
+  ],
+  "observations": [
+    {
+      "id": 6001,
+      "note": "Aktive Mitarbeit",
+      "date": "2025-11-12",
+      "typeId": 19,
+      "typeName": "Plus",
+      "cancelled": 0,
+      "created": "Von Thomas Probe am 2025-11-12 eingetragen",
+      "subjectId": 4,
+      "classId": 77,
+      "studentId": 4711,
+      "hidden": 0
+    }
+  ],
+  "averageSemester": 0,
+  "averageYear": 0,
+  "showGrades": 2,
+  "showGradesStudentView": 2,
+  "isClassHasNoGrades": false,
+  "countCompetences": 0,
+  "countDescriptions": 0,
+  "countObservations": 1
+}

@@ -1,0 +1,5 @@
+{
+  "loggedIn": false,
+  "error": "login_failed",
+  "message": "Benutzername oder Passwort falsch."
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "id": 301,
+    "subject": "Elternsprechtag am 22. Jänner",
+    "text": "{\"ops\":[{\"insert\":\"Liebe Eltern, liebe Schülerinnen und Schüler,\\n\\nder Elternsprechtag findet am 22. Jänner von 14 bis 18 Uhr statt. Die Anmeldung erfolgt über das Register.\\n\"}]}",
+    "timeSent": "2026-01-09 10:15:00",
+    "timeRead": null,
+    "recipientString": "4AI",
+    "fromName": "Direktion",
+    "submissions": [
+      {
+        "id": 51,
+        "messageId": 301,
+        "type": "file",
+        "isDownloadable": true,
+        "originalName": "Elternsprechtag.pdf",
+        "file": "f3a1c0de.pdf"
+      }
+    ]
+  },
+  {
+    "id": 300,
+    "subject": "Lehrausgang Naturmuseum",
+    "text": "{\"ops\":[{\"insert\":\"Der Lehrausgang ins Naturmuseum findet am Mittwoch statt. Treffpunkt 7:45 vor der Schule.\\n\"}]}",
+    "timeSent": "2026-01-02 16:40:00",
+    "timeRead": "2026-01-03 07:02:00",
+    "recipientString": "4AI",
+    "fromName": "Anna Beispiel",
+    "submissions": []
+  }
+]

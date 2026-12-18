@@ -4,7 +4,8 @@ Unofficial, open-source client for **Digitales Register**
 (e.g. [tfobz.digitalesregister.it](https://tfobz.digitalesregister.it/v2/login)),
 for **Windows, Android, Ubuntu/Debian and Fedora**, built with Flutter.
 
-> Status: **skeleton**. The app itself gets built from [`PROMPT.md`](PROMPT.md).
+> Status: **in development** (milestone 1 of 5: app shell + demo). The app
+> gets built step by step from [`PROMPT.md`](PROMPT.md).
 > Not affiliated with the vendor of Digitales Register or any school.
 
 ## Download
@@ -20,16 +21,29 @@ Go to **Releases** (right side of the repo page) and pick the file for your syst
 
 The app tells you when a new version is out.
 
-## Planned features
+## Features
 
-Everything the website does (dashboard, homework, grades, calendar, absences,
-messages) for students, parents (multiple accounts/children) and later teachers, plus:
+Works today:
 
+- Demo mode ("Try the demo"): explore the app with made-up data, no account needed
+- Material 3 design, light/dark mode following the system, optional pure black (AMOLED)
+- German, Italian and English
+- Adaptive layout: bottom bar on phones, side navigation on desktop
+- Tells you when a new version is out (can be turned off)
+
+Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
+
+- Everything the website does (dashboard, homework, grades, calendar, absences,
+  messages) for students, parents (multiple accounts/children) and later teachers
 - push notifications for new grades, homework, absences, messages
 - offline mode with local cache
 - grade calculator, charts, "what do I need?" simulator
-- Android home-screen widgets, dark mode
-- German, Italian, English
+- Android home-screen widgets, desktop tray
+
+### Privacy
+
+The app only talks to your school's server and, for the update check, to
+`api.github.com`. No telemetry, no analytics, no ads.
 
 ## Building the app with AI
 
@@ -44,10 +58,16 @@ API knowledge lives in [`docs/API.md`](docs/API.md).
 Install [Flutter](https://docs.flutter.dev/get-started/install), then:
 
 ```bash
-bash scripts/ensure_platforms.sh   # creates android/ windows/ linux/ if missing
-flutter pub get
+flutter pub get                    # also generates the translations (lib/l10n/)
 flutter run -d linux               # or: -d windows, or an Android device
+flutter analyze && flutter test    # what CI runs on every push
 ```
+
+- Code layout: `lib/core/` (API, storage, theme, update check),
+  `lib/features/<feature>/` (one folder per screen), `lib/l10n/` (ARB files;
+  German `app_de.arb` is the template, add new strings there first).
+- Demo/test data: [`test/fixtures/`](test/fixtures/) (synthetic, see its README).
+- Server API notes: [`docs/API.md`](docs/API.md).
 
 Fedora build dependencies: `sudo dnf install clang cmake ninja-build gtk3-devel libsecret-devel`.
 
