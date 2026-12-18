@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "it.dreg" "\0"
-            VALUE "FileDescription", "dreg_client" "\0"
+            VALUE "CompanyName", "dreg-client contributors" "\0"
+            VALUE "FileDescription", "Digitales Register (dreg-client)" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "dreg_client" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 it.dreg. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 dreg-client contributors. GPL-3.0-or-later." "\0"
             VALUE "OriginalFilename", "dreg_client.exe" "\0"
-            VALUE "ProductName", "dreg_client" "\0"
+            VALUE "ProductName", "dreg-client" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
