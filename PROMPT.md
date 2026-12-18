@@ -41,7 +41,9 @@ Everything must work the same on all four, with platform-specific extras
 
 ## 2. Tech choices (use these unless there is a strong reason not to)
 
-- Flutter stable, Dart 3, Material 3, `ThemeMode.system` + manual light/dark toggle.
+- Flutter stable (3.47+), Dart 3, Material 3 via the `material_ui` package
+  (import `package:material_ui/material_ui.dart`, **not** the deprecated
+  `package:flutter/material.dart`), `ThemeMode.system` + manual light/dark toggle.
 - State: `flutter_riverpod`. Navigation: `go_router`.
 - HTTP: `dio` + `cookie_jar` + `dio_cookie_manager` (the server uses session cookies).
 - Secure credentials: `flutter_secure_storage` (libsecret on Linux, DPAPI on Windows, Keystore on Android).
