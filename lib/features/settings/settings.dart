@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/preferences.dart';
+
+/// User-adjustable settings. Immutable; change them via [SettingsController].
+class AppSettings {
+  const AppSettings({
+    this.themeMode = ThemeMode.system,
+    this.amoled = false,
+    this.languageCode,
+    this.updateCheck = true,
+    this.noticeAccepted = false,
+  });
+
+  final ThemeMode themeMode;
+
+  /// Pure black backgrounds in the dark theme.
+  final bool amoled;
+
+  /// `de`, `it` or `en`; null follows the system language.
+  final String? languageCode;
+
+  /// Ask GitHub for a newer release at startup.
+  final bool updateCheck;
+
+  /// The one-time "unofficial app" notice was confirmed.
+  final bool noticeAccepted;
+
+  static const supportedLanguages = ['de', 'it', 'en'];
+
+  AppSettings copyWith({
+    ThemeMode? themeMode,
+    bool? amoled,
+    String? Function()? languageCode,
+    bool? updateCheck,
+    bool? noticeAccepted,
+  }) => AppSettings(
+    themeMode: themeMode ?? this.themeMode,
+    amoled: amoled ?? this.amoled,
+    languageCode: languageCode != null ? languageCode() : this.languageCode,
+    updateCheck: updateCheck ?? this.updateCheck,
+    noticeAccepted: noticeAccepted ?? this.noticeAccepted,
+  );
+}
+
+class SettingsController extends Notifier<AppSettings> {
+  static const _kTheme = 'settings.themeMode';
+  static const _kAmoled = 'settings.amoled';
+  static const _kLanguage = 'settings.language';
+  static const _kUpdateCheck = 'settings.updateCheck';
+  static const _kNotice = 'settings.noticeAccepted';
+
+  @override
+  AppSettings build() {
+    final p = ref.watch(sharedPreferencesProvider);
+    final lang = p.getString(_kLanguage);
+    return AppSettings(
+      themeMode:
+          ThemeMode.values.asNameMap()[p.getString(_kTheme)] ??
+          ThemeMode.system,
+      amoled: p.getBool(_kAmoled) ?? false,
+      languageCode: AppSettings.supportedLanguages.contains(lang) ? lang : null,
+      updateCheck: p.getBool(_kUpdateCheck) ?? true,
+      noticeAccepted: p.getBool(_kNotice) ?? false,
+    );
+  }
+
+  SharedPreferences get _p => ref.read(sharedPreferencesProvider);
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    state = state.copyWith(themeMode: mode);
+    await _p.setString(_kTheme, mode.name);
+  }
+
+  Future<void> setAmoled(bool value) async {
+    state = state.copyWith(amoled: value);
+    await _p.setBool(_kAmoled, value);
+  }
+
+  /// [code] null = follow the system language.
+  Future<void> setLanguage(String? code) async {
+    state = state.copyWith(languageCode: () => code);
+    if (code == null) {
+      await _p.remove(_kLanguage);
+    } else {
+      await _p.setString(_kLanguage, code);
+    }
+  }
+
+  Future<void> setUpdateCheck(bool value) async {
+    state = state.copyWith(updateCheck: value);
+    await _p.setBool(_kUpdateCheck, value);
+  }
+
+  Future<void> acceptNotice() async {
+    state = state.copyWith(noticeAccepted: true);
+    await _p.setBool(_kNotice, true);
+  }
+}
+
+final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
+  SettingsController.new,
+);
