@@ -1,80 +1,139 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'app_info.dart';
+import 'platform.dart';
+
 /// A newer release found on GitHub.
 class UpdateInfo {
-  const UpdateInfo({required this.version, required this.pageUrl, this.assetUrl});
+  const UpdateInfo({
+    required this.version,
+    required this.pageUrl,
+    this.assetUrl,
+  });
 
   final String version;
   final String pageUrl;
 
   /// Download URL of the asset for the current platform, if one was found.
   final String? assetUrl;
+
+  /// What the "Download" button opens: the APK itself on Android (the system
+  /// installer takes over), the release page on desktop (the user picks
+  /// installer, zip, .deb or .rpm).
+  String get openUrl => AppPlatform.isAndroid ? (assetUrl ?? pageUrl) : pageUrl;
 }
+
+/// Which release asset fits this device.
+enum UpdatePlatform { android, windows, debian, fedora, other }
 
 /// Checks GitHub Releases for a newer version.
 ///
-/// The release workflow passes both values with --dart-define:
-///   APP_VERSION  e.g. 1.2.0   (from pubspec.yaml)
-///   GITHUB_REPO  e.g. user/dreg-client
+/// Only CI builds check: local builds have version `0.0.0-dev` and no
+/// `GITHUB_REPO` (see [AppInfo]). The app talks to `api.github.com` for
+/// nothing else, and the user can turn the check off.
 class UpdateChecker {
-  static const currentVersion =
-      String.fromEnvironment('APP_VERSION', defaultValue: '0.0.0-dev');
-  static const repo = String.fromEnvironment('GITHUB_REPO', defaultValue: '');
+  UpdateChecker({
+    this.currentVersion = AppInfo.version,
+    this.repo = AppInfo.buildRepo,
+  });
 
+  final String currentVersion;
+  final String repo;
+
+  /// False for local development builds.
+  bool get canCheck => repo.isNotEmpty && !currentVersion.endsWith('-dev');
+
+  /// Never throws: offline, rate-limited or dev build → null.
   Future<UpdateInfo?> check() async {
-    if (repo.isEmpty || currentVersion.endsWith('-dev')) return null;
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    if (!canCheck) return null;
     try {
-      final req = await client
-          .getUrl(Uri.parse('https://api.github.com/repos/$repo/releases/latest'));
-      req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
-      req.headers.set(HttpHeaders.userAgentHeader, 'dreg-client/$currentVersion');
-      final res = await req.close();
-      if (res.statusCode != 200) return null;
-      final json =
-          jsonDecode(await res.transform(utf8.decoder).join()) as Map<String, dynamic>;
-      final latest = (json['tag_name'] as String? ?? '').replaceFirst('v', '');
-      if (!isNewer(latest, currentVersion)) return null;
-      final assets = (json['assets'] as List? ?? []).cast<Map<String, dynamic>>();
-      return UpdateInfo(
-        version: latest,
-        pageUrl: json['html_url'] as String? ?? 'https://github.com/$repo/releases',
-        assetUrl: _assetForPlatform(assets),
+      return await fetchLatest();
+    } on Object {
+      return null; // never bother the user about a failed background check
+    }
+  }
+
+  /// Like [check] but throws on network or server errors, for "Check now".
+  Future<UpdateInfo?> fetchLatest() async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final req = await client.getUrl(
+        Uri.parse('https://api.github.com/repos/$repo/releases/latest'),
       );
-    } catch (_) {
-      return null; // offline or rate-limited: never bother the user
+      req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+      req.headers.set(HttpHeaders.userAgentHeader, AppInfo.userAgent);
+      final res = await req.close().timeout(const Duration(seconds: 20));
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode != 200) {
+        throw HttpException('GitHub answered ${res.statusCode}');
+      }
+      return parseRelease(
+        jsonDecode(body) as Map<String, dynamic>,
+        platform: currentPlatform(),
+      );
     } finally {
       client.close();
     }
   }
 
-  static String? _assetForPlatform(List<Map<String, dynamic>> assets) {
-    final String suffix;
-    if (Platform.isAndroid) {
-      suffix = '.apk';
-    } else if (Platform.isWindows) {
-      suffix = '-setup.exe';
-    } else if (Platform.isLinux) {
-      suffix = File('/etc/debian_version').existsSync() ? '.deb' : '.rpm';
-    } else {
-      return null;
+  /// Turns a GitHub "latest release" response into an [UpdateInfo], or null
+  /// if it is not newer than [currentVersion].
+  UpdateInfo? parseRelease(
+    Map<String, dynamic> json, {
+    required UpdatePlatform platform,
+  }) {
+    final tag = json['tag_name'];
+    final latest = (tag is String ? tag : '').replaceFirst(RegExp('^v'), '');
+    if (latest.isEmpty || !isNewer(latest, currentVersion)) return null;
+    final rawAssets = json['assets'];
+    final assets = [
+      if (rawAssets is List)
+        for (final a in rawAssets)
+          if (a is Map<String, dynamic>) a,
+    ];
+    final page = json['html_url'];
+    return UpdateInfo(
+      version: latest,
+      pageUrl: page is String ? page : 'https://github.com/$repo/releases',
+      assetUrl: assetFor(assets, platform),
+    );
+  }
+
+  static UpdatePlatform currentPlatform() {
+    if (AppPlatform.isAndroid) return UpdatePlatform.android;
+    if (AppPlatform.isWindows) return UpdatePlatform.windows;
+    if (AppPlatform.isLinux) {
+      return File('/etc/debian_version').existsSync()
+          ? UpdatePlatform.debian
+          : UpdatePlatform.fedora;
     }
+    return UpdatePlatform.other;
+  }
+
+  /// Picks the release asset matching the names `release.yml` produces.
+  static String? assetFor(List<Map<String, dynamic>> assets, UpdatePlatform p) {
+    final suffix = switch (p) {
+      UpdatePlatform.android => '.apk',
+      UpdatePlatform.windows => '-setup.exe',
+      UpdatePlatform.debian => '_amd64.deb',
+      UpdatePlatform.fedora => '.x86_64.rpm',
+      UpdatePlatform.other => null,
+    };
+    if (suffix == null) return null;
     for (final a in assets) {
-      final name = a['name'] as String? ?? '';
-      if (name.endsWith(suffix)) return a['browser_download_url'] as String?;
+      final name = a['name'];
+      final url = a['browser_download_url'];
+      if (name is String && name.endsWith(suffix) && url is String) return url;
     }
     return null;
   }
 
   /// True if semantic version [a] is greater than [b] (ignores pre-release tags).
   static bool isNewer(String a, String b) {
-    List<int> parse(String v) => v
-        .split('-')
-        .first
-        .split('.')
-        .map((p) => int.tryParse(p) ?? 0)
-        .toList();
+    List<int> parse(String v) =>
+        v.split('-').first.split('.').map((p) => int.tryParse(p) ?? 0).toList();
     final pa = parse(a), pb = parse(b);
     for (var i = 0; i < 3; i++) {
       final x = i < pa.length ? pa[i] : 0;

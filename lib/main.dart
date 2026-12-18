@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/app_info.dart';
 import 'core/update_checker.dart';
 
 void main() {
@@ -64,7 +65,7 @@ class _HomePageState extends State<HomePage> {
           const Expanded(
             child: Center(
               child: Text(
-                'dreg-client ${UpdateChecker.currentVersion}\n'
+                'dreg-client ${AppInfo.version}\n'
                 'Skeleton — see PROMPT.md',
                 textAlign: TextAlign.center,
               ),
