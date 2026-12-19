@@ -8,6 +8,7 @@ import '../auth/password_dialogs.dart';
 import '../auth/session.dart';
 import '../auth/unofficial_notice.dart';
 import '../../core/db/offline_data.dart';
+import '../desktop/desktop_settings_section.dart';
 import '../sync/sync_settings_section.dart';
 import 'settings.dart';
 import 'update.dart';
@@ -84,6 +85,7 @@ class SettingsPage extends ConsumerWidget {
             ],
             _Header(l10n.settingsSync),
             const SyncSettingsSection(),
+            DesktopSettingsSection(header: _Header.new),
             _Header(l10n.settingsOffline),
             SwitchListTile(
               secondary: const Icon(Icons.delete_sweep_outlined),

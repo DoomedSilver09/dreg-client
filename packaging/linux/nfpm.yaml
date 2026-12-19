@@ -22,6 +22,8 @@ contents:
     type: symlink
   - src: packaging/linux/dreg-client.desktop
     dst: /usr/share/applications/dreg-client.desktop
+  - src: packaging/linux/dreg-client.png
+    dst: /usr/share/icons/hicolor/256x256/apps/dreg-client.png
 overrides:
   deb:
     depends: [libgtk-3-0, libsecret-1-0]

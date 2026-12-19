@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widgets (Android 12+ uses the system colours instead). -->
+    <color name="widget_surface">#FFF3F4FA</color>
+    <color name="widget_on_surface">#FF1A1C20</color>
+    <color name="widget_on_surface_variant">#FF44474F</color>
+    <color name="widget_primary">#FF3A5A98</color>
+    <color name="widget_accent">#FFB3261E</color>
+</resources>

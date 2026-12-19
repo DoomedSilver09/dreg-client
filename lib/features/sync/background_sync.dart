@@ -1,18 +1,19 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../../app.dart' show resolveLocale;
+import '../../app.dart' show currentLocalizations;
 import '../../core/api/api_transport.dart';
 import '../../core/api/auth_api.dart';
 import '../../core/api/http_transport.dart';
-import '../../l10n/app_localizations.dart';
 import '../auth/accounts.dart';
+import '../calendar/calendar_api.dart';
 import '../dashboard/dashboard_api.dart';
+import '../dashboard/dashboard_models.dart';
 import '../grades/grades_api.dart';
+import '../home_widgets/home_widgets.dart';
 import '../notifications/server_notifications.dart';
 import 'seen_store.dart';
 import 'sync_engine.dart';
@@ -92,13 +93,19 @@ Future<void> runBackgroundSync({
   SecretStore? secrets,
   ApiTransport Function(String host)? transportFor,
   NotificationSink? sink,
+  HomeWidgetSink? widgets,
   DateTime Function()? clock,
 }) async {
   final now = (clock ?? DateTime.now)();
   prefs ??= await SharedPreferences.getInstance();
   await prefs.reload();
   final settings = SyncSettings.fromPrefs(prefs);
-  if (!settings.notify || !settings.background) return;
+  if (!settings.background) return;
+  // Notifications or a home-screen widget to fill: otherwise no reason to
+  // ask the server anything.
+  final homeWidgets = widgets ?? platformHomeWidgets();
+  final placed = await homeWidgets.placed();
+  if (!settings.notify && !placed) return;
 
   final foreground = prefs.getInt(foregroundSyncKey);
   if (foreground != null &&
@@ -123,33 +130,40 @@ Future<void> runBackgroundSync({
   if (login is! LoginSuccess) return;
   try {
     final config = login.config;
+    List<DashboardDay>? upcoming;
     final outcome = await runSync(
       sources: SyncSources(
         notifications: NotificationsApi(transport).unread,
-        upcoming: () => DashboardApi(transport).days(future: true),
-        grades: () => GradesApi(
-          transport,
-          studentId: config.userId,
-        ).overview(config.currentSemester ?? 1),
+        upcoming: () async =>
+            upcoming = await DashboardApi(transport).days(future: true),
+        // Grades only matter for notifications.
+        grades: settings.notify
+            ? () => GradesApi(
+                transport,
+                studentId: config.userId,
+              ).overview(config.currentSemester ?? 1)
+            : null,
       ),
       seen: SeenStore(prefs, account.id),
       gradesDue: true,
       now: now,
     );
+    final l10n = currentLocalizations(prefs);
+    if (upcoming case final days? when placed && !outcome.failed) {
+      await refreshHomeWidgets(
+        sink: homeWidgets,
+        prefs: prefs,
+        accountId: account.id,
+        upcoming: days,
+        week: CalendarApi(transport).week,
+        l10n: l10n,
+        now: now,
+      );
+    }
+    if (!settings.notify) return;
     final wanted = outcome.fresh.where((i) => i.wantedBy(settings)).toList();
     if (wanted.isEmpty) return;
-    final code = prefs.getString('settings.language');
-    final locale = code != null
-        ? Locale(code)
-        : resolveLocale(
-            PlatformDispatcher.instance.locales,
-            AppLocalizations.supportedLocales,
-          );
-    await (sink ?? SystemNotifications()).show(
-      wanted,
-      settings,
-      lookupAppLocalizations(locale),
-    );
+    await (sink ?? SystemNotifications()).show(wanted, settings, l10n);
   } finally {
     await auth.logout();
   }

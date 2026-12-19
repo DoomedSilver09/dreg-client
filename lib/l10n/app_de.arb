@@ -214,7 +214,7 @@
   "syncHideDetails": "Details ausblenden",
   "syncHideDetailsSubtitle": "Nur z. B. „Neue Note“, ohne Fach und Inhalt (Sperrbildschirm)",
   "syncBackground": "Auch im Hintergrund prüfen",
-  "syncBackgroundSubtitle": "Alle 15 Minuten, wenn die App geschlossen ist (das Minimum von Android). Nur mit „Angemeldet bleiben“.",
+  "syncBackgroundSubtitle": "Alle 15 Minuten, wenn die App geschlossen ist (das Minimum von Android): für Benachrichtigungen und die Widgets am Startbildschirm. Nur mit „Angemeldet bleiben“.",
   "newsEmpty": "Noch keine Neuigkeiten.",
   "newsExplain": "Bei Noten zeigt die Uhrzeit, wann die Lehrkraft sie eingetragen hat, bei Benachrichtigungen, wann die Schule sie gesendet hat. Für Prüfungen und Hausaufgaben schickt der Server keine Uhrzeit – dort steht, wann die App sie zum ersten Mal gesehen hat (bei offener App auf etwa 2 Minuten genau).",
   "gradeEnteredAt": "Eingetragen am",
@@ -445,6 +445,102 @@
     "placeholders": {
       "time": {
         "type": "String"
+      }
+    }
+  },
+  "calculatorTitle": "Notenrechner",
+  "calculatorSimulated": "Simuliert",
+  "calculatorCurrent": "Aktuell",
+  "calculatorWithSimulated": "Mit Simulation",
+  "calculatorAddTitle": "Note simulieren",
+  "calculatorHint": "Simulierte Noten sind nur zum Ausprobieren: Sie werden nie an die Schule gesendet, nicht gespeichert und sind nach einem Neustart weg.",
+  "calculatorGrade": "Note",
+  "calculatorAdd": "Hinzufügen",
+  "calculatorRemove": "Entfernen",
+  "calculatorClear": "Simulierte Noten löschen",
+  "calculatorNeedTitle": "Was brauche ich?",
+  "calculatorTarget": "Ziel: Ø {average}",
+  "@calculatorTarget": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorNeed": "Bei der nächsten Note ({percent} %) brauchst du mindestens eine {grade}.",
+  "@calculatorNeed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorAlreadyReached": "Das Ziel bleibt mit jeder Note erreicht.",
+  "calculatorUnreachable": "Mit einer Note ({percent} %) nicht erreichbar: Auch eine 10 reicht nicht.",
+  "@calculatorUnreachable": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "calculatorAddNeeded": "Als simulierte Note hinzufügen",
+  "gradesChart": "Notenverlauf",
+  "gradesChartSemantics": "Notenverlauf: {count} Noten, Durchschnitt {average}",
+  "@gradesChartSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesOverallSimulated": "Mit simulierten Noten",
+  "calculatorSimulatedCount": "{count, plural, =1{1 simulierte Note} other{{count} simulierte Noten}}",
+  "@calculatorSimulatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesCount": "{count, plural, =0{Keine Noten} =1{1 Note} other{{count} Noten}}",
+  "@gradesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetTimetable": "Stundenplan",
+  "widgetNoLessons": "Keine Stunden in den nächsten Tagen",
+  "widgetNothingUpcoming": "Nichts offen in den nächsten 3 Schultagen",
+  "widgetUpdated": "Stand {time}",
+  "@widgetUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetSignIn": "Melde dich in der App an, um das Widget zu füllen.",
+  "settingsDesktop": "Computer",
+  "desktopTray": "Im Infobereich weiterlaufen",
+  "desktopTraySubtitle": "Schließen versteckt das Fenster nur; die App prüft dann alle 15 Minuten. Unter GNOME braucht es dafür die Erweiterung „AppIndicator“.",
+  "desktopAutostart": "Beim Anmelden am Computer starten",
+  "desktopAutostartSubtitle": "Mit „Im Infobereich weiterlaufen“ startet die App versteckt.",
+  "trayOpen": "Öffnen",
+  "trayQuit": "Beenden",
+  "trayTooltipUnseen": "Digitales Register · {count} neu",
+  "@trayTooltipUnseen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

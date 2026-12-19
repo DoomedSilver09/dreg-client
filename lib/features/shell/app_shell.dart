@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/school_host.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../home_widgets/home_widgets.dart';
 import '../auth/account_switcher.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../auth/session.dart';
@@ -31,10 +34,21 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  StreamSubscription<String>? _widgetLaunches;
+
+  @override
+  void dispose() {
+    _widgetLaunches?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    // Tapping a home-screen widget opens its page.
+    _widgetLaunches = ref.read(homeWidgetsProvider).launches().listen((route) {
+      if (mounted) GoRouter.of(context).go(route);
+    });
     // Tapping a notification opens the matching page.
     final sink = ref.read(notificationSinkProvider);
     if (sink is SystemNotifications) {

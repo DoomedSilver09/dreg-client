@@ -11,14 +11,30 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+// Started by the autostart entry to sit in the tray: the window stays
+// hidden until the app shows it (lib/features/desktop/).
+static gboolean started_hidden(MyApplication* self) {
+  return self->dart_entrypoint_arguments != nullptr &&
+         g_strv_contains(self->dart_entrypoint_arguments, "--hidden");
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
+  if (started_hidden(self)) return;
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
 
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+
+  // One instance: starting the app again (e.g. while it sits in the tray)
+  // brings the running window back instead of opening a second one.
+  GList* windows = gtk_application_get_windows(GTK_APPLICATION(application));
+  if (windows != nullptr) {
+    gtk_window_present(GTK_WINDOW(windows->data));
+    return;
+  }
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
@@ -125,5 +141,10 @@ MyApplication* my_application_new() {
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
-                                     G_APPLICATION_NON_UNIQUE, nullptr));
+                                     // Unique (no NON_UNIQUE): a second
+                                     // start activates this instance.
+                                     // 0 = G_APPLICATION_DEFAULT_FLAGS,
+                                     // which needs GLib 2.74.
+                                     static_cast<GApplicationFlags>(0),
+                                     nullptr));
 }

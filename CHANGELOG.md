@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Milestone 4: grade calculator, home-screen widgets, desktop tray
+- Grade calculator (More → Grade calculator, or the calculator button on a
+  subject): weighted averages with the server's weights, a chart of the
+  grades and the running average over time, simulated grades (marked,
+  dashed in the chart, never sent anywhere, forgotten when the app closes)
+  and "What do I need?": the grade needed next to reach a target average.
+- Grades overview and subject page show the average with simulated grades
+  next to the real one; subject page has a "Grade history" chart.
+- Android home-screen widgets "Today" (timetable, tests marked) and
+  "Upcoming" (homework and tests of the next 3 school days), refreshed by
+  every sync and the background check; tapping opens the calendar or the
+  dashboard. The timetable is loaded at most every 6 hours for them. Their
+  content is cleared on sign-out.
+- The background check also runs for the widgets when notifications are
+  off (no grades are loaded then).
+- Windows and Linux: Settings → Computer → "Keep running in the tray"
+  (closing hides the window, checks every 15 minutes, menu: open, refresh,
+  quit) and "Start when you sign in" (starts hidden with the tray).
+  Starting the app again brings the running window back.
+- Linux packages install the app icon.
+
 ### Milestone 3: offline copy, absences, messages, profile
 - Offline copy (drift/SQLite): every page shows the saved data at once and
   refreshes in the background; without internet the app opens with it and

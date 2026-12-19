@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import '../calculator/calculator_math.dart';
+import '../calculator/simulations.dart';
 import 'grade_math.dart';
 import 'grade_models.dart';
 import 'grades_providers.dart';
@@ -22,18 +24,7 @@ class GradesPage extends ConsumerWidget {
       title: l10n.navGrades,
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: SegmentedButton<int>(
-              segments: [
-                ButtonSegment(value: 1, label: Text(l10n.semester1)),
-                ButtonSegment(value: 2, label: Text(l10n.semester2)),
-              ],
-              selected: {semester},
-              onSelectionChanged: (s) =>
-                  ref.read(selectedSemesterProvider.notifier).select(s.first),
-            ),
-          ),
+          const SemesterSwitch(),
           Expanded(
             child: AsyncBody(
               value: overview,
@@ -53,19 +44,54 @@ class GradesPage extends ConsumerWidget {
   }
 }
 
-class _SubjectList extends StatelessWidget {
+/// First or second semester (shared by the grades and calculator pages).
+class SemesterSwitch extends ConsumerWidget {
+  const SemesterSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: SegmentedButton<int>(
+        segments: [
+          ButtonSegment(value: 1, label: Text(l10n.semester1)),
+          ButtonSegment(value: 2, label: Text(l10n.semester2)),
+        ],
+        selected: {ref.watch(selectedSemesterProvider)},
+        onSelectionChanged: (s) =>
+            ref.read(selectedSemesterProvider.notifier).select(s.first),
+      ),
+    );
+  }
+}
+
+class _SubjectList extends ConsumerWidget {
   const _SubjectList({required this.overview, required this.semester});
 
   final GradesOverview overview;
   final int semester;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final allSims = ref.watch(simulationsProvider);
+    List<SimulatedGrade> simsOf(SubjectGrades s) =>
+        allSims[(semester: semester, subjectId: s.id)] ?? const [];
     final averages = {
       for (final s in overview.subjects) s.id: weightedAverage(s.grades),
     };
+    final simulated = {
+      for (final s in overview.subjects)
+        if (simsOf(s).isNotEmpty) s.id: averageWith(s.grades, simsOf(s)),
+    };
     final overall = overallAverage(averages.values);
+    final overallSimulated = simulated.isEmpty
+        ? null
+        : overallAverage([
+            for (final s in overview.subjects)
+              simulated.containsKey(s.id) ? simulated[s.id] : averages[s.id],
+          ]);
     final graded = overview.subjects.where((s) => s.grades.isNotEmpty).length;
 
     return ListView(
@@ -78,10 +104,32 @@ class _SubjectList extends StatelessWidget {
               leading: const Icon(Icons.functions),
               title: Text(l10n.gradesOverall),
               subtitle: Text(l10n.gradesSubjectsWithGrades(graded)),
-              trailing: _AverageBadge(average: overall, large: true),
+              trailing: AverageBadge(average: overall, large: true),
             ),
           ),
         ),
+        if (simulated.isNotEmpty)
+          MaxWidth(
+            child: Card(
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: ListTile(
+                leading: const Icon(Icons.calculate_outlined),
+                title: Text(l10n.gradesOverallSimulated),
+                subtitle: Text(
+                  l10n.calculatorSimulatedCount(
+                    allSims.entries
+                        .where((e) => e.key.semester == semester)
+                        .fold(0, (n, e) => n + e.value.length),
+                  ),
+                ),
+                trailing: AverageBadge(
+                  average: overallSimulated,
+                  large: true,
+                  simulated: true,
+                ),
+              ),
+            ),
+          ),
         if (overview.subjects.isEmpty)
           SizedBox(
             height: 240,
@@ -109,7 +157,21 @@ class _SubjectList extends StatelessWidget {
                           ],
                         ),
                       ),
-                trailing: _AverageBadge(average: averages[s.id]),
+                trailing: simulated.containsKey(s.id)
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AverageBadge(
+                            average: simulated[s.id],
+                            simulated: true,
+                          ),
+                          Text(
+                            l10n.calculatorSimulated,
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ],
+                      )
+                    : AverageBadge(average: averages[s.id]),
                 onTap: () => context.push(
                   Uri(
                     path: '/grades/subject/${s.id}',
@@ -149,17 +211,27 @@ class GradeChip extends StatelessWidget {
       child: Text(
         grade.value == null ? grade.raw : formatGrade(grade.value!),
         textAlign: TextAlign.center,
-        style: TextStyle(color: fg, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(color: fg, fontWeight: FontWeight.w600),
       ),
     );
   }
 }
 
-class _AverageBadge extends StatelessWidget {
-  const _AverageBadge({required this.average, this.large = false});
+/// A subject's or the overall average.
+class AverageBadge extends StatelessWidget {
+  const AverageBadge({
+    super.key,
+    required this.average,
+    this.large = false,
+    this.simulated = false,
+  });
 
   final double? average;
   final bool large;
+
+  /// Includes simulated grades: outlined instead of filled.
+  final bool simulated;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +244,14 @@ class _AverageBadge extends StatelessWidget {
       constraints: BoxConstraints(minWidth: large ? 64 : 52),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: failing ? scheme.errorContainer : scheme.primaryContainer,
+        color: simulated
+            ? null
+            : failing
+            ? scheme.errorContainer
+            : scheme.primaryContainer,
+        border: simulated
+            ? Border.all(color: scheme.tertiary, width: 1.5)
+            : null,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -181,7 +260,9 @@ class _AverageBadge extends StatelessWidget {
         style:
             (large ? theme.textTheme.titleMedium : theme.textTheme.labelLarge)
                 ?.copyWith(
-                  color: failing
+                  color: simulated
+                      ? scheme.tertiary
+                      : failing
                       ? scheme.onErrorContainer
                       : scheme.onPrimaryContainer,
                   fontWeight: FontWeight.w600,

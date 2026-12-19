@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_label">Timetable</string>
+    <string name="widget_today_description">Today\'s lessons, or those of the next school day</string>
+    <string name="widget_upcoming_label">Upcoming</string>
+    <string name="widget_upcoming_description">Open homework and tests of the next 3 school days</string>
+    <string name="widget_open_app">Open the app to fill this widget.</string>
+</resources>
