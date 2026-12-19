@@ -1,7 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- School server and GitHub update check. Debug builds get this from
          the debug manifest; release builds need it here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- open_filex asks for these, but attachments live in the app's own
+         folder and are handed to other apps via its FileProvider, so no
+         storage or media permission is needed. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <application
         android:label="Digitales Register"
         android:name="${applicationName}"

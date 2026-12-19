@@ -28,6 +28,31 @@ class UserConfig {
   ///
   /// Returns null when not even the user id can be found, which usually
   /// means the page is the login form (session expired).
+  /// For the offline copy (an offline start needs the user id etc.).
+  Map<String, Object?> toJson() => {
+    'userId': userId,
+    'fullName': fullName,
+    'pictureUrl': pictureUrl,
+    'autoLogoutSeconds': autoLogoutSeconds,
+    'isStudentOrParent': isStudentOrParent,
+    'currentSemester': currentSemester,
+  };
+
+  static UserConfig? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final userId = json['userId'];
+    if (userId is! int) return null;
+    T? as<T>(Object? v) => v is T ? v : null;
+    return UserConfig(
+      userId: userId,
+      fullName: as<String>(json['fullName']),
+      pictureUrl: as<String>(json['pictureUrl']),
+      autoLogoutSeconds: as<int>(json['autoLogoutSeconds']),
+      isStudentOrParent: as<bool>(json['isStudentOrParent']) ?? true,
+      currentSemester: as<int>(json['currentSemester']),
+    );
+  }
+
   static UserConfig? fromHomeHtml(String html, {String? origin}) {
     final userId = int.tryParse(
       RegExp(r'currentUserId\s*=\s*(\d+)').firstMatch(html)?[1] ?? '',

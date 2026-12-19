@@ -1,14 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/account_key.dart';
 import '../../core/api/api_transport.dart';
+import '../../core/api/caching_transport.dart';
 import '../../core/api/auth_api.dart';
 import '../../core/api/fixture_transport.dart';
 import '../../core/api/http_transport.dart';
 import '../../core/api/user_config.dart';
+import '../../core/db/cache_db.dart';
+import '../../core/db/offline_data.dart';
+import '../../core/net_status.dart';
 import '../../core/school_host.dart';
 import '../../core/preferences.dart';
 import '../sync/seen_store.dart';
@@ -22,6 +28,7 @@ class Session {
     required this.account,
     required this.config,
     required this.transport,
+    this.cache,
   });
 
   final Account account;
@@ -29,6 +36,12 @@ class Session {
 
   /// How requests for this session reach the server (or the demo fixtures).
   final ApiTransport transport;
+
+  /// The offline copy of this account (null in demo mode).
+  final ResponseStore? cache;
+
+  /// Answers requests from the offline copy only (null in demo mode).
+  OfflineCopy? offlineCopy() => cache == null ? null : OfflineCopy(cache!);
 
   bool get isDemo => account.isDemo;
 
@@ -130,11 +143,24 @@ class SessionController extends Notifier<Session?> {
       if (result is! LoginSuccess) {
         ref.read(authNoticeProvider.notifier).set(AuthNotice.autoLoginFailed);
       }
-    } on NetworkException {
-      ref.read(authNoticeProvider.notifier).set(AuthNotice.offline);
-    } on TimeoutException {
-      ref.read(authNoticeProvider.notifier).set(AuthNotice.offline);
     } on Object catch (e) {
+      if (e is NetworkException || e is TimeoutException) {
+        // No internet: open the app with the offline copy if there is one.
+        final active = lastAccount;
+        String? password;
+        try {
+          password = active == null ? null : await _store.password(active);
+        } on Object {
+          password = null;
+        }
+        if (active != null &&
+            password != null &&
+            await _startOffline(active, password)) {
+          return;
+        }
+        ref.read(authNoticeProvider.notifier).set(AuthNotice.offline);
+        return;
+      }
       debugPrint('dreg: restoring the session failed: ${e.runtimeType}');
       ref.read(authNoticeProvider.notifier).set(AuthNotice.autoLoginFailed);
     }
@@ -179,15 +205,94 @@ class SessionController extends Notifier<Session?> {
     // silent re-login when the server drops the session. Two-factor accounts
     // cannot re-login without a new code; they are sent to the sign-in page.
     _password = password;
+    _setUpRelogin(transport, auth, username);
+    final cache = _cacheFor(account);
+    await _saveConfig(cache, result.config);
+    _replace(
+      Session(
+        account: account,
+        config: result.config,
+        transport: _cached(transport, cache),
+        cache: cache,
+      ),
+    );
+    return result;
+  }
+
+  void _setUpRelogin(ApiTransport transport, AuthApi auth, String username) {
     if (transport is HttpTransport) {
       transport.relogin = () async =>
           (await auth.login(username, _password ?? '')) is LoginSuccess;
       transport.onSessionLost = _sessionLost;
     }
-    _replace(
-      Session(account: account, config: result.config, transport: transport),
-    );
-    return result;
+  }
+
+  ResponseStore? _cacheFor(Account account) {
+    if (account.isDemo) return null;
+    final db = ref.read(cacheDbProvider);
+    return db == null ? null : ResponseStore(db, accountKey(account.id));
+  }
+
+  ApiTransport _cached(ApiTransport transport, ResponseStore? cache) =>
+      cache == null
+      ? transport
+      : CachingTransport(
+          transport,
+          store: cache,
+          onReachable: ref.read(netStatusProvider.notifier).reachable,
+        );
+
+  static const _configKey = 'config';
+
+  Future<void> _saveConfig(ResponseStore? cache, UserConfig config) async {
+    try {
+      await cache?.write(
+        _configKey,
+        jsonEncode(config.toJson()),
+        DateTime.now(),
+      );
+    } on Object catch (e) {
+      debugPrint('dreg: could not save the config: ${e.runtimeType}');
+    }
+  }
+
+  /// Opens [account] without the server, from its offline copy. Requests
+  /// sign in on their own once the server is reachable again.
+  Future<bool> _startOffline(Account account, String password) async {
+    final cache = _cacheFor(account);
+    if (cache == null) return false;
+    try {
+      final row = await cache.read(_configKey);
+      final config = row == null
+          ? null
+          : UserConfig.fromJson(jsonDecode(row.body));
+      if (config == null) return false;
+      final transport = ref.read(transportFactoryProvider)(account.host);
+      _password = password;
+      _setUpRelogin(
+        transport,
+        AuthApi(transport, origin: account.host),
+        account.username,
+      );
+      _replace(
+        Session(
+          account: account,
+          config: config,
+          transport: _cached(transport, cache),
+          cache: cache,
+        ),
+      );
+      ref
+          .read(netStatusProvider.notifier)
+          .reset(
+            offline: true,
+            lastOnline: await cache.db.lastFetched(cache.account),
+          );
+      return true;
+    } on Object catch (e) {
+      debugPrint('dreg: offline start failed: ${e.runtimeType}');
+      return false;
+    }
   }
 
   /// Signs in to the built-in demo school (no network access at all).
@@ -238,13 +343,18 @@ class SessionController extends Notifier<Session?> {
       }
       final saved = await _store.remove(session.account);
       ref.read(savedAccountsProvider.notifier).set(saved);
+      if (ref.read(deleteOnSignOutProvider)) {
+        await deleteOfflineData(ref.read, session.account.id);
+      }
     }
   }
 
-  /// Removes a saved account that is not the current one.
+  /// Removes a saved account that is not the current one, with everything
+  /// kept offline for it.
   Future<void> forget(Account account) async {
     final saved = await _store.remove(account);
     ref.read(savedAccountsProvider.notifier).set(saved);
+    await deleteOfflineData(ref.read, account.id);
   }
 
   /// After a password change in the settings: update the stored password.
@@ -274,6 +384,7 @@ class SessionController extends Notifier<Session?> {
     if (previous != null && !previous.isDemo && previous != next) {
       unawaited(previous.auth.logout());
     }
+    ref.read(netStatusProvider.notifier).reset();
     if (next != null) {
       lastAccount = next.isDemo ? lastAccount : next.account;
       if (!next.isDemo) {

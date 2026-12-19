@@ -6,6 +6,7 @@ import '../../core/school_host.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/account_switcher.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../auth/session.dart';
 import '../sync/sync_controller.dart';
 import '../sync/system_notifications.dart';
@@ -79,7 +80,14 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: _shell),
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(child: _shell),
+                  const OfflineBanner(),
+                ],
+              ),
+            ),
           ],
         ),
       );
@@ -101,7 +109,12 @@ class _AppShellState extends ConsumerState<AppShell> {
         },
         permanent: false,
       ),
-      body: _shell,
+      body: Column(
+        children: [
+          Expanded(child: _shell),
+          const OfflineBanner(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         // Sections outside the bar highlight "More".
         selectedIndex: barIndex >= 0 ? barIndex : primary.length,

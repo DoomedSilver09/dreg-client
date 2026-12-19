@@ -39,8 +39,10 @@ class GradesPage extends ConsumerWidget {
               value: overview,
               onRetry: () => ref.invalidate(gradesOverviewProvider(semester)),
               data: (o) => RefreshIndicator(
-                onRefresh: () =>
-                    ref.refresh(gradesOverviewProvider(semester).future),
+                onRefresh: () => refreshWithSnack(
+                  context,
+                  ref.read(gradesOverviewProvider(semester).notifier).refresh,
+                ),
                 child: _SubjectList(overview: o, semester: semester),
               ),
             ),

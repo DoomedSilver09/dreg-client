@@ -147,7 +147,7 @@
   "gradeWeightLabel": "Gewichtung",
   "gradeDescription": "Beschreibung",
   "gradeEntered": "Eingetragen",
-  "calendarThisWeek": "Diese Woche",
+  "calendarThisWeek": "Aktuelle Woche",
   "calendarPreviousWeek": "Vorherige Woche",
   "calendarNextWeek": "Nächste Woche",
   "calendarEmpty": "Kein Unterricht in dieser Woche.",
@@ -316,6 +316,132 @@
   },
   "dashboardFirstSeen": "neu seit {time}",
   "@dashboardFirstSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineBanner": "Offline – gespeicherte Daten",
+  "settingsOffline": "Offline-Daten",
+  "offlineDeleteOnSignOut": "Beim Abmelden löschen",
+  "offlineDeleteOnSignOutSubtitle": "Gespeicherte Noten, Mitteilungen und Anhänge werden beim Abmelden vom Gerät gelöscht",
+  "offlineDeleteNow": "Gespeicherte Daten jetzt löschen",
+  "offlineDeleteNowSubtitle": "Für dieses Konto; wird beim nächsten Laden neu geholt",
+  "offlineDeleteNowConfirm": "Die Offline-Kopie und heruntergeladene Anhänge dieses Kontos werden von diesem Gerät gelöscht. Im Register selbst ändert sich nichts.",
+  "offlineDeleted": "Gespeicherte Daten gelöscht",
+  "offlineBannerSince": "Offline · zuletzt synchronisiert {time}",
+  "@offlineBannerSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "absencesAnnounced": "Angekündigt",
+  "absencesEmpty": "Keine Absenzen",
+  "absencesJustifyHint": "Entschuldigen geht in der App noch nicht – bitte auf der Website.",
+  "absencesStatTotal": "Absenzen",
+  "absencesStatPercentage": "Abwesenheit",
+  "absencesStatDelayed": "Verspätungen",
+  "absencesStatJustified": "Entschuldigt",
+  "absencesStatNotJustified": "Nicht entschuldigt",
+  "absencesStatForSchool": "Für die Schule",
+  "absenceJustified": "Entschuldigt",
+  "absenceNotJustified": "Nicht entschuldigt",
+  "absenceNotYetJustified": "Noch nicht entschuldigt",
+  "absenceForSchool": "Für die Schule",
+  "absenceHour": "{hour}. Stunde",
+  "@absenceHour": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceHourRange": "{from}.–{to}. Stunde",
+  "@absenceHourRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceLate": "{hour}. Stunde: {minutes} Min. zu spät",
+  "@absenceLate": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceLeftEarly": "{hour}. Stunde: {minutes} Min. früher gegangen",
+  "@absenceLeftEarly": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceSigned": "Unterschrift: {name}, {time}",
+  "@absenceSigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesEmpty": "Keine Mitteilungen",
+  "messageAttachments": "Anhänge",
+  "messageGone": "Diese Mitteilung gibt es nicht mehr.",
+  "attachmentOpenHint": "Tippen zum Öffnen",
+  "attachmentSave": "Speichern oder teilen",
+  "fileOpenFailed": "Keine App zum Öffnen dieser Datei gefunden",
+  "messageFrom": "Von: {name}",
+  "@messageFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageTo": "An: {names}",
+  "@messageTo": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "fileSaved": "Gespeichert: {path}",
+  "@fileSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUsername": "Benutzername",
+  "profileEmail": "E-Mail-Adresse",
+  "profileNoEmail": "Keine hinterlegt",
+  "profileEmailNotifications": "E-Mails von der Schule",
+  "profileEmailNotificationsSubtitle": "Das Register schickt bei neuen Einträgen eine E-Mail (Einstellung auf dem Server)",
+  "profileEditOnWebsite": "E-Mail-Adresse oder Profilbild ändern",
+  "profileEditOnWebsiteSubtitle": "Auf der Website",
+  "messageSent": "Gesendet: {time}",
+  "@messageSent": {
     "placeholders": {
       "time": {
         "type": "String"

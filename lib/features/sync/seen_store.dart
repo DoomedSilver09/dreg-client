@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/account_key.dart';
+
 import 'whats_new.dart';
 
 /// Remembers which items the app has already seen, per account, to decide
@@ -12,7 +14,7 @@ import 'whats_new.dart';
 /// time is a *baseline*: its items are recorded without being reported, so
 /// the first sync does not announce everything that already exists.
 class SeenStore {
-  SeenStore(this._prefs, String accountId) : _id = _hash(accountId);
+  SeenStore(this._prefs, String accountId) : _id = accountKey(accountId);
 
   final SharedPreferences _prefs;
   final String _id;
@@ -22,15 +24,6 @@ class SeenStore {
 
   String get _kSeen => 'sync.seen.$_id';
   String get _kSources => 'sync.sources.$_id';
-
-  /// FNV-1a, so the user name never ends up in a preferences key.
-  static String _hash(String s) {
-    var h = 0x811c9dc5;
-    for (final c in utf8.encode(s)) {
-      h = ((h ^ c) * 0x01000193) & 0xffffffff;
-    }
-    return h.toRadixString(16);
-  }
 
   Map<String, int> _load() {
     final raw = _prefs.getString(_kSeen);

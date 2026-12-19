@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_transport.dart';
+import '../../core/cached_notifier.dart';
 import '../auth/session.dart';
 import 'dashboard_api.dart';
 import 'dashboard_models.dart';
@@ -16,7 +18,7 @@ final dashboardProvider =
       DashboardController.new,
     );
 
-class DashboardController extends AsyncNotifier<List<DashboardDay>> {
+class DashboardController extends CachedNotifier<List<DashboardDay>> {
   DashboardController(this.upcoming);
 
   /// Upcoming days, otherwise past days. (`future` is taken by Riverpod.)
@@ -25,19 +27,8 @@ class DashboardController extends AsyncNotifier<List<DashboardDay>> {
   DashboardApi get _api => ref.read(dashboardApiProvider);
 
   @override
-  Future<List<DashboardDay>> build() =>
-      ref.watch(dashboardApiProvider).days(future: upcoming);
-
-  /// Reloads. If data is already shown and loading fails, the old data stays
-  /// and the error is rethrown for a snack bar.
-  Future<void> refresh() async {
-    try {
-      state = AsyncData(await _api.days(future: upcoming));
-    } on Object catch (e, st) {
-      if (state.hasValue) rethrow;
-      state = AsyncError(e, st);
-    }
-  }
+  Future<List<DashboardDay>> load(Session session, ApiTransport t) =>
+      DashboardApi(t).days(future: upcoming);
 
   /// Ticks an item. Updates the UI at once and undoes it if the server
   /// refuses (then rethrows).

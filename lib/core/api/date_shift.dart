@@ -40,3 +40,10 @@ DateTime mondayOf(DateTime d) {
   final day = DateTime.utc(d.year, d.month, d.day);
   return day.subtract(Duration(days: day.weekday - DateTime.monday));
 }
+
+/// The school week to show first: this week from Monday to Friday, next
+/// week on Saturday and Sunday.
+DateTime currentSchoolWeek(DateTime now) => mondayOf(
+  // Calendar days, not 48 hours, so a DST switch cannot move Friday night.
+  DateTime.utc(now.year, now.month, now.day).add(const Duration(days: 2)),
+);

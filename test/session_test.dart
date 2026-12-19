@@ -1,4 +1,10 @@
+import 'package:dreg_client/core/account_key.dart';
 import 'package:dreg_client/core/api/auth_api.dart';
+import 'package:dreg_client/core/db/cache_db.dart';
+import 'package:dreg_client/core/db/offline_data.dart';
+import 'package:dreg_client/core/net_status.dart';
+import 'package:dreg_client/core/preferences.dart';
+import 'package:dreg_client/features/dashboard/dashboard_providers.dart';
 import 'package:dreg_client/core/api/user_config.dart';
 import 'package:dreg_client/core/riverpod.dart';
 import 'package:dreg_client/features/auth/accounts.dart';
@@ -6,14 +12,19 @@ import 'package:dreg_client/features/auth/session.dart';
 import 'package:dreg_client/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes/fake_school.dart';
 import 'fixture_loader.dart';
+import 'helpers.dart' show memoryCacheDb;
 
 const host = 'https://demo.digitalesregister.it';
 
 void main() {
   late MemorySecretStore secrets;
+  late CacheDb db;
+  late SharedPreferences prefs;
+  late FakeSchool school;
   late ProviderContainer container;
 
   ProviderContainer make() {
@@ -21,7 +32,9 @@ void main() {
       overrides: [
         secretStoreProvider.overrideWithValue(secrets),
         fixtureLoaderProvider.overrideWithValue(loadFixture),
-        transportFactoryProvider.overrideWithValue((_) => FakeSchool()),
+        transportFactoryProvider.overrideWithValue((_) => school),
+        cacheDbProvider.overrideWithValue(db),
+        sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       retry: noAutomaticRetry,
     );
@@ -31,8 +44,14 @@ void main() {
 
   SessionController controller() => container.read(sessionProvider.notifier);
 
-  setUp(() {
+  setUp(() async {
     secrets = MemorySecretStore();
+    db = memoryCacheDb();
+    addTearDown(db.close);
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    // A weekday, so the upcoming dashboard is never empty.
+    school = FakeSchool(clock: () => DateTime(2026, 12, 15, 10));
     container = make();
   });
 
@@ -184,6 +203,87 @@ void main() {
       expect(go('/dashboard', session: teacher()), '/unsupported');
       expect(go('/unsupported', session: teacher()), isNull);
       expect(go('/settings', session: teacher()), isNull);
+    });
+  });
+
+  group('offline copy', () {
+    Future<void> signInAndLoadDashboard() async {
+      await controller().signIn(
+        host: host,
+        username: 'lena',
+        password: 'secret',
+        remember: true,
+      );
+      await container.read(dashboardProvider(true).future);
+    }
+
+    test('without internet the app opens with the saved data', () async {
+      await signInAndLoadDashboard();
+      final shown = container.read(dashboardProvider(true)).requireValue;
+
+      // App restart without internet.
+      school.offline = true;
+      container = make();
+      await controller().restore();
+      expect(container.read(sessionProvider)?.account.username, 'lena');
+      expect(container.read(authNoticeProvider), isNull);
+      expect(container.read(netStatusProvider).offline, isTrue);
+      expect(container.read(netStatusProvider).lastOnline, isNotNull);
+      final offline = await container.read(dashboardProvider(true).future);
+      expect(offline.length, shown.length);
+      expect(offline.first.items.first.title, shown.first.items.first.title);
+
+      // Back online: one request, the banner goes away.
+      school.offline = false;
+      school.requests.clear();
+      await container.read(dashboardProvider(true).notifier).refresh();
+      expect(school.requests, ['api/student/dashboard/dashboard']);
+      expect(container.read(netStatusProvider).offline, isFalse);
+    });
+
+    test('without internet and without saved data: sign-in page', () async {
+      await controller().signIn(
+        host: host,
+        username: 'lena',
+        password: 'secret',
+        remember: true,
+      );
+      await db.clearAccount(
+        accountKey(container.read(sessionProvider)!.account.id),
+      );
+      school.offline = true;
+      container = make();
+      await controller().restore();
+      expect(container.read(sessionProvider), isNull);
+      expect(container.read(authNoticeProvider), AuthNotice.offline);
+    });
+
+    test('sign-out deletes the saved data by default', () async {
+      await signInAndLoadDashboard();
+      final key = accountKey(container.read(sessionProvider)!.account.id);
+      expect(await db.lastFetched(key), isNotNull);
+      await controller().signOut();
+      expect(await db.lastFetched(key), isNull);
+    });
+
+    test('… unless switched off', () async {
+      await container.read(deleteOnSignOutProvider.notifier).set(false);
+      await signInAndLoadDashboard();
+      final key = accountKey(container.read(sessionProvider)!.account.id);
+      await controller().signOut();
+      expect(await db.lastFetched(key), isNotNull);
+    });
+
+    test('a saved copy younger than a minute costs no request', () async {
+      await signInAndLoadDashboard();
+      container = make();
+      await controller().restore();
+      school.requests.clear();
+      await container.read(dashboardProvider(true).future);
+      expect(
+        school.requests,
+        isNot(contains('api/student/dashboard/dashboard')),
+      );
     });
   });
 }

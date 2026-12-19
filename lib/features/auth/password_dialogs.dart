@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/auth_api.dart';
 import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
+import 'session.dart';
 
 /// Asks for the two-factor code. Returns null if cancelled.
 Future<String?> askTwoFactorCode(
@@ -338,4 +340,23 @@ class _ResetDialogState extends State<_ResetDialog> {
       ],
     );
   }
+}
+
+/// Asks for the old and new password, changes it on the server and updates
+/// the saved one.
+Future<void> changePassword(
+  BuildContext context,
+  WidgetRef ref,
+  Session session,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final done = AppLocalizations.of(context).passwordChanged;
+  final newPassword = await showChangePasswordDialog(
+    context,
+    auth: session.auth,
+    username: session.account.username,
+  );
+  if (newPassword == null) return;
+  await ref.read(sessionProvider.notifier).passwordChanged(newPassword);
+  messenger.showSnackBar(SnackBar(content: Text(done)));
 }

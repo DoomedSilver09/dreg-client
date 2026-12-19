@@ -99,6 +99,49 @@ class HttpTransport implements ApiTransport {
   @override
   Future<String> getTextDirect(String path) => _send('GET', path, null);
 
+  @override
+  Future<Uint8List> download(String path, Map<String, Object?> query) async {
+    // A file, or the login page if the session expired.
+    Future<Uint8List?> once() async {
+      final bytes = await _sendBytes(path, query);
+      if (bytes.length < 2000 &&
+          isLoginRedirect(utf8.decode(bytes, allowMalformed: true))) {
+        return null;
+      }
+      return bytes;
+    }
+
+    final first = await once();
+    if (first != null) return first;
+    if (!await _reloginOnce()) _lost(path);
+    return await once() ?? _lost(path);
+  }
+
+  Future<Uint8List> _sendBytes(String path, Map<String, Object?> query) async {
+    try {
+      final res = await _dio.requestUri<List<int>>(
+        urlFor(path).replace(
+          queryParameters: {for (final e in query.entries) e.key: '${e.value}'},
+        ),
+        options: Options(method: 'GET', responseType: ResponseType.bytes),
+      );
+      if (res.statusCode != null && res.statusCode! >= 300) {
+        final location = res.headers.value(HttpHeaders.locationHeader) ?? '';
+        if (location.contains('/login')) {
+          return Uint8List.fromList(utf8.encode(_loginRedirectMarker));
+        }
+        throw ApiException(
+          'Unexpected redirect (${res.statusCode})',
+          path: path,
+        );
+      }
+      final data = res.data ?? const <int>[];
+      return data is Uint8List ? data : Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw _mapError(e, path);
+    }
+  }
+
   Future<String> _withRelogin(
     String path,
     Future<String> Function() send,
@@ -159,25 +202,29 @@ class HttpTransport implements ApiTransport {
       }
       return res.data ?? '';
     } on DioException catch (e) {
-      // Never include the request body in messages: it may hold a password.
-      switch (e.type) {
-        case DioExceptionType.connectionTimeout:
-        case DioExceptionType.sendTimeout:
-        case DioExceptionType.receiveTimeout:
-        case DioExceptionType.transformTimeout:
-        case DioExceptionType.connectionError:
-          throw NetworkException(e.type.name, path: path);
-        case DioExceptionType.badCertificate:
-          throw NetworkException('Bad certificate', path: path);
-        case DioExceptionType.badResponse:
-          throw ApiException('HTTP ${e.response?.statusCode}', path: path);
-        case DioExceptionType.cancel:
-        case DioExceptionType.unknown:
-          if (e.error is SocketException || e.error is HandshakeException) {
-            throw NetworkException('${e.error.runtimeType}', path: path);
-          }
-          throw ApiException(e.type.name, path: path);
-      }
+      throw _mapError(e, path);
+    }
+  }
+
+  // Never include the request body in messages: it may hold a password.
+  static ApiException _mapError(DioException e, String path) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
+      case DioExceptionType.connectionError:
+        return NetworkException(e.type.name, path: path);
+      case DioExceptionType.badCertificate:
+        return NetworkException('Bad certificate', path: path);
+      case DioExceptionType.badResponse:
+        return ApiException('HTTP ${e.response?.statusCode}', path: path);
+      case DioExceptionType.cancel:
+      case DioExceptionType.unknown:
+        if (e.error is SocketException || e.error is HandshakeException) {
+          return NetworkException('${e.error.runtimeType}', path: path);
+        }
+        return ApiException(e.type.name, path: path);
     }
   }
 

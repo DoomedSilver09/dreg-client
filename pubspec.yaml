@@ -14,6 +14,8 @@ dependencies:
   cookie_jar: ^4.0.9
   dio: ^5.11.1
   dio_cookie_manager: ^3.5.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
   # Needed by the code gen-l10n generates.
@@ -26,6 +28,9 @@ dependencies:
   intl: any
   # Material widgets moved out of the Flutter SDK in 3.47+.
   material_ui: ^1.14.0
+  open_filex: ^5.0.0
+  path_provider: ^2.1.7
+  share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   workmanager: ^0.10.10
@@ -34,6 +39,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
 
 flutter:
   uses-material-design: true

@@ -32,6 +32,20 @@ void main() {
     expect(shiftDates('2026-01-12', -14), '2025-12-29');
   });
 
+  test('the school week to show: next week on weekends', () {
+    final thisWeek = DateTime.utc(2026, 12, 14);
+    final nextWeek = DateTime.utc(2026, 12, 21);
+    expect(currentSchoolWeek(DateTime(2026, 12, 14, 7)), thisWeek); // Mon
+    expect(currentSchoolWeek(DateTime(2026, 12, 18, 23, 59)), thisWeek); // Fri
+    expect(currentSchoolWeek(DateTime(2026, 12, 19, 0, 1)), nextWeek); // Sat
+    expect(currentSchoolWeek(DateTime(2026, 12, 20, 23, 59)), nextWeek); // Sun
+    // Friday night before the switch to summer time stays this week.
+    expect(
+      currentSchoolWeek(DateTime(2027, 3, 26, 23, 30)),
+      DateTime.utc(2027, 3, 22),
+    );
+  });
+
   test('mondayOf', () {
     expect(mondayOf(DateTime(2026, 12, 18, 15)), DateTime.utc(2026, 12, 14));
     expect(mondayOf(DateTime(2026, 12, 14)), DateTime.utc(2026, 12, 14));
