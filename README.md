@@ -56,13 +56,19 @@ Works today:
 - Works offline: every page shows the saved copy at once and refreshes in
   the background; without internet the app opens with the saved data and
   shows "Offline · last synced …"
+- Grade calculator: weighted averages, a chart of your grades over time,
+  simulated grades and "What do I need?" for a target average (simulated
+  grades stay on the device and are never sent)
+- Android home-screen widgets: "Today" (timetable) and "Upcoming"
+  (homework and tests of the next 3 days)
+- Windows and Linux: keep running in the tray and start when you sign in
+  (Settings → Computer). On GNOME the tray needs the
+  [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/).
 - Tells you when a new version is out (can be turned off)
 
 Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 
 - Switching between children for parents; teacher views later
-- grade calculator, charts, "what do I need?" simulator
-- Android home-screen widgets, desktop tray
 
 ### Privacy
 
@@ -76,6 +82,10 @@ For offline use it keeps a copy of your grades, timetable, messages etc. and
 downloaded attachments in the app's private folder on the device (never
 your password). It is deleted when you sign out (switchable) or with
 Settings → Offline data → "Delete saved data now".
+The Android widgets show today's lessons and upcoming homework on the home
+screen (and so to anyone who sees it); their copy lives in the app's private
+storage and is cleared when you sign out. Simulated grades exist only in
+memory.
 
 ## Building the app with AI
 
@@ -94,6 +104,11 @@ flutter pub get                    # also generates the translations (lib/l10n/)
 flutter run -d linux               # or: -d windows, or an Android device
 flutter analyze && flutter test    # what CI runs on every push
 ```
+
+On Linux, building (and `flutter test`) also needs the GTK 3, X11 and Xi
+development files for the tray library, e.g.
+`sudo apt-get install libgtk-3-dev libx11-dev libxi-dev` or
+`sudo dnf install gtk3-devel libX11-devel libXi-devel`.
 
 - Code layout: `lib/core/` (API, storage, theme, update check),
   `lib/features/<feature>/` (one folder per screen), `lib/l10n/` (ARB files;

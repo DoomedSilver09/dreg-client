@@ -223,6 +223,22 @@ passwords or writes.
   homework (6 requests, one after the other) so those pages work offline
   even if never opened.
 
+## Request rhythm (dreg-client)
+
+No new endpoints in milestone 4; this is how often the app asks:
+
+- While open: `notification/unread` + `dashboard/dashboard` every 2 minutes
+  (5, 15 or off), every 15 minutes when minimised or hidden in the desktop
+  tray; `all_subjects` only every 15 minutes or when the bell reports news.
+  Exponential backoff on errors.
+- Android background check (WorkManager, at most every 15 minutes): the
+  same, only while notifications are on or a home-screen widget is placed;
+  `all_subjects` only for notifications.
+- Home-screen widgets: `calendar/student` for this week at most every
+  6 hours (plus next week once today's lessons are over and it isn't saved
+  yet). The widgets' homework comes from the dashboard request above.
+- Grade calculator: no requests; simulated grades are never sent.
+
 ## Still unknown — capture with browser DevTools → Network
 
 - Absences: justify / announce from the app (the app shows a hint and
