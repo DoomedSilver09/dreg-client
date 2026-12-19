@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
+import '../calculator/grade_chart.dart';
 import 'grade_math.dart';
 import 'grade_models.dart';
 import 'grades_page.dart';
@@ -28,7 +30,21 @@ class SubjectPage extends ConsumerWidget {
     final key = (semester: semester, subjectId: subjectId);
     final detail = ref.watch(subjectDetailProvider(key));
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? l10n.navGrades)),
+      appBar: AppBar(
+        title: Text(name ?? l10n.navGrades),
+        actions: [
+          IconButton(
+            tooltip: l10n.calculatorTitle,
+            icon: const Icon(Icons.calculate_outlined),
+            onPressed: () => context.push(
+              Uri(
+                path: '/grades/subject/$subjectId/calculator',
+                queryParameters: {'semester': '$semester', 'name': ?name},
+              ).toString(),
+            ),
+          ),
+        ],
+      ),
       body: AsyncBody(
         value: detail,
         onRetry: () => ref.invalidate(subjectDetailProvider(key)),
@@ -95,6 +111,18 @@ class _DetailList extends StatelessWidget {
             ),
           ),
         ),
+        if (GradeChart.hasData(detail.grades)) ...[
+          MaxWidth(child: header(l10n.gradesChart)),
+          MaxWidth(
+            child: Card(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 16, 16, 12),
+                child: GradeChart(grades: detail.grades),
+              ),
+            ),
+          ),
+        ],
         MaxWidth(child: header(l10n.navGrades)),
         if (detail.grades.isEmpty)
           MaxWidth(child: ListTile(title: Text(l10n.gradesNone))),

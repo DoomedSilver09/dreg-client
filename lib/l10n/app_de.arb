@@ -447,5 +447,74 @@
         "type": "String"
       }
     }
+  },
+  "calculatorTitle": "Notenrechner",
+  "calculatorSimulated": "Simuliert",
+  "calculatorCurrent": "Aktuell",
+  "calculatorWithSimulated": "Mit Simulation",
+  "calculatorAddTitle": "Note simulieren",
+  "calculatorHint": "Simulierte Noten sind nur zum Ausprobieren: Sie werden nie an die Schule gesendet, nicht gespeichert und sind nach einem Neustart weg.",
+  "calculatorGrade": "Note",
+  "calculatorAdd": "Hinzufügen",
+  "calculatorRemove": "Entfernen",
+  "calculatorClear": "Simulierte Noten löschen",
+  "calculatorNeedTitle": "Was brauche ich?",
+  "calculatorTarget": "Ziel: Ø {average}",
+  "@calculatorTarget": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorNeed": "Bei der nächsten Note ({percent} %) brauchst du mindestens eine {grade}.",
+  "@calculatorNeed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatorAlreadyReached": "Das Ziel bleibt mit jeder Note erreicht.",
+  "calculatorUnreachable": "Mit einer Note ({percent} %) nicht erreichbar: Auch eine 10 reicht nicht.",
+  "@calculatorUnreachable": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "calculatorAddNeeded": "Als simulierte Note hinzufügen",
+  "gradesChart": "Notenverlauf",
+  "gradesChartSemantics": "Notenverlauf: {count} Noten, Durchschnitt {average}",
+  "@gradesChartSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesOverallSimulated": "Mit simulierten Noten",
+  "calculatorSimulatedCount": "{count, plural, =1{1 simulierte Note} other{{count} simulierte Noten}}",
+  "@calculatorSimulatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesCount": "{count, plural, =0{Keine Noten} =1{1 Note} other{{count} Noten}}",
+  "@gradesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -8,6 +8,7 @@ import 'features/auth/session.dart';
 import 'features/auth/unsupported_page.dart';
 import 'features/auth/welcome_page.dart';
 import 'features/grades/subject_page.dart';
+import 'features/calculator/subject_calculator_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/destinations.dart';
@@ -87,6 +88,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/messages/message/:id',
         builder: (_, state) => MessagePage(
           messageId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: '/grades/subject/:id/calculator',
+        builder: (_, state) => SubjectCalculatorPage(
+          subjectId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+          semester:
+              int.tryParse(state.uri.queryParameters['semester'] ?? '') ?? 1,
+          name: state.uri.queryParameters['name'],
         ),
       ),
       GoRoute(
