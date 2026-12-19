@@ -134,11 +134,11 @@ void main() {
 
       await tester.tap(find.byTooltip('Nächste Woche'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Diese Woche'), findsOneWidget);
+      expect(find.byTooltip('Aktuelle Woche'), findsOneWidget);
       expect(find.text('Systeme und Netze'), findsWidgets);
-      await tester.tap(find.byTooltip('Diese Woche'));
+      await tester.tap(find.byTooltip('Aktuelle Woche'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Diese Woche'), findsNothing);
+      expect(find.byTooltip('Aktuelle Woche'), findsNothing);
     });
 
     testWidgets('day list on phones, lesson details', (tester) async {

@@ -21,11 +21,11 @@ class CalendarPage extends ConsumerStatefulWidget {
 }
 
 class _CalendarPageState extends ConsumerState<CalendarPage> {
-  // Page index _origin is the current week; pages left/right are earlier or
-  // later weeks.
+  // Page index _origin is the current school week (next week on weekends);
+  // pages left/right are earlier or later weeks.
   static const _origin = 5000;
   final _pages = PageController(initialPage: _origin);
-  final _thisMonday = mondayOf(DateTime.now());
+  final _thisMonday = currentSchoolWeek(DateTime.now());
   int _page = _origin;
 
   DateTime _mondayFor(int page) =>

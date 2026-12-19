@@ -133,7 +133,7 @@
   "gradeWeightLabel": "Weight",
   "gradeDescription": "Description",
   "gradeEntered": "Entered",
-  "calendarThisWeek": "This week",
+  "calendarThisWeek": "Current week",
   "calendarPreviousWeek": "Previous week",
   "calendarNextWeek": "Next week",
   "calendarEmpty": "No lessons this week.",

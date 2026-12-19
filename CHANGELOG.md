@@ -18,6 +18,7 @@
 - Profile: name, user name, e-mail, role, the school's e-mail switch,
   change password; e-mail address changes via the website.
 - No new Android permissions (open_filex's storage permissions removed).
+- The calendar opens on next week on Saturdays and Sundays.
 
 ### Refresh and notifications
 - Automatic refresh every 2 minutes while the app is visible (5, 15 or off);
