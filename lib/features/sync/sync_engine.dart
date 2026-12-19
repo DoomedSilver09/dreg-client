@@ -10,12 +10,14 @@ class SyncSources {
   const SyncSources({
     required this.notifications,
     required this.upcoming,
-    required this.grades,
+    this.grades,
   });
 
   final Future<List<ServerNotification>> Function() notifications;
   final Future<List<DashboardDay>> Function() upcoming;
-  final Future<GradesOverview> Function() grades;
+
+  /// Null: grades are not needed (no notifications wanted).
+  final Future<GradesOverview> Function()? grades;
 }
 
 class SyncOutcome {
@@ -62,8 +64,9 @@ Future<SyncOutcome> runSync({
   final upcoming = await attempt(sources.upcoming);
   final bellHasNews =
       notifications?.any((n) => !seen.contains('n:${n.id}')) ?? false;
-  final grades = gradesDue || bellHasNews
-      ? await attempt(sources.grades)
+  final loadGrades = sources.grades;
+  final grades = loadGrades != null && (gradesDue || bellHasNews)
+      ? await attempt(loadGrades)
       : null;
 
   final fresh = await seen.update(

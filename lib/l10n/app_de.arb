@@ -214,7 +214,7 @@
   "syncHideDetails": "Details ausblenden",
   "syncHideDetailsSubtitle": "Nur z. B. „Neue Note“, ohne Fach und Inhalt (Sperrbildschirm)",
   "syncBackground": "Auch im Hintergrund prüfen",
-  "syncBackgroundSubtitle": "Alle 15 Minuten, wenn die App geschlossen ist (das Minimum von Android). Nur mit „Angemeldet bleiben“.",
+  "syncBackgroundSubtitle": "Alle 15 Minuten, wenn die App geschlossen ist (das Minimum von Android): für Benachrichtigungen und die Widgets am Startbildschirm. Nur mit „Angemeldet bleiben“.",
   "newsEmpty": "Noch keine Neuigkeiten.",
   "newsExplain": "Bei Noten zeigt die Uhrzeit, wann die Lehrkraft sie eingetragen hat, bei Benachrichtigungen, wann die Schule sie gesendet hat. Für Prüfungen und Hausaufgaben schickt der Server keine Uhrzeit – dort steht, wann die App sie zum ersten Mal gesehen hat (bei offener App auf etwa 2 Minuten genau).",
   "gradeEnteredAt": "Eingetragen am",
@@ -516,5 +516,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "widgetTimetable": "Stundenplan",
+  "widgetNoLessons": "Keine Stunden in den nächsten Tagen",
+  "widgetNothingUpcoming": "Nichts offen in den nächsten 3 Schultagen",
+  "widgetUpdated": "Stand {time}",
+  "@widgetUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetSignIn": "Melde dich in der App an, um das Widget zu füllen."
 }

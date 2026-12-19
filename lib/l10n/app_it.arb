@@ -172,7 +172,7 @@
   "syncHideDetails": "Nascondi i dettagli",
   "syncHideDetailsSubtitle": "Solo ad es. \"Nuovo voto\", senza materia né contenuto (schermata di blocco)",
   "syncBackground": "Controlla anche in background",
-  "syncBackgroundSubtitle": "Ogni 15 minuti quando l'app è chiusa (il minimo di Android). Solo con \"Resta connesso\".",
+  "syncBackgroundSubtitle": "Ogni 15 minuti quando l'app è chiusa (il minimo di Android): per le notifiche e i widget della schermata Home. Solo con \"Resta connesso\".",
   "newsEmpty": "Ancora nessuna novità.",
   "newsExplain": "Per i voti l'orario indica quando il docente li ha inseriti, per le notifiche quando la scuola le ha inviate. Per verifiche e compiti il server non invia un orario: qui è indicato quando l'app li ha visti per la prima volta (con l'app aperta, con una precisione di circa 2 minuti).",
   "gradeEnteredAt": "Inserito il",
@@ -253,5 +253,10 @@
   "gradesChartSemantics": "Andamento: {count} voti, media {average}",
   "gradesOverallSimulated": "Con voti simulati",
   "calculatorSimulatedCount": "{count, plural, =1{1 voto simulato} other{{count} voti simulati}}",
-  "gradesCount": "{count, plural, =0{Nessun voto} =1{1 voto} other{{count} voti}}"
+  "gradesCount": "{count, plural, =0{Nessun voto} =1{1 voto} other{{count} voti}}",
+  "widgetTimetable": "Orario",
+  "widgetNoLessons": "Nessuna lezione nei prossimi giorni",
+  "widgetNothingUpcoming": "Niente in sospeso nei prossimi 3 giorni di scuola",
+  "widgetUpdated": "Aggiornato {time}",
+  "widgetSignIn": "Accedi nell'app per riempire il widget."
 }

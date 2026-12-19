@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name_short" translatable="false">Digitales Register</string>
+    <string name="widget_today_label">Stundenplan</string>
+    <string name="widget_today_description">Die Stunden von heute oder vom nächsten Schultag</string>
+    <string name="widget_upcoming_label">Anstehend</string>
+    <string name="widget_upcoming_description">Offene Hausaufgaben und Prüfungen der nächsten 3 Schultage</string>
+    <string name="widget_open_app">Öffne die App, um das Widget zu füllen.</string>
+</resources>

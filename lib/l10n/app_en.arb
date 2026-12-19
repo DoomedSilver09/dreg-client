@@ -172,7 +172,7 @@
   "syncHideDetails": "Hide details",
   "syncHideDetailsSubtitle": "Only e.g. \"New grade\", without subject or content (lock screen)",
   "syncBackground": "Also check in the background",
-  "syncBackgroundSubtitle": "Every 15 minutes while the app is closed (Android's minimum). Only with \"Stay signed in\".",
+  "syncBackgroundSubtitle": "Every 15 minutes while the app is closed (Android's minimum): for notifications and the home-screen widgets. Only with \"Stay signed in\".",
   "newsEmpty": "Nothing new yet.",
   "newsExplain": "For grades the time shows when the teacher entered them, for notifications when the school sent them. The server sends no time for tests and homework, so for those it shows when the app first saw them (to about 2 minutes while the app is open).",
   "gradeEnteredAt": "Entered on",
@@ -253,5 +253,10 @@
   "gradesChartSemantics": "Grades over time: {count} grades, average {average}",
   "gradesOverallSimulated": "With simulated grades",
   "calculatorSimulatedCount": "{count, plural, =1{1 simulated grade} other{{count} simulated grades}}",
-  "gradesCount": "{count, plural, =0{No grades} =1{1 grade} other{{count} grades}}"
+  "gradesCount": "{count, plural, =0{No grades} =1{1 grade} other{{count} grades}}",
+  "widgetTimetable": "Timetable",
+  "widgetNoLessons": "No lessons in the next days",
+  "widgetNothingUpcoming": "Nothing open in the next 3 school days",
+  "widgetUpdated": "Updated {time}",
+  "widgetSignIn": "Sign in in the app to fill this widget."
 }

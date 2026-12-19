@@ -5,18 +5,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app.dart' show resolveLocale;
+import '../../app.dart' show appLocalizations;
 import '../../core/db/offline_data.dart';
 import '../../core/api/date_shift.dart';
 import '../../core/preferences.dart';
-import '../../l10n/app_localizations.dart';
 import '../absences/absences_providers.dart';
 import '../auth/session.dart';
 import '../calendar/calendar_api.dart';
 import '../calendar/calendar_providers.dart';
 import '../dashboard/dashboard_api.dart';
+import '../dashboard/dashboard_models.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../grades/grades_providers.dart';
+import '../home_widgets/home_widgets.dart';
 import '../notifications/notifications_providers.dart';
 import '../notifications/server_notifications.dart';
 import '../messages/messages_providers.dart';
@@ -210,11 +211,16 @@ class SyncController extends Notifier<SyncStatus> {
     final settings = ref.read(syncSettingsProvider);
     final scheduler = ref.read(backgroundSchedulerProvider);
     try {
+      final wanted =
+          settings.background &&
+          (settings.notify ||
+              (_widgetsPlaced ??= await ref
+                  .read(homeWidgetsProvider)
+                  .placed()));
       if (session != null &&
           !session.isDemo &&
           session.account.savePassword &&
-          settings.notify &&
-          settings.background) {
+          wanted) {
         await scheduler.enable();
       } else {
         await scheduler.disable();
@@ -235,6 +241,7 @@ class SyncController extends Notifier<SyncStatus> {
     await prefs.reload(); // the background task may have written
     final semester = session.config.currentSemester ?? 1;
     final last = state.lastGrades;
+    List<DashboardDay>? upcoming;
     final outcome = await runSync(
       // Straight from the server (this also updates the offline copy); open
       // pages get the fresh data without asking again.
@@ -251,7 +258,7 @@ class SyncController extends Notifier<SyncStatus> {
           if (ref.read(dashboardProvider(true).exists)) {
             ref.read(dashboardProvider(true).notifier).setFresh(v);
           }
-          return v;
+          return upcoming = v;
         },
         grades: () async {
           final v = await ref.read(gradesApiProvider).overview(semester);
@@ -279,7 +286,39 @@ class SyncController extends Notifier<SyncStatus> {
       unseen: state.unseen + outcome.fresh.length,
     );
     _schedule();
+    if (upcoming case final days? when !outcome.failed) {
+      await _refreshWidgets(session, days);
+    }
     if (!outcome.failed) await _saveForOffline(session);
+  }
+
+  /// Whether a home-screen widget is placed (null: not asked yet).
+  bool? _widgetsPlaced;
+
+  Future<void> _refreshWidgets(
+    Session session,
+    List<DashboardDay> upcoming,
+  ) async {
+    try {
+      final prefs = ref.read(sharedPreferencesProvider);
+      final placed = await refreshHomeWidgets(
+        sink: ref.read(homeWidgetsProvider),
+        prefs: prefs,
+        accountId: session.account.id,
+        upcoming: upcoming,
+        week: CalendarApi(session.transport).week,
+        l10n: appLocalizations(prefs),
+        now: DateTime.now(),
+        stillCurrent: () => ref.mounted && ref.read(sessionProvider) == session,
+      );
+      if (ref.mounted && placed != _widgetsPlaced) {
+        _widgetsPlaced = placed;
+        // A widget alone is reason enough for the background check.
+        await _updateBackground();
+      }
+    } on Object catch (e) {
+      debugPrint('dreg: home widgets failed: ${e.runtimeType}');
+    }
   }
 
   static const offlineSaveEvery = Duration(hours: 6);
@@ -348,17 +387,7 @@ class SyncController extends Notifier<SyncStatus> {
     if (!settings.notify) return;
     final wanted = fresh.where((i) => i.wantedBy(settings)).toList();
     if (wanted.isEmpty) return;
-    final code = ref
-        .read(sharedPreferencesProvider)
-        .getString('settings.language');
-    final l10n = lookupAppLocalizations(
-      code != null
-          ? Locale(code)
-          : resolveLocale(
-              WidgetsBinding.instance.platformDispatcher.locales,
-              AppLocalizations.supportedLocales,
-            ),
-    );
+    final l10n = appLocalizations(ref.read(sharedPreferencesProvider));
     await ref.read(notificationSinkProvider).show(wanted, settings, l10n);
   }
 

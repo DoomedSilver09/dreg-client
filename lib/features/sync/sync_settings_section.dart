@@ -103,9 +103,9 @@ class SyncSettingsSection extends ConsumerWidget {
             title: Text(l10n.syncBackground),
             subtitle: Text(l10n.syncBackgroundSubtitle),
             value: s.background,
-            onChanged: s.notify
-                ? (v) => set((s) => s.copyWith(background: v))
-                : null,
+            // Also fills the home-screen widgets, so not tied to
+            // notifications.
+            onChanged: (v) => set((s) => s.copyWith(background: v)),
           ),
       ],
     );
