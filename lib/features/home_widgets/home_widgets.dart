@@ -107,6 +107,9 @@ Future<bool> refreshHomeWidgets({
   required AppLocalizations l10n,
   required DateTime now,
   bool Function()? stillCurrent,
+
+  /// Several accounts saved: the widgets say whose data they show.
+  String? accountLabel,
 }) async {
   if (!await sink.placed()) return false;
   // The background task has no localization delegates that would load the
@@ -147,12 +150,14 @@ Future<bool> refreshHomeWidgets({
       days: saved?.days ?? const [],
       now: now,
       updated: saved?.fetchedAt,
+      account: accountLabel,
     ),
     upcoming: upcomingContent(
       l10n: l10n,
       days: upcoming,
       now: now,
       updated: now,
+      account: accountLabel,
     ),
   );
   return true;

@@ -169,8 +169,14 @@ String _dayLabel(AppLocalizations l10n, String iso, DateTime now) {
   };
 }
 
-String _footer(AppLocalizations l10n, DateTime updated) =>
-    l10n.widgetUpdated(DateFormat.Hm(l10n.localeName).format(updated));
+/// "Stand 10:15", with several accounts "Lena · Stand 10:15".
+String? _footer(AppLocalizations l10n, DateTime? updated, String? account) {
+  final time = updated == null
+      ? null
+      : l10n.widgetUpdated(DateFormat.Hm(l10n.localeName).format(updated));
+  if (account == null) return time;
+  return time == null ? account : l10n.widgetFooterAccount(account, time);
+}
 
 /// "Today": the lessons of [dayToShow].
 WidgetContent todayContent({
@@ -178,13 +184,16 @@ WidgetContent todayContent({
   required Iterable<TimetableDay> days,
   required DateTime now,
   DateTime? updated,
+
+  /// Several accounts saved: whose data this is.
+  String? account,
 }) {
   final day = dayToShow(days, now);
   if (day == null) {
     return WidgetContent(
       title: l10n.widgetTimetable,
       empty: l10n.widgetNoLessons,
-      footer: updated == null ? null : _footer(l10n, updated),
+      footer: _footer(l10n, updated, account),
     );
   }
   final date = DateTime.parse(day.date);
@@ -193,7 +202,7 @@ WidgetContent todayContent({
     title: '$label · ${DateFormat.MMMd(l10n.localeName).format(date)}',
     rows: day.rows,
     empty: l10n.widgetNoLessons,
-    footer: updated == null ? null : _footer(l10n, updated),
+    footer: _footer(l10n, updated, account),
   );
 }
 
@@ -207,6 +216,9 @@ WidgetContent upcomingContent({
   required List<DashboardDay> days,
   required DateTime now,
   DateTime? updated,
+
+  /// Several accounts saved: whose data this is.
+  String? account,
 }) {
   final wanted = <String>{};
   for (
@@ -236,7 +248,7 @@ WidgetContent upcomingContent({
     title: l10n.dashboardUpcoming,
     rows: rows,
     empty: l10n.widgetNothingUpcoming,
-    footer: updated == null ? null : _footer(l10n, updated),
+    footer: _footer(l10n, updated, account),
   );
 }
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/account_look.dart';
 import '../auth/session.dart';
 import 'background_sync.dart';
 import 'sync_controller.dart';
@@ -97,6 +98,17 @@ class SyncSettingsSection extends ConsumerWidget {
               ? (v) => set((s) => s.copyWith(hideDetails: v))
               : null,
         ),
+        if (ref.watch(multipleAccountsProvider))
+          SwitchListTile(
+            key: const Key('sync.allAccounts'),
+            secondary: const Icon(Icons.groups_outlined),
+            title: Text(l10n.syncAllAccounts),
+            subtitle: Text(l10n.syncAllAccountsSubtitle),
+            value: s.allAccounts,
+            onChanged: s.notify
+                ? (v) => set((s) => s.copyWith(allAccounts: v))
+                : null,
+          ),
         if (canBackground)
           SwitchListTile(
             secondary: const Icon(Icons.schedule),
