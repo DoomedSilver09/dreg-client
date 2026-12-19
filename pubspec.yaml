@@ -54,6 +54,8 @@ flutter:
   # Demo mode serves the same synthetic fixtures the tests use.
   assets:
     - test/fixtures/
+    # Tray icon on Windows (.ico) and Linux (.png).
+    - assets/tray/
 
 # The tray (tray_manager → cnativeapi) is only used on Windows and Linux;
 # don't build its native library for the other platforms.

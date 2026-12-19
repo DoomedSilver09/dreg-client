@@ -258,5 +258,13 @@
   "widgetNoLessons": "Nessuna lezione nei prossimi giorni",
   "widgetNothingUpcoming": "Niente in sospeso nei prossimi 3 giorni di scuola",
   "widgetUpdated": "Aggiornato {time}",
-  "widgetSignIn": "Accedi nell'app per riempire il widget."
+  "widgetSignIn": "Accedi nell'app per riempire il widget.",
+  "settingsDesktop": "Computer",
+  "desktopTray": "Resta attiva nell'area di notifica",
+  "desktopTraySubtitle": "Chiudere nasconde solo la finestra; l'app controlla ogni 15 minuti. Su GNOME serve l'estensione \"AppIndicator\".",
+  "desktopAutostart": "Avvia all'accesso al computer",
+  "desktopAutostartSubtitle": "Con \"Resta attiva nell'area di notifica\" l'app parte nascosta.",
+  "trayOpen": "Apri",
+  "trayQuit": "Esci",
+  "trayTooltipUnseen": "Digitales Register · {count} nuovi"
 }

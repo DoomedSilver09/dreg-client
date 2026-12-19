@@ -528,5 +528,20 @@
       }
     }
   },
-  "widgetSignIn": "Melde dich in der App an, um das Widget zu füllen."
+  "widgetSignIn": "Melde dich in der App an, um das Widget zu füllen.",
+  "settingsDesktop": "Computer",
+  "desktopTray": "Im Infobereich weiterlaufen",
+  "desktopTraySubtitle": "Schließen versteckt das Fenster nur; die App prüft dann alle 15 Minuten. Unter GNOME braucht es dafür die Erweiterung „AppIndicator“.",
+  "desktopAutostart": "Beim Anmelden am Computer starten",
+  "desktopAutostartSubtitle": "Mit „Im Infobereich weiterlaufen“ startet die App versteckt.",
+  "trayOpen": "Öffnen",
+  "trayQuit": "Beenden",
+  "trayTooltipUnseen": "Digitales Register · {count} neu",
+  "@trayTooltipUnseen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

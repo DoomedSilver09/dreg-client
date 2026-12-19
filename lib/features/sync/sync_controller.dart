@@ -141,23 +141,9 @@ class SyncController extends Notifier<SyncStatus> {
     }
 
     _lifecycle = AppLifecycleListener(
-      onStateChange: (s) {
-        final visible =
-            s == AppLifecycleState.resumed || s == AppLifecycleState.inactive;
-        if (visible == _visible) return;
-        _visible = visible;
-        // Coming back after a while: check right away (if it's been long).
-        final last = stateOrNull?.lastSync;
-        final interval = ref.read(syncSettingsProvider).refreshMinutes;
-        if (visible &&
-            interval > 0 &&
-            last != null &&
-            DateTime.now().difference(last) > Duration(minutes: interval)) {
-          unawaited(syncNow());
-        } else {
-          _schedule();
-        }
-      },
+      onStateChange: (s) => windowVisible(
+        s == AppLifecycleState.resumed || s == AppLifecycleState.inactive,
+      ),
     );
     Future.microtask(() async {
       _schedule();
@@ -165,6 +151,24 @@ class SyncController extends Notifier<SyncStatus> {
       await _updateBackground();
     });
     return const SyncStatus();
+  }
+
+  /// The window was shown or hidden (app lifecycle, or the desktop tray:
+  /// hidden there, the app checks every 15 minutes).
+  void windowVisible(bool visible) {
+    if (visible == _visible) return;
+    _visible = visible;
+    // Coming back after a while: check right away (if it's been long).
+    final last = stateOrNull?.lastSync;
+    final interval = ref.read(syncSettingsProvider).refreshMinutes;
+    if (visible &&
+        interval > 0 &&
+        last != null &&
+        DateTime.now().difference(last) > Duration(minutes: interval)) {
+      unawaited(syncNow());
+    } else {
+      _schedule();
+    }
   }
 
   void _schedule() {

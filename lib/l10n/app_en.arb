@@ -258,5 +258,13 @@
   "widgetNoLessons": "No lessons in the next days",
   "widgetNothingUpcoming": "Nothing open in the next 3 school days",
   "widgetUpdated": "Updated {time}",
-  "widgetSignIn": "Sign in in the app to fill this widget."
+  "widgetSignIn": "Sign in in the app to fill this widget.",
+  "settingsDesktop": "Computer",
+  "desktopTray": "Keep running in the tray",
+  "desktopTraySubtitle": "Closing only hides the window; the app then checks every 15 minutes. GNOME needs the \"AppIndicator\" extension for this.",
+  "desktopAutostart": "Start when you sign in to the computer",
+  "desktopAutostartSubtitle": "With \"Keep running in the tray\" the app starts hidden.",
+  "trayOpen": "Open",
+  "trayQuit": "Quit",
+  "trayTooltipUnseen": "Digitales Register · {count} new"
 }
