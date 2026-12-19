@@ -266,5 +266,17 @@
   "desktopAutostartSubtitle": "With \"Keep running in the tray\" the app starts hidden.",
   "trayOpen": "Open",
   "trayQuit": "Quit",
-  "trayTooltipUnseen": "Digitales Register · {count} new"
+  "trayTooltipUnseen": "Digitales Register · {count} new",
+  "accountEdit": "Name and colour",
+  "accountEditTitle": "Customise account",
+  "accountNickname": "Own name",
+  "accountNicknameHelper": "Only on this device, e.g. the child's name when several accounts have the same name.",
+  "accountColor": "Colour",
+  "accountColorAuto": "Theme colour",
+  "accountColorNumber": "Colour {number}",
+  "accountSwitchTooltip": "{name} · Switch account",
+  "notifyForAccount": "{account} · {title}",
+  "widgetFooterAccount": "{account} · {footer}",
+  "syncAllAccounts": "Check all accounts",
+  "syncAllAccountsSubtitle": "Notifications for the other accounts with a saved password too, e.g. for each child. Every 15 minutes; not with two-factor sign-in."
 }

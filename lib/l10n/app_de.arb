@@ -543,5 +543,51 @@
         "type": "int"
       }
     }
-  }
+  },
+  "accountEdit": "Name und Farbe",
+  "accountEditTitle": "Konto anpassen",
+  "accountNickname": "Eigener Name",
+  "accountNicknameHelper": "Nur auf diesem Gerät, z. B. der Name des Kindes, wenn mehrere Konten gleich heißen.",
+  "accountColor": "Farbe",
+  "accountColorAuto": "Farbe des Designs",
+  "accountColorNumber": "Farbe {number}",
+  "@accountColorNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSwitchTooltip": "{name} · Konto wechseln",
+  "@accountSwitchTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyForAccount": "{account} · {title}",
+  "@notifyForAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetFooterAccount": "{account} · {footer}",
+  "@widgetFooterAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "footer": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAllAccounts": "Alle Konten prüfen",
+  "syncAllAccountsSubtitle": "Benachrichtigungen auch für die anderen Konten mit gespeichertem Passwort, z. B. für jedes Kind. Alle 15 Minuten; nicht bei Zwei-Faktor-Anmeldung."
 }

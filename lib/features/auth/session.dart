@@ -190,12 +190,19 @@ class SessionController extends Notifier<Session?> {
     );
     if (result is! LoginSuccess) return result;
 
-    var account = Account(
-      host: host,
-      username: username,
-      displayName: result.config.fullName,
-      savePassword: remember,
+    final before = (await _store.load()).where(
+      (a) => a.id == Account(host: host, username: username).id,
     );
+    var account =
+        Account(
+          host: host,
+          username: username,
+          displayName: result.config.fullName,
+          savePassword: remember,
+        ).withLook(
+          nickname: before.firstOrNull?.nickname,
+          color: before.firstOrNull?.color,
+        );
     final saved = await _store.save(account, password: password);
     await _store.setActive(account.id);
     ref.read(savedAccountsProvider.notifier).set(saved);
@@ -355,6 +362,23 @@ class SessionController extends Notifier<Session?> {
     final saved = await _store.remove(account);
     ref.read(savedAccountsProvider.notifier).set(saved);
     await deleteOfflineData(ref.read, account.id);
+  }
+
+  /// Nickname and colour of a saved account (only on this device).
+  Future<void> updateLook(
+    Account account, {
+    required String? nickname,
+    required int? color,
+  }) async {
+    if (account.isDemo) return;
+    final current = (await _store.load())
+        .where((a) => a.id == account.id)
+        .firstOrNull;
+    if (current == null) return;
+    final saved = await _store.save(
+      current.withLook(nickname: nickname, color: color),
+    );
+    ref.read(savedAccountsProvider.notifier).set(saved);
   }
 
   /// After a password change in the settings: update the stored password.

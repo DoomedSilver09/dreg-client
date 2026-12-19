@@ -21,11 +21,21 @@ class FakeSink implements NotificationSink {
   Future<void> show(
     List<NewsItem> items,
     SyncSettings settings,
-    AppLocalizations l10n,
-  ) async {
+    AppLocalizations l10n, {
+    NotifyAccount? account,
+  }) async {
     for (final i in items) {
-      final t = notificationText(i, l10n, hideDetails: settings.hideDetails);
-      shown.add((title: t.title, body: t.body, route: i.route));
+      final t = notificationText(
+        i,
+        l10n,
+        hideDetails: settings.hideDetails,
+        account: account,
+      );
+      shown.add((
+        title: t.title,
+        body: t.body,
+        route: notificationRoute(i.route, account),
+      ));
     }
   }
 }

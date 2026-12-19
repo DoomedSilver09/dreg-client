@@ -10,6 +10,7 @@ import '../../core/db/offline_data.dart';
 import '../../core/api/date_shift.dart';
 import '../../core/preferences.dart';
 import '../absences/absences_providers.dart';
+import '../auth/accounts.dart';
 import '../auth/session.dart';
 import '../calendar/calendar_api.dart';
 import '../calendar/calendar_providers.dart';
@@ -221,10 +222,19 @@ class SyncController extends Notifier<SyncStatus> {
               (_widgetsPlaced ??= await ref
                   .read(homeWidgetsProvider)
                   .placed()));
-      if (session != null &&
+      // The signed-in account, or (check all accounts) another one, needs
+      // a saved password: the background check signs in by itself.
+      final canSignIn =
+          session != null &&
           !session.isDemo &&
-          session.account.savePassword &&
-          wanted) {
+          (session.account.savePassword ||
+              (settings.notify &&
+                  settings.allAccounts &&
+                  otherAccountsToCheck(
+                    ref.read(savedAccountsProvider),
+                    session.account.id,
+                  ).isNotEmpty));
+      if (canSignIn && wanted) {
         await scheduler.enable();
       } else {
         await scheduler.disable();
@@ -294,6 +304,42 @@ class SyncController extends Notifier<SyncStatus> {
       await _refreshWidgets(session, days);
     }
     if (!outcome.failed) await _saveForOffline(session);
+    if (!outcome.failed) await _checkOtherAccounts(session, now);
+  }
+
+  DateTime? _othersCheckedAt;
+
+  /// "Check all accounts": while the app runs, the other saved accounts
+  /// (with a saved password) are checked every 15 minutes, each on its own
+  /// connection, one after the other.
+  Future<void> _checkOtherAccounts(Session session, DateTime now) async {
+    final settings = ref.read(syncSettingsProvider);
+    if (!settings.notify || !settings.allAccounts) return;
+    if (_othersCheckedAt case final last?
+        when now.difference(last) < SyncSettings.backgroundInterval) {
+      return;
+    }
+    final others = otherAccountsToCheck(
+      ref.read(savedAccountsProvider),
+      session.account.id,
+    ).toList();
+    if (others.isEmpty) return;
+    _othersCheckedAt = now;
+    final prefs = ref.read(sharedPreferencesProvider);
+    for (final account in others) {
+      if (!ref.mounted || ref.read(sessionProvider) != session) return;
+      await checkSavedAccount(
+        account: account,
+        store: ref.read(accountStoreProvider),
+        prefs: prefs,
+        settings: settings,
+        transportFor: ref.read(transportFactoryProvider),
+        sink: ref.read(notificationSinkProvider),
+        l10n: appLocalizations(prefs),
+        now: now,
+        named: true,
+      );
+    }
   }
 
   /// Whether a home-screen widget is placed (null: not asked yet).
@@ -314,6 +360,7 @@ class SyncController extends Notifier<SyncStatus> {
         l10n: appLocalizations(prefs),
         now: DateTime.now(),
         stillCurrent: () => ref.mounted && ref.read(sessionProvider) == session,
+        accountLabel: _notifyAccount()?.label,
       );
       if (ref.mounted && placed != _widgetsPlaced) {
         _widgetsPlaced = placed;
@@ -392,7 +439,19 @@ class SyncController extends Notifier<SyncStatus> {
     final wanted = fresh.where((i) => i.wantedBy(settings)).toList();
     if (wanted.isEmpty) return;
     final l10n = appLocalizations(ref.read(sharedPreferencesProvider));
-    await ref.read(notificationSinkProvider).show(wanted, settings, l10n);
+    await ref
+        .read(notificationSinkProvider)
+        .show(wanted, settings, l10n, account: _notifyAccount());
+  }
+
+  /// With several saved accounts: the signed-in one, for notifications and
+  /// widgets to name.
+  NotifyAccount? _notifyAccount() {
+    final saved = ref.read(savedAccountsProvider);
+    if (!hasMultipleAccounts(saved)) return null;
+    final id = ref.read(sessionProvider)?.account.id;
+    final account = saved.where((a) => a.id == id).firstOrNull;
+    return account == null ? null : (id: account.id, label: account.label);
   }
 
   /// The news page was opened.

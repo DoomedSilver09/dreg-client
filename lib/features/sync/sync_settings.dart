@@ -15,6 +15,7 @@ class SyncSettings {
     this.absences = true,
     this.hideDetails = false,
     this.background = true,
+    this.allAccounts = true,
   });
 
   /// Automatic refresh while the app is open; 0 = off.
@@ -35,6 +36,10 @@ class SyncSettings {
   /// Android: check every 15 minutes while the app is closed.
   final bool background;
 
+  /// Several accounts saved (e.g. one per child): notify about all of them
+  /// that have a saved password, not only the signed-in one.
+  final bool allAccounts;
+
   static const refreshChoices = [0, 2, 5, 15];
 
   /// Spec: background sync at most every 15 minutes (also Android's minimum).
@@ -53,6 +58,7 @@ class SyncSettings {
       absences: p.getBool('${_p}absences') ?? true,
       hideDetails: p.getBool('${_p}hideDetails') ?? false,
       background: p.getBool('${_p}background') ?? true,
+      allAccounts: p.getBool('${_p}allAccounts') ?? true,
     );
   }
 
@@ -65,6 +71,7 @@ class SyncSettings {
     await p.setBool('${_p}absences', absences);
     await p.setBool('${_p}hideDetails', hideDetails);
     await p.setBool('${_p}background', background);
+    await p.setBool('${_p}allAccounts', allAccounts);
   }
 
   SyncSettings copyWith({
@@ -76,6 +83,7 @@ class SyncSettings {
     bool? absences,
     bool? hideDetails,
     bool? background,
+    bool? allAccounts,
   }) => SyncSettings(
     refreshMinutes: refreshMinutes ?? this.refreshMinutes,
     notify: notify ?? this.notify,
@@ -85,6 +93,7 @@ class SyncSettings {
     absences: absences ?? this.absences,
     hideDetails: hideDetails ?? this.hideDetails,
     background: background ?? this.background,
+    allAccounts: allAccounts ?? this.allAccounts,
   );
 }
 

@@ -8,6 +8,7 @@ import '../../app.dart' show currentLocalizations;
 import '../../core/api/api_transport.dart';
 import '../../core/api/auth_api.dart';
 import '../../core/api/http_transport.dart';
+import '../../l10n/app_localizations.dart';
 import '../auth/accounts.dart';
 import '../calendar/calendar_api.dart';
 import '../dashboard/dashboard_api.dart';
@@ -114,57 +115,126 @@ Future<void> runBackgroundSync({
     return; // the app is open and checks by itself
   }
 
+  final preferences = prefs;
   final store = AccountStore(secrets ?? SecureSecretStore());
   final activeId = await store.activeId();
-  final account = (await store.load())
-      .where((a) => a.id == activeId)
-      .firstOrNull;
-  if (account == null || account.isDemo) return;
-  final password = await store.password(account);
-  if (password == null) return;
+  final accounts = await store.load();
+  final multiple = hasMultipleAccounts(accounts);
+  final l10n = currentLocalizations(prefs);
+  final notifications = sink ?? SystemNotifications();
+  final transports = transportFor ?? HttpTransport.new;
 
-  final transport = (transportFor ?? HttpTransport.new)(account.host);
-  final auth = AuthApi(transport, origin: account.host);
-  final login = await auth.login(account.username, password);
-  // Two-factor accounts can't sign in without a new code: nothing to do.
-  if (login is! LoginSuccess) return;
-  try {
-    final config = login.config;
-    List<DashboardDay>? upcoming;
-    final outcome = await runSync(
-      sources: SyncSources(
-        notifications: NotificationsApi(transport).unread,
-        upcoming: () async =>
-            upcoming = await DashboardApi(transport).days(future: true),
-        // Grades only matter for notifications.
-        grades: settings.notify
-            ? () => GradesApi(
-                transport,
-                studentId: config.userId,
-              ).overview(config.currentSemester ?? 1)
-            : null,
-      ),
-      seen: SeenStore(prefs, account.id),
-      gradesDue: true,
+  final active = accounts.where((a) => a.id == activeId).firstOrNull;
+  if (active != null && !active.isDemo) {
+    await checkSavedAccount(
+      account: active,
+      store: store,
+      prefs: prefs,
+      settings: settings,
+      transportFor: transports,
+      sink: notifications,
+      l10n: l10n,
       now: now,
+      named: multiple,
+      widgets: placed
+          ? (transport, days) => refreshHomeWidgets(
+              sink: homeWidgets,
+              prefs: preferences,
+              accountId: active.id,
+              upcoming: days,
+              week: CalendarApi(transport).week,
+              l10n: l10n,
+              now: now,
+              accountLabel: multiple ? active.label : null,
+            )
+          : null,
     );
-    final l10n = currentLocalizations(prefs);
-    if (upcoming case final days? when placed && !outcome.failed) {
-      await refreshHomeWidgets(
-        sink: homeWidgets,
-        prefs: prefs,
-        accountId: account.id,
-        upcoming: days,
-        week: CalendarApi(transport).week,
-        l10n: l10n,
+  }
+  if (!settings.notify || !settings.allAccounts) return;
+  for (final other in otherAccountsToCheck(accounts, activeId)) {
+    await checkSavedAccount(
+      account: other,
+      store: store,
+      prefs: prefs,
+      settings: settings,
+      transportFor: transports,
+      sink: notifications,
+      l10n: l10n,
+      now: now,
+      named: true,
+    );
+  }
+}
+
+/// The saved accounts besides the signed-in one that "check all accounts"
+/// looks at: real accounts with a saved password.
+Iterable<Account> otherAccountsToCheck(
+  List<Account> accounts,
+  String? activeId,
+) => accounts.where((a) => a.id != activeId && !a.isDemo && a.savePassword);
+
+/// Signs in to [account] with its saved password (on its own connection,
+/// so a session open in the app is not touched), looks for news, notifies
+/// (titled with the account's name if [named]), fills the home-screen
+/// widgets via [widgets], signs out. Two-factor accounts can't sign in
+/// without a new code and are skipped. Never throws.
+Future<void> checkSavedAccount({
+  required Account account,
+  required AccountStore store,
+  required SharedPreferences prefs,
+  required SyncSettings settings,
+  required ApiTransport Function(String host) transportFor,
+  required NotificationSink sink,
+  required AppLocalizations l10n,
+  required DateTime now,
+  required bool named,
+  Future<void> Function(ApiTransport transport, List<DashboardDay> upcoming)?
+  widgets,
+}) async {
+  if (!settings.notify && widgets == null) return;
+  try {
+    final password = await store.password(account);
+    if (password == null) return;
+    final transport = transportFor(account.host);
+    final auth = AuthApi(transport, origin: account.host);
+    final login = await auth.login(account.username, password);
+    if (login is! LoginSuccess) return;
+    try {
+      final config = login.config;
+      List<DashboardDay>? upcoming;
+      final outcome = await runSync(
+        sources: SyncSources(
+          notifications: NotificationsApi(transport).unread,
+          upcoming: () async =>
+              upcoming = await DashboardApi(transport).days(future: true),
+          // Grades only matter for notifications.
+          grades: settings.notify
+              ? () => GradesApi(
+                  transport,
+                  studentId: config.userId,
+                ).overview(config.currentSemester ?? 1)
+              : null,
+        ),
+        seen: SeenStore(prefs, account.id),
+        gradesDue: true,
         now: now,
       );
+      if (upcoming case final days? when widgets != null && !outcome.failed) {
+        await widgets(transport, days);
+      }
+      if (!settings.notify) return;
+      final wanted = outcome.fresh.where((i) => i.wantedBy(settings)).toList();
+      if (wanted.isEmpty) return;
+      await sink.show(
+        wanted,
+        settings,
+        l10n,
+        account: named ? (id: account.id, label: account.label) : null,
+      );
+    } finally {
+      await auth.logout();
     }
-    if (!settings.notify) return;
-    final wanted = outcome.fresh.where((i) => i.wantedBy(settings)).toList();
-    if (wanted.isEmpty) return;
-    await (sink ?? SystemNotifications()).show(wanted, settings, l10n);
-  } finally {
-    await auth.logout();
+  } on Object catch (e) {
+    debugPrint('dreg: checking an account failed: ${e.runtimeType}');
   }
 }

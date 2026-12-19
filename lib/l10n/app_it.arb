@@ -266,5 +266,17 @@
   "desktopAutostartSubtitle": "Con \"Resta attiva nell'area di notifica\" l'app parte nascosta.",
   "trayOpen": "Apri",
   "trayQuit": "Esci",
-  "trayTooltipUnseen": "Digitales Register · {count} nuovi"
+  "trayTooltipUnseen": "Digitales Register · {count} nuovi",
+  "accountEdit": "Nome e colore",
+  "accountEditTitle": "Personalizza account",
+  "accountNickname": "Nome personalizzato",
+  "accountNicknameHelper": "Solo su questo dispositivo, p. es. il nome del figlio se più account hanno lo stesso nome.",
+  "accountColor": "Colore",
+  "accountColorAuto": "Colore del tema",
+  "accountColorNumber": "Colore {number}",
+  "accountSwitchTooltip": "{name} · Cambia account",
+  "notifyForAccount": "{account} · {title}",
+  "widgetFooterAccount": "{account} · {footer}",
+  "syncAllAccounts": "Controlla tutti gli account",
+  "syncAllAccountsSubtitle": "Notifiche anche per gli altri account con password salvata, p. es. per ogni figlio. Ogni 15 minuti; non con l'accesso a due fattori."
 }
