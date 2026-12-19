@@ -238,8 +238,14 @@ No new endpoints in milestone 4; this is how often the app asks:
   6 hours (plus next week once today's lessons are over and it isn't saved
   yet). The widgets' homework comes from the dashboard request above.
 - Grade calculator: no requests; simulated grades are never sent.
+- "Check all accounts" (several saved accounts): every other account with a
+  saved password gets `auth/login`, the notification/dashboard/grades
+  requests above and `logout`, every 15 minutes, one account after the
+  other, on its own connection (its own session cookie).
 
 ## Still unknown — capture with browser DevTools → Network
+
+How to record and redact a capture: [`CAPTURE.md`](CAPTURE.md).
 
 - Absences: justify / announce from the app (the app shows a hint and
   "Open in browser" instead)

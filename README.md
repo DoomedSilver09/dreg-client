@@ -64,11 +64,14 @@ Works today:
 - Windows and Linux: keep running in the tray and start when you sign in
   (Settings → Computer). On GNOME the tray needs the
   [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/).
+- Several accounts (e.g. one per child): own name and colour per account,
+  quick switch from the top bar, notifications for all of them
 - Tells you when a new version is out (can be turned off)
 
 Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 
-- Switching between children for parents; teacher views later
+- Switching between children on one parent login, teacher views: waiting
+  for network captures of the website, see [`docs/CAPTURE.md`](docs/CAPTURE.md)
 
 ### Privacy
 
@@ -85,7 +88,9 @@ Settings → Offline data → "Delete saved data now".
 The Android widgets show today's lessons and upcoming homework on the home
 screen (and so to anyone who sees it); their copy lives in the app's private
 storage and is cleared when you sign out. Simulated grades exist only in
-memory.
+memory. With "Check all accounts", the app signs in to your other saved
+accounts (only those with "Stay signed in") to look for news, then signs out
+again. Nicknames and colours of accounts stay on the device.
 
 ## Building the app with AI
 
@@ -114,7 +119,8 @@ development files for the tray library, e.g.
   `lib/features/<feature>/` (one folder per screen), `lib/l10n/` (ARB files;
   German `app_de.arb` is the template, add new strings there first).
 - Demo/test data: [`test/fixtures/`](test/fixtures/) (synthetic, see its README).
-- Server API notes: [`docs/API.md`](docs/API.md).
+- Server API notes: [`docs/API.md`](docs/API.md); recording new ones from
+  the website: [`docs/CAPTURE.md`](docs/CAPTURE.md).
 
 Fedora build dependencies: `sudo dnf install clang cmake ninja-build gtk3-devel libsecret-devel`.
 

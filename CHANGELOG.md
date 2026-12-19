@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Milestone 5, part 1: several accounts (parents)
+- Accounts get an own name and a colour (switcher → pencil), only on this
+  device: useful when a parent's accounts for several children all show
+  the parent's name. Signing in again keeps them.
+- With more than one account, every page's top bar shows whose data it is
+  (coloured initial) and switches on tap.
+- "Check all accounts" (Settings → Refresh, on by default with several
+  accounts): notifications for every account with a saved password, every
+  15 minutes, each on its own connection; titles start with the account's
+  name (not with "hide details"), and tapping one switches to that account.
+  Android's background check does the same.
+- Home-screen widgets name the account when several are saved.
+- `docs/CAPTURE.md` and `scripts/redact_har.dart`: how to record what the
+  website sends (for the teacher views and switching children on one parent
+  login) without passwords, session cookies or names.
+
 ### Milestone 4: grade calculator, home-screen widgets, desktop tray
 - Grade calculator (More → Grade calculator, or the calculator button on a
   subject): weighted averages with the server's weights, a chart of the
