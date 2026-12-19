@@ -46,6 +46,14 @@ class MemorySecretStore implements SecretStore {
   Future<void> delete(String key) async => values.remove(key);
 }
 
+/// More than one real account saved: notifications, widgets and the app
+/// bar then say which account they are about.
+bool hasMultipleAccounts(List<Account> saved) =>
+    saved.where((a) => !a.isDemo).length > 1;
+
+/// How many colours an account can pick from (see `accountColors`).
+const accountColorCount = 8;
+
 /// One set of login data. The password is never part of this object.
 class Account {
   const Account({
@@ -53,6 +61,8 @@ class Account {
     required this.username,
     this.displayName,
     this.savePassword = false,
+    this.nickname,
+    this.color,
   });
 
   /// School origin, e.g. `https://tfobz.digitalesregister.it`, or
@@ -66,6 +76,13 @@ class Account {
   /// "Stay signed in": the password is kept in secure storage.
   final bool savePassword;
 
+  /// The user's own name for the account, e.g. the child's name when a
+  /// parent has several accounts that all show the parent's name.
+  final String? nickname;
+
+  /// Index into [accountColors]; null = the theme's colour.
+  final int? color;
+
   static const demo = Account(host: SchoolHost.demo, username: 'demo');
 
   String get id =>
@@ -74,20 +91,39 @@ class Account {
 
   bool get isDemo => SchoolHost.isDemo(host);
 
-  String get label => displayName ?? username;
+  String get label => nickname ?? displayName ?? username;
 
   Account copyWith({String? displayName, bool? savePassword}) => Account(
     host: host,
     username: username,
     displayName: displayName ?? this.displayName,
     savePassword: savePassword ?? this.savePassword,
+    nickname: nickname,
+    color: color,
   );
+
+  /// Sets (or, with null, clears) the nickname and colour.
+  Account withLook({required String? nickname, required int? color}) {
+    final name = nickname?.trim();
+    return Account(
+      host: host,
+      username: username,
+      displayName: displayName,
+      savePassword: savePassword,
+      nickname: name == null || name.isEmpty ? null : name,
+      color: color != null && color >= 0 && color < accountColorCount
+          ? color
+          : null,
+    );
+  }
 
   Map<String, Object?> toJson() => {
     'host': host,
     'username': username,
     'displayName': displayName,
     'savePassword': savePassword,
+    if (nickname != null) 'nickname': nickname,
+    if (color != null) 'color': color,
   };
 
   static Account? fromJson(Object? json) {
@@ -100,7 +136,7 @@ class Account {
       username: username,
       displayName: asText(m?['displayName']),
       savePassword: asBool(m?['savePassword']) ?? false,
-    );
+    ).withLook(nickname: asText(m?['nickname']), color: asInt(m?['color']));
   }
 }
 

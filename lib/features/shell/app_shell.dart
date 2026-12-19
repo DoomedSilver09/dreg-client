@@ -8,6 +8,7 @@ import '../../core/school_host.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../home_widgets/home_widgets.dart';
+import '../auth/account_look.dart';
 import '../auth/account_switcher.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../auth/session.dart';
@@ -53,10 +54,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     final sink = ref.read(notificationSinkProvider);
     if (sink is SystemNotifications) {
       sink.onTap = (route) {
-        if (mounted) GoRouter.of(context).go(route);
+        if (mounted) unawaited(openRouteForAccount(context, ref, route));
       };
       sink.launchRoute().then((route) {
-        if (route != null && mounted) GoRouter.of(context).go(route);
+        if (route != null && mounted) {
+          unawaited(openRouteForAccount(context, ref, route));
+        }
       });
     }
   }
@@ -177,7 +180,12 @@ class _Drawer extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider);
     final theme = Theme.of(context);
-    final name = session?.config.fullName ?? session?.account.username ?? '';
+    final account = ref.watch(currentAccountProvider);
+    final name =
+        account?.nickname ??
+        session?.config.fullName ??
+        session?.account.username ??
+        '';
     final unseen = ref.watch(syncControllerProvider.select((s) => s.unseen));
 
     void closeIfModal() {
@@ -199,9 +207,7 @@ class _Drawer extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(28, 16, 16, 12),
             child: Row(
               children: [
-                CircleAvatar(
-                  child: Text(name.isEmpty ? '?' : name.characters.first),
-                ),
+                AccountAvatar(account),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
