@@ -50,7 +50,8 @@ void main() {
     addTearDown(db.close);
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-    school = FakeSchool();
+    // A weekday, so the upcoming dashboard is never empty.
+    school = FakeSchool(clock: () => DateTime(2026, 12, 15, 10));
     container = make();
   });
 
