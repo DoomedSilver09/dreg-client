@@ -121,7 +121,7 @@ jobs:
           cache: true
       - run: bash scripts/ensure_platforms.sh
       - run: flutter build linux --release --dart-define=APP_VERSION=$V --dart-define=GITHUB_REPO=${{ github.repository }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
       - run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
