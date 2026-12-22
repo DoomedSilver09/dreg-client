@@ -108,6 +108,11 @@ storage and is cleared when you sign out. Simulated grades exist only in
 memory. With "Check all accounts", the app signs in to your other saved
 accounts (only those with "Stay signed in") to look for news, then signs out
 again. Nicknames and colours of accounts stay on the device.
+Android permissions: notifications; installing updates (only when you tap
+"Update"); fingerprint/face for the optional app lock; the calendar only if
+you turn on "Add to the phone calendar" (the app writes its own "School"
+calendar and reads nothing else). Messages you write go to your school's
+server like on the website; the app asks before sending.
 
 ## Building the app with AI
 

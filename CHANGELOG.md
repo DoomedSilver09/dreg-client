@@ -19,8 +19,12 @@
   text, response options, who sees the replies, pick exactly who gets it →
   send (asks first). "Reply" writes to the sender ("RE: …", original
   quoted), "Forward" passes it on with its attachments. Sent messages show
-  their recipients and replies. Endpoints from the website's own script;
-  new file attachments are not supported yet.
+  their recipients and replies. Attach files from the device ("Add file").
+  Endpoints from the website's own script.
+- Android: optional "Add to the phone calendar": tests and homework appear
+  in the app's own read-only "School" calendar and stay up to date while
+  the app refreshes; turning it off deletes that calendar. Asks for the
+  calendar permission (`READ_CALENDAR`, `WRITE_CALENDAR`) only then.
 - Desktop: hidden in the tray (e.g. after autostart) the app checks every
   5 minutes instead of 15. Android stays at 15 minutes, the system's
   minimum for background work.

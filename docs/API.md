@@ -215,10 +215,14 @@ captured from the app.
   subject "RE: …" and the original text quoted (italic) below; "Forward" =
   "WG: …" with the attachments as `forwarded` submissions. `api/message/reply`
   is only the answer to a message that asks for one.
-- New attachments (not in dreg-client yet): upload to
-  `api/message/messageSubmissionUpload` (multipart, form fields `title`,
-  `categoryId`), then `api/message/messageSubmissionCreateTemporaryEntry`
-  `{"entry"}` → `submissionId`, sent as `kind: "temporary"`.
+- New attachments: POST `api/message/messageSubmissionUpload` as multipart
+  form data, file field `file`, form field `title` (the website also sends
+  its `categoryId`, unset for messages; dreg-client leaves it out). Answer:
+  `submissionId` (or `entryId`), `originalName`, `title`, `type`; `error` +
+  `message` when refused. The message then lists it as
+  `{"kind":"temporary","submissionId"}`. (Text and link attachments go
+  through `api/message/messageSubmissionCreateTemporaryEntry` `{"entry"}`;
+  not used.) dreg-client allows files up to 20 MB.
 - dreg-client asks before sending ("Send to n recipients?").
 
 - Delta ops seen/handled: string `insert`s with `bold`, `italic`,
