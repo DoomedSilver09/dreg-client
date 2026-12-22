@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/preferences.dart';
 import '../../core/widgets/async_body.dart';
 import '../../core/widgets/entry_time.dart';
 import '../../l10n/app_localizations.dart';
@@ -21,8 +22,49 @@ class DashboardPage extends ConsumerStatefulWidget {
   ConsumerState<DashboardPage> createState() => _DashboardPageState();
 }
 
+/// Every school day (Monday to Friday) from today until [until], plus any
+/// other day the server has entries for; empty days get an empty list.
+@visibleForTesting
+List<DashboardDay> withEmptyDays(
+  List<DashboardDay> days,
+  DateTime now,
+  DateTime until,
+) {
+  final today = DateTime(now.year, now.month, now.day);
+  final byDate = {for (final d in days) d.date: d};
+  final out = <DashboardDay>[
+    for (final d in days)
+      if (d.items.isNotEmpty &&
+          (d.date.isAfter(until) || d.date.isBefore(today)))
+        d,
+  ];
+  for (
+    var d = today;
+    !d.isAfter(until);
+    d = DateTime(d.year, d.month, d.day + 1)
+  ) {
+    final have = byDate[d];
+    if (have != null && have.items.isNotEmpty) {
+      out.add(have);
+    } else if (d.weekday <= DateTime.friday) {
+      out.add(DashboardDay(date: d, items: const []));
+    }
+  }
+  return out..sort((a, b) => a.date.compareTo(b.date));
+}
+
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   bool _upcoming = true;
+  late bool _emptyDays =
+      ref.read(sharedPreferencesProvider).getBool('dashboard.emptyDays') ??
+      true;
+
+  void _toggleEmptyDays() {
+    setState(() => _emptyDays = !_emptyDays);
+    ref
+        .read(sharedPreferencesProvider)
+        .setBool('dashboard.emptyDays', _emptyDays);
+  }
 
   DashboardController get _controller =>
       ref.read(dashboardProvider(_upcoming).notifier);
@@ -91,44 +133,83 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final days = ref.watch(dashboardProvider(_upcoming));
+    final now = DateTime.now();
+    // Until the summer holidays (or the next school year's, in summer).
+    var until = SchoolYear.of(now).end;
+    if (until.isBefore(now)) {
+      until = SchoolYear.of(DateTime(now.year, 9, 1)).end;
+    }
+    final data = days.value;
+    final shown = data == null
+        ? null
+        : _upcoming && _emptyDays
+        ? withEmptyDays(data, now, until)
+        : data.where((d) => d.items.isNotEmpty).toList();
     return PageScaffold(
       title: l10n.navDashboard,
+      actions: [
+        if (_upcoming)
+          IconButton(
+            key: const Key('dashboard.emptyDays'),
+            tooltip: _emptyDays
+                ? l10n.dashboardHideEmptyDays
+                : l10n.dashboardShowEmptyDays,
+            icon: Icon(
+              _emptyDays ? Icons.event_busy_outlined : Icons.date_range,
+            ),
+            onPressed: _toggleEmptyDays,
+          ),
+      ],
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _add,
         icon: const Icon(Icons.add),
         label: Text(l10n.reminderAdd),
       ),
-      body: Column(
-        children: [
-          const DashboardHero(),
-          if (_upcoming) const CountdownRow(),
-          if (_upcoming) const StudyPlanCard(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(value: true, label: Text(l10n.dashboardUpcoming)),
-                ButtonSegment(value: false, label: Text(l10n.dashboardPast)),
-              ],
-              selected: {_upcoming},
-              onSelectionChanged: (s) => setState(() => _upcoming = s.first),
-            ),
-          ),
-          Expanded(
-            child: AsyncBody(
-              value: days,
-              onRetry: () => ref.invalidate(dashboardProvider(_upcoming)),
-              data: (days) => RefreshIndicator(
-                onRefresh: _refresh,
-                child: _DayList(
-                  days: days,
-                  onToggle: _toggle,
-                  onDelete: _delete,
+      // One scroll view: the header scrolls away, and the (long) day list
+      // is built lazily, only the days on screen.
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: CustomScrollView(
+          slivers: [
+            const SliverToBoxAdapter(child: DashboardHero()),
+            if (_upcoming) const SliverToBoxAdapter(child: CountdownRow()),
+            if (_upcoming) const SliverToBoxAdapter(child: StudyPlanCard()),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(
+                      value: true,
+                      label: Text(l10n.dashboardUpcoming),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      label: Text(l10n.dashboardPast),
+                    ),
+                  ],
+                  selected: {_upcoming},
+                  onSelectionChanged: (s) =>
+                      setState(() => _upcoming = s.first),
                 ),
               ),
             ),
-          ),
-        ],
+            if (shown == null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: SizedBox(
+                  height: 240,
+                  child: AsyncBody(
+                    value: days,
+                    onRetry: () => ref.invalidate(dashboardProvider(_upcoming)),
+                    data: (_) => const SizedBox.shrink(),
+                  ),
+                ),
+              )
+            else
+              _DayList(days: shown, onToggle: _toggle, onDelete: _delete),
+          ],
+        ),
       ),
     );
   }
@@ -149,37 +230,57 @@ class _DayList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final nonEmpty = days.where((d) => d.items.isNotEmpty).toList();
-    if (nonEmpty.isEmpty) {
-      // Still scrollable so pull-to-refresh works.
-      return ListView(
-        children: [
-          SizedBox(
-            height: 300,
-            child: EmptyView(
-              icon: Icons.event_available,
-              text: l10n.dashboardEmpty,
-            ),
+    if (days.isEmpty) {
+      return SliverToBoxAdapter(
+        child: SizedBox(
+          height: 300,
+          child: EmptyView(
+            icon: Icons.event_available,
+            text: l10n.dashboardEmpty,
           ),
-        ],
+        ),
       );
     }
-    return ListView(
+    return SliverPadding(
       padding: const EdgeInsets.only(bottom: 96),
-      children: [
-        for (final day in nonEmpty)
-          MaxWidth(
+      sliver: SliverList.builder(
+        itemCount: days.length,
+        itemBuilder: (context, i) {
+          final day = days[i];
+          final heading = Text(
+            dayHeading(l10n, day.date),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: day.items.isEmpty
+                  ? theme.colorScheme.onSurfaceVariant
+                  : theme.colorScheme.primary,
+            ),
+          );
+          if (day.items.isEmpty) {
+            return MaxWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                child: Row(
+                  children: [
+                    heading,
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.dashboardNothing,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+          return MaxWidth(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(
-                    dayHeading(l10n, day.date),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
+                  child: heading,
                 ),
                 for (final item in day.items)
                   _ItemCard(
@@ -189,8 +290,9 @@ class _DayList extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-      ],
+          );
+        },
+      ),
     );
   }
 }
