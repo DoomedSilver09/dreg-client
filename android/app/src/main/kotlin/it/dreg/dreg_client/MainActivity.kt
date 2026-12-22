@@ -1,9 +1,14 @@
 package it.dreg.dreg_client
 
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.core.content.FileProvider
+import java.io.File
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -29,8 +34,58 @@ class MainActivity : FlutterActivity() {
                         )
                         result.success(null)
                     }
+                    "installApk" -> result.success(installApk(call.argument<String>("path")))
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /** Opens Android's installer for a downloaded update (see ApkUpdater). */
+    private fun installApk(path: String?): String {
+        val file = File(path ?: return "failed")
+        if (!file.exists()) return "failed"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !packageManager.canRequestPackageInstalls()
+        ) {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName"),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            return "needsPermission"
+        }
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
+        }
+        val apk = packageManager.getPackageArchiveInfo(file.path, flags)
+        if (apk != null && apk.packageName != packageName) return "failed"
+        val theirs = signers(apk)
+        val mine = signers(packageManager.getPackageInfo(packageName, flags))
+        // Unknown signers: let the installer decide.
+        if (theirs.isNotEmpty() && mine.isNotEmpty() && theirs != mine) {
+            return "signatureMismatch"
+        }
+        val uri = FileProvider.getUriForFile(this, "$packageName.updates", file)
+        startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        return "started"
+    }
+
+    private fun signers(info: PackageInfo?): Set<String> {
+        if (info == null) return emptySet()
+        val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.signingInfo?.apkContentsSigners
+        } else {
+            @Suppress("DEPRECATION")
+            info.signatures
+        }
+        return sigs?.map { it.toCharsString() }?.toSet() ?: emptySet()
     }
 }

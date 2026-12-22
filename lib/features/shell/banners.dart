@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/links.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/session.dart';
 import '../settings/update.dart';
+import '../settings/update_flow.dart';
 
 /// The non-blocking banners shown on top of every page.
 class AppBanners extends StatelessWidget {
@@ -37,8 +37,8 @@ class UpdateBanner extends ConsumerWidget {
           child: Text(l10n.updateLater),
         ),
         TextButton(
-          onPressed: () => openLink(context, info.openUrl),
-          child: Text(l10n.updateDownload),
+          onPressed: () => startUpdate(context, info),
+          child: Text(updateLabel(l10n, info)),
         ),
       ],
     );

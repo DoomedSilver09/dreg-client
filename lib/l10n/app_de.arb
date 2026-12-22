@@ -654,5 +654,20 @@
   },
   "entrySeenExplained": "Der Server sagt nicht, wann das eingetragen wurde. Das ist der Zeitpunkt, an dem die App es zum ersten Mal gesehen hat.",
   "syncBatteryHint": "Akku-Optimierung bremst die Benachrichtigungen",
-  "syncBatteryHintSubtitle": "Android kann die Prüfung im Hintergrund verzögern. Tippe hier und stelle unter „Akku“ auf „Nicht eingeschränkt“. Die App prüft trotzdem nur alle 15 Minuten und nicht bei niedrigem Akku."
+  "syncBatteryHintSubtitle": "Android kann die Prüfung im Hintergrund verzögern. Tippe hier und stelle unter „Akku“ auf „Nicht eingeschränkt“. Die App prüft trotzdem nur alle 15 Minuten und nicht bei niedrigem Akku.",
+  "updateTitle": "Version {version}",
+  "updateInstall": "Installieren",
+  "updateDownloading": "Das Update wird geladen und geprüft …",
+  "updateNeedsPermission": "Erlaube dreg-client in den gerade geöffneten Einstellungen „Unbekannte Apps installieren“, komm zurück und tippe auf „Installieren“. Das ist nur einmal nötig.",
+  "updateSignatureMismatch": "Diese Version ist mit einem anderen Schlüssel signiert als die installierte App, daher würde Android das Update ablehnen. Deinstalliere die App einmal und installiere die neue Version von der Release-Seite (Anmeldung und Einstellungen gehen dabei verloren). Danach klappen Updates hier mit einem Tipp.",
+  "updateFailed": "Das Update konnte nicht geladen oder geprüft werden.",
+  "updateOpenPage": "Release-Seite",
+  "@updateTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Aktualisieren"
 }

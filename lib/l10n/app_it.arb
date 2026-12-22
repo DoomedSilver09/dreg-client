@@ -294,5 +294,13 @@
   "entrySeen": "Visto {time}",
   "entrySeenExplained": "Il server non dice quando è stato inserito. È il momento in cui l'app l'ha visto per la prima volta.",
   "syncBatteryHint": "L'ottimizzazione batteria frena le notifiche",
-  "syncBatteryHintSubtitle": "Android può ritardare il controllo in background. Tocca qui e imposta «Batteria» su «Senza restrizioni». L'app controlla comunque solo ogni 15 minuti e non con batteria scarica."
+  "syncBatteryHintSubtitle": "Android può ritardare il controllo in background. Tocca qui e imposta «Batteria» su «Senza restrizioni». L'app controlla comunque solo ogni 15 minuti e non con batteria scarica.",
+  "updateTitle": "Versione {version}",
+  "updateInstall": "Installa",
+  "updateDownloading": "Download e verifica dell'aggiornamento …",
+  "updateNeedsPermission": "Consenti a dreg-client «Installa app sconosciute» nelle impostazioni appena aperte, torna qui e tocca «Installa». Serve solo una volta.",
+  "updateSignatureMismatch": "Questa versione è firmata con una chiave diversa da quella dell'app installata, quindi Android rifiuterebbe l'aggiornamento. Disinstalla l'app una volta e installa la nuova versione dalla pagina della release (accesso e impostazioni andranno persi). Dopo, gli aggiornamenti funzionano qui con un tocco.",
+  "updateFailed": "Non è stato possibile scaricare o verificare l'aggiornamento.",
+  "updateOpenPage": "Pagina release",
+  "updateNow": "Aggiorna"
 }

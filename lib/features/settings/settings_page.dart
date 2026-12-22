@@ -12,6 +12,7 @@ import '../desktop/desktop_settings_section.dart';
 import '../sync/sync_settings_section.dart';
 import 'settings.dart';
 import 'update.dart';
+import 'update_flow.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -240,8 +241,8 @@ class SettingsPage extends ConsumerWidget {
           SnackBar(
             content: Text(l10n.updateAvailable(info.version)),
             action: SnackBarAction(
-              label: l10n.updateDownload,
-              onPressed: () => openLink(context, info.openUrl),
+              label: updateLabel(l10n, info),
+              onPressed: () => startUpdate(context, info),
             ),
           ),
         );

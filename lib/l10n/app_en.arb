@@ -294,5 +294,13 @@
   "entrySeen": "Seen {time}",
   "entrySeenExplained": "The server doesn't say when this was entered. This is when the app first saw it.",
   "syncBatteryHint": "Battery optimisation holds back notifications",
-  "syncBatteryHintSubtitle": "Android may delay the background check. Tap here and set \"Battery\" to \"Unrestricted\". The app still checks only every 15 minutes and not when the battery is low."
+  "syncBatteryHintSubtitle": "Android may delay the background check. Tap here and set \"Battery\" to \"Unrestricted\". The app still checks only every 15 minutes and not when the battery is low.",
+  "updateTitle": "Version {version}",
+  "updateInstall": "Install",
+  "updateDownloading": "Downloading and checking the update …",
+  "updateNeedsPermission": "Allow \"Install unknown apps\" for dreg-client in the settings that just opened, come back and tap \"Install\". You only need to do this once.",
+  "updateSignatureMismatch": "This version is signed with a different key than the installed app, so Android would refuse the update. Uninstall the app once and install the new version from the release page (you'll need to sign in again). After that, updates work here with one tap.",
+  "updateFailed": "The update couldn't be downloaded or checked.",
+  "updateOpenPage": "Release page",
+  "updateNow": "Update"
 }

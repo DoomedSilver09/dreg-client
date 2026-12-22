@@ -10,6 +10,7 @@ class UpdateInfo {
     required this.version,
     required this.pageUrl,
     this.assetUrl,
+    this.assetSha256,
   });
 
   final String version;
@@ -17,6 +18,9 @@ class UpdateInfo {
 
   /// Download URL of the asset for the current platform, if one was found.
   final String? assetUrl;
+
+  /// SHA-256 (hex) of that asset as GitHub reports it, if it does.
+  final String? assetSha256;
 
   /// What the "Download" button opens: the APK itself on Android (the system
   /// installer takes over), the release page on desktop (the user picks
@@ -94,10 +98,15 @@ class UpdateChecker {
           if (a is Map<String, dynamic>) a,
     ];
     final page = json['html_url'];
+    final asset = _assetFor(assets, platform);
+    final digest = asset?['digest'];
     return UpdateInfo(
       version: latest,
       pageUrl: page is String ? page : 'https://github.com/$repo/releases',
-      assetUrl: assetFor(assets, platform),
+      assetUrl: asset?['browser_download_url'] as String?,
+      assetSha256: digest is String && digest.startsWith('sha256:')
+          ? digest.substring(7).toLowerCase()
+          : null,
     );
   }
 
@@ -113,7 +122,15 @@ class UpdateChecker {
   }
 
   /// Picks the release asset matching the names `release.yml` produces.
-  static String? assetFor(List<Map<String, dynamic>> assets, UpdatePlatform p) {
+  static String? assetFor(
+    List<Map<String, dynamic>> assets,
+    UpdatePlatform p,
+  ) => _assetFor(assets, p)?['browser_download_url'] as String?;
+
+  static Map<String, dynamic>? _assetFor(
+    List<Map<String, dynamic>> assets,
+    UpdatePlatform p,
+  ) {
     final suffix = switch (p) {
       UpdatePlatform.android => '.apk',
       UpdatePlatform.windows => '-setup.exe',
@@ -125,7 +142,7 @@ class UpdateChecker {
     for (final a in assets) {
       final name = a['name'];
       final url = a['browser_download_url'];
-      if (name is String && name.endsWith(suffix) && url is String) return url;
+      if (name is String && name.endsWith(suffix) && url is String) return a;
     }
     return null;
   }
