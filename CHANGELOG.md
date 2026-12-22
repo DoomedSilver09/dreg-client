@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-12-22)
+
 ### Navigation, overview, messages
 - The sidebar shows the main sections (overview, grades, calendar,
   messages, absences, news); everything else is on the new "More" page,
