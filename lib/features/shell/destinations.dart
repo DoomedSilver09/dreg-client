@@ -13,6 +13,7 @@ import '../grades/grades_page.dart';
 import '../messages/messages_page.dart';
 import '../notifications/notifications_page.dart';
 import '../profile/profile_page.dart';
+import 'more_page.dart';
 
 /// A top-level section of the signed-in app.
 class AppDestination {
@@ -23,6 +24,7 @@ class AppDestination {
     required this.label,
     required this.page,
     this.primary = false,
+    this.sidebar = false,
   });
 
   final String path;
@@ -31,14 +33,18 @@ class AppDestination {
   final String Function(AppLocalizations l10n) label;
   final Widget page;
 
-  /// Shown in the bottom bar on phones (all destinations are in the drawer).
+  /// Shown in the bottom bar on phones.
   final bool primary;
+
+  /// Shown in the sidebar; the others are on the "More" page.
+  final bool sidebar;
 }
 
 /// Order matters: it is the branch order of the shell route.
 final appDestinations = <AppDestination>[
   AppDestination(
     path: '/dashboard',
+    sidebar: true,
     icon: Icons.dashboard_outlined,
     selectedIcon: Icons.dashboard,
     label: (l) => l.navDashboard,
@@ -47,6 +53,7 @@ final appDestinations = <AppDestination>[
   ),
   AppDestination(
     path: '/grades',
+    sidebar: true,
     icon: Icons.grade_outlined,
     selectedIcon: Icons.grade,
     label: (l) => l.navGrades,
@@ -55,6 +62,7 @@ final appDestinations = <AppDestination>[
   ),
   AppDestination(
     path: '/calendar',
+    sidebar: true,
     icon: Icons.calendar_month_outlined,
     selectedIcon: Icons.calendar_month,
     label: (l) => l.navCalendar,
@@ -63,6 +71,7 @@ final appDestinations = <AppDestination>[
   ),
   AppDestination(
     path: '/messages',
+    sidebar: true,
     icon: Icons.mail_outline,
     selectedIcon: Icons.mail,
     label: (l) => l.navMessages,
@@ -71,6 +80,7 @@ final appDestinations = <AppDestination>[
   ),
   AppDestination(
     path: '/absences',
+    sidebar: true,
     icon: Icons.event_busy_outlined,
     selectedIcon: Icons.event_busy,
     label: (l) => l.navAbsences,
@@ -78,10 +88,19 @@ final appDestinations = <AppDestination>[
   ),
   AppDestination(
     path: '/notifications',
+    sidebar: true,
     icon: Icons.notifications_outlined,
     selectedIcon: Icons.notifications,
     label: (l) => l.navNotifications,
     page: const NotificationsPage(),
+  ),
+  AppDestination(
+    path: '/more',
+    sidebar: true,
+    icon: Icons.apps_outlined,
+    selectedIcon: Icons.apps,
+    label: (l) => l.navMore,
+    page: const MorePage(),
   ),
   AppDestination(
     path: '/classbook',
@@ -126,3 +145,5 @@ final appDestinations = <AppDestination>[
     page: const ProfilePage(),
   ),
 ];
+
+int get moreBranch => appDestinations.indexWhere((d) => d.path == '/more');

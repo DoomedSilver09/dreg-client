@@ -99,8 +99,7 @@ void main() {
   testWidgets('profile: e-mail switch writes to the server', (tester) async {
     wide(tester);
     final (school, container) = await signIn(tester);
-    await tester.tap(find.text('Profil'));
-    await tester.pumpAndSettle();
+    await openFromMore(tester, 'Profil');
     expect(find.text('lena.muster@example.org'), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.emailNotifications')));
     await tester.pumpAndSettle();

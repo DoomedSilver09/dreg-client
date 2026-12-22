@@ -42,10 +42,14 @@ void main() {
     expect(container.read(sessionProvider)?.isDemo, isTrue);
     expect(find.text('Lena Muster'), findsOneWidget);
     expect(find.text('Demo-Modus: Alle Daten sind erfunden.'), findsOneWidget);
-    // Wide window: permanent drawer lists every section.
+    // Wide window: the sidebar has the main sections, the rest is on "More".
+    expect(find.text('Absenzen'), findsOneWidget);
+    expect(find.text('Notenrechner'), findsNothing);
+    await tester.tap(find.text('Mehr'));
+    await tester.pumpAndSettle();
     expect(find.text('Notenrechner'), findsOneWidget);
 
-    await tester.tap(find.text('Abmelden'));
+    await tester.tap(find.text('Abmelden').first);
     await tester.pumpAndSettle();
     expect(container.read(sessionProvider), isNull);
     expect(find.text('Demo ansehen'), findsOneWidget);

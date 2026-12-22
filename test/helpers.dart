@@ -70,3 +70,11 @@ Future<ProviderContainer> pumpApp(
 CacheDb memoryCacheDb() => CacheDb(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
 );
+
+/// Opens a section that lives on the "More" page (sidebar or bottom bar).
+Future<void> openFromMore(WidgetTester tester, String label) async {
+  await tester.tap(find.text('Mehr').first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}

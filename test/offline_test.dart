@@ -127,8 +127,7 @@ void main() {
     await tester.tap(find.text('Mitteilungen').first);
     await tester.pumpAndSettle();
     expect(find.text('Lehrausgang Naturmuseum'), findsOneWidget);
-    await tester.tap(find.text('Profil'));
-    await tester.pumpAndSettle();
+    await openFromMore(tester, 'Profil');
     expect(find.text('lena.muster@example.org'), findsOneWidget);
   });
 }

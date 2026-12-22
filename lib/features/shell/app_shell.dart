@@ -118,6 +118,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         if (appDestinations[i].primary) i,
     ];
     final barIndex = primary.indexOf(_shell.currentIndex);
+    final more = moreBranch;
     return Scaffold(
       key: _scaffoldKey,
       drawer: _Drawer(
@@ -138,9 +139,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: NavigationBar(
           // Sections outside the bar highlight "More".
           selectedIndex: barIndex >= 0 ? barIndex : primary.length,
-          onDestinationSelected: (i) => i < primary.length
-              ? _go(primary[i])
-              : _scaffoldKey.currentState?.openDrawer(),
+          onDestinationSelected: (i) =>
+              _go(i < primary.length ? primary[i] : more),
           destinations: [
             for (final i in primary)
               NavigationDestination(
@@ -297,9 +297,15 @@ class _Drawer extends ConsumerWidget {
     }
 
     final designed = DesignDecor.of(context) != AppDesign.classic;
+    // Only the main sections; the rest is on "More" (highlighted then).
+    final shown = [
+      for (var i = 0; i < appDestinations.length; i++)
+        if (appDestinations[i].sidebar) i,
+    ];
+    final at = shown.indexOf(selected);
     final drawer = NavigationDrawer(
-      selectedIndex: selected,
-      onDestinationSelected: onSelected,
+      selectedIndex: at >= 0 ? at : shown.indexOf(moreBranch),
+      onDestinationSelected: (i) => onSelected(shown[i]),
       elevation: permanent || designed ? 0 : null,
       backgroundColor: designed ? Colors.transparent : null,
       children: [
@@ -342,7 +348,7 @@ class _Drawer extends ConsumerWidget {
           ),
         ),
         const Divider(indent: 28, endIndent: 28),
-        for (final d in appDestinations)
+        for (final d in [for (final i in shown) appDestinations[i]])
           NavigationDrawerDestination(
             icon: _badged(d, Icon(d.icon), unseen),
             selectedIcon: _badged(d, Icon(d.selectedIcon), unseen),

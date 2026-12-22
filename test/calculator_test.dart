@@ -89,8 +89,7 @@ void main() {
     await pumpApp(tester, prefs: {'settings.noticeAccepted': true});
     await tester.tap(find.text('Demo ansehen'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Notenrechner'));
-    await tester.pumpAndSettle();
+    await openFromMore(tester, 'Notenrechner');
     expect(find.text('Gesamtdurchschnitt'), findsOneWidget);
     expect(find.text('Informatik'), findsOneWidget);
     expect(find.text('2 Noten'), findsWidgets);

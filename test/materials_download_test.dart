@@ -77,8 +77,7 @@ void main() {
     await tester.tap(find.byKey(const Key('login.submit')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Materialien').first);
-    await tester.pumpAndSettle();
+    await openFromMore(tester, 'Materialien');
     await tester.tap(find.text('Mathematik'));
     await tester.pumpAndSettle();
     expect(find.text('Formelsammlung'), findsOneWidget);
