@@ -160,6 +160,8 @@ hour (the last one's end time is the real end). `lessonContents[]` items with
 |---|---|---|---|
 | POST | `api/message/getMyMessages` | – | All messages, read and unread. |
 | POST | `api/message/markAsRead` | `{"messageId"}` | dreg-client calls it when a message is **opened**, like the website (maintainer's decision; the sender may see it). |
+| POST | `api/message/archiveMessage` | `{"messageId","archiveType"}` | `archiveType` 1 archives, 2 brings it back. Only offered when `archiveMessageEnabled` > 0. |
+| POST | `api/message/reply` | `{"messageId","response":{"response":"<text>"}}` | Answer to a message with `showReply: true`. An answer with a non-empty `error` or `success: false` counts as refused. |
 | GET | `api/message/messageSubmissionDownloadEntry` | `?messageId=…&submissionId=…` | Attachment bytes. |
 | GET | `api/gradeGroup/gradeGroupSubmissionDownloadEntry` | `?submissionId=…&parentId=…` | Not used yet. |
 | GET | `api/lessonContent/lessonContentSubmissionDownloadEntry` | `?parentId=…&submissionId=…` | Not used yet. |
@@ -174,6 +176,20 @@ Message: `id`, `subject`, `text` (a **Quill delta** as a JSON *string*:
 `fromName`, `recipientString`, `submissions[]`. Attachments are submissions
 with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
 `originalName`, `file`.
+
+Folders and replies (field names from the GPL-3.0 client
+Tobias-Bucci/digitales_register, facts only; *unconfirmed* with a capture;
+role: student): `label_incoming`, `label_outgoing` (sent by the user: the
+"Sent" tab), `label_archived` (also `archived`/`rarchived`: the "Archive"
+tab), `archiveMessageEnabled` (> 0: can be archived/brought back),
+`showReply` (an answer is possible), `needsResponse`, `response`/`badge`
+(the answer given), `historyString` (earlier answers, same text format).
+Sometimes a message is wrapped as `{"message": {...}}`. Messages without
+any labels count as incoming and not archivable.
+
+- **Writing a new message: endpoint unknown.** Neither source shows one;
+  a HAR of sending a message on the website is needed before the app
+  offers it.
 
 - Delta ops seen/handled: string `insert`s with `bold`, `italic`,
   `underline`, `strike`, `link`; line formats on the `"\n"` insert (`list`:
@@ -296,8 +312,8 @@ passwords or writes.
 No new endpoints in milestone 4; this is how often the app asks:
 
 - While open: `notification/unread` + `dashboard/dashboard` every 2 minutes
-  (5, 15 or off), every 15 minutes when minimised or hidden in the desktop
-  tray; `all_subjects` only every 15 minutes or when the bell reports news.
+  (5, 15 or off), every 5 minutes when hidden in the desktop tray (e.g.
+  after autostart; the maintainer's choice, one light request each time); `all_subjects` only every 15 minutes or when the bell reports news.
   While hidden, nothing is downloaded for offline use.
   Exponential backoff on errors.
 - Android background check (WorkManager, at most every 15 minutes, only
@@ -320,6 +336,8 @@ How to record and redact a capture: [`CAPTURE.md`](CAPTURE.md).
 
 - Absences: justify / announce from the app (the app shows a hint and
   "Open in browser" instead)
+- Messages: writing a new message (and choosing recipients)
+- Course materials: the file download address
 - Parent: how one login switches between several children
 - Teacher: everything
 - Everything above: re-verify against the live server and mark ✅

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Navigation, overview, messages
+- The sidebar shows the main sections (overview, grades, calendar,
+  messages, absences, news); everything else is on the new "More" page,
+  together with settings, accounts and sign-out. On phones "More" in the
+  bottom bar opens that page.
+- Overview: every school day until the summer holidays, also days with
+  nothing entered (button to show only days with entries); the whole page
+  scrolls and the list is built lazily.
+- "Grades close" countdown: tap it to set the date your school uses, or go
+  back to the end of the semester.
+- Messages: tabs Inbox / Sent / Archive, search, archive and bring back,
+  earlier answers, and a reply box for messages that ask for an answer
+  (`api/message/archiveMessage`, `api/message/reply`). Writing a brand-new
+  message needs a capture first (address unknown).
+- Desktop: hidden in the tray (e.g. after autostart) the app checks every
+  5 minutes instead of 15. Android stays at 15 minutes, the system's
+  minimum for background work.
+
 ### Class register, materials, countdowns, app lock and more
 - Class register (More → Class register): lessons with topics, homework,
   observations and comments (`api/lesson/student`).
