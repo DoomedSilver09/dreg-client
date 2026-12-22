@@ -93,6 +93,7 @@ void main() {
     expect(c.topics.single.entries.map((e) => (e.title, e.url)), [
       ('Arbeitsblatt Einsetzungsverfahren', null),
       ('Erklärvideo', 'https://example.org/video'),
+      ('Formelsammlung', null),
     ]);
     expect(
       MaterialEntry.fromJson({'title': 'x', 'url': 'javascript:alert(1)'})?.url,

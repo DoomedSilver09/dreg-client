@@ -19,6 +19,14 @@
           "id": 12,
           "title": "Erklärvideo",
           "url": "https://example.org/video"
+        },
+        {
+          "id": 13,
+          "courseContentId": 7,
+          "type": "file",
+          "title": "Formelsammlung",
+          "file": "5f2c9a.pdf",
+          "originalName": "Formelsammlung.pdf"
         }
       ]
     }

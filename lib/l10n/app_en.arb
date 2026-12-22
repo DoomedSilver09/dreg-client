@@ -394,5 +394,6 @@
   "settingsAppLockSubtitle": "Fingerprint, face or device PIN when opening",
   "lockReason": "Unlock dreg-client",
   "lockTitle": "Locked",
-  "lockUnlock": "Unlock"
+  "lockUnlock": "Unlock",
+  "materialsDownloadFailed": "The file couldn't be downloaded. Try it on the website."
 }

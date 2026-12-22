@@ -170,7 +170,7 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
               dimension: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Icon(_iconFor(a.name)),
+          : Icon(fileIcon(a.name)),
       title: Text(a.name, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(l10n.attachmentOpenHint),
       onTap: _busy ? null : _open,
@@ -181,15 +181,16 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
       ),
     );
   }
+}
 
-  static IconData _iconFor(String name) {
-    final ext = name.toLowerCase().split('.').last;
-    return switch (ext) {
-      'pdf' => Icons.picture_as_pdf_outlined,
-      'jpg' || 'jpeg' || 'png' || 'gif' || 'webp' => Icons.image_outlined,
-      'doc' || 'docx' || 'odt' || 'txt' => Icons.description_outlined,
-      'xls' || 'xlsx' || 'ods' || 'csv' => Icons.table_chart_outlined,
-      _ => Icons.insert_drive_file_outlined,
-    };
-  }
+IconData fileIcon(String name) {
+  final ext = name.toLowerCase().split('.').last;
+  return switch (ext) {
+    'pdf' => Icons.picture_as_pdf_outlined,
+    'jpg' || 'jpeg' || 'png' || 'gif' || 'webp' => Icons.image_outlined,
+    'doc' || 'docx' || 'odt' || 'txt' => Icons.description_outlined,
+    'xls' || 'xlsx' || 'ods' || 'csv' => Icons.table_chart_outlined,
+    'ppt' || 'pptx' || 'odp' => Icons.slideshow_outlined,
+    _ => Icons.insert_drive_file_outlined,
+  };
 }

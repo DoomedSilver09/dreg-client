@@ -256,8 +256,24 @@ with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
 - The `classId`/`subjectId` pairs come from the class register lessons.
   One request per subject, one after another, only when the page is
   opened. Entries show `title` (or `name`/`fileName`) and `description`;
-  only `http(s)` links in `url`/`link`/`href` are opened. File downloads
-  are not supported yet.
+  only `http(s)` links in `url`/`link`/`href` are opened.
+- File entries: `id`, `courseContentId` (else the course's `id`),
+  `type` (`file` or `link`), `file` (server key), `originalName`.
+- **File download – address not confirmed.** No capture or source shows
+  it. dreg-client tries, with GET and the query shown, one after another
+  and only when the user taps a file:
+  1. `api/courseContent/courseContentDownloadEntry?parentId=<course>&submissionId=<entry>`
+     (the pattern of the other `…SubmissionDownloadEntry` downloads)
+  2. `api/courseContent/courseContentDownloadEntry?courseContentId=…&entryId=…`
+  3. `api/courseContent/downloadEntry?courseContentId=…&entryId=…`
+  4. `courseContent/downloadEntry?course=…&entry=…`
+  5. `api/courseContent/downloadFile?file=<file>`
+
+  An error status, an HTML page or a JSON `error` counts as "not this
+  one"; a network error or lost session stops. The address that worked is
+  stored per account (`materials.downloadVia.<account>`) and tried first.
+  Files are kept in the private attachments folder. A HAR of one download
+  on the website would settle it.
 
 ## Offline copy (dreg-client only)
 

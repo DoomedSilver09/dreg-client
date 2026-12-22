@@ -394,5 +394,6 @@
   "settingsAppLockSubtitle": "Impronta, volto o PIN all'apertura",
   "lockReason": "Sblocca dreg-client",
   "lockTitle": "Bloccato",
-  "lockUnlock": "Sblocca"
+  "lockUnlock": "Sblocca",
+  "materialsDownloadFailed": "Impossibile scaricare il file. Prova sul sito web."
 }

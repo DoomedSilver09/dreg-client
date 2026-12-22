@@ -851,5 +851,6 @@
   "settingsAppLockSubtitle": "Fingerabdruck, Gesicht oder Geräte-PIN beim Öffnen",
   "lockReason": "dreg-client entsperren",
   "lockTitle": "Gesperrt",
-  "lockUnlock": "Entsperren"
+  "lockUnlock": "Entsperren",
+  "materialsDownloadFailed": "Die Datei konnte nicht geladen werden. Versuch es auf der Website."
 }

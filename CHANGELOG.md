@@ -6,7 +6,9 @@
 - Class register (More → Class register): lessons with topics, homework,
   observations and comments (`api/lesson/student`).
 - Course materials (More → Materials): topics and entries per subject
-  (`api/courseContent/getCourse`); links open in the browser.
+  (`api/courseContent/getCourse`); links open in the browser, files
+  download, open and can be saved or shared (download address not yet
+  confirmed: up to five are tried once, the working one is remembered).
 - Overview: countdown to the next holidays and the end of the semester
   (approximate South Tyrolean school calendar), with progress.
 - Grades: estimated report-card average, 30-day trend, strongest subject
