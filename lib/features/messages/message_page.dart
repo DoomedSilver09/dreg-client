@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -21,6 +22,45 @@ class MessagePage extends ConsumerStatefulWidget {
 
 class _MessagePageState extends ConsumerState<MessagePage> {
   bool _marked = false;
+
+  Future<void> _delete(Message m) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final withdraw = m.deleteMode == 2;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          withdraw ? l10n.messageWithdrawConfirm : l10n.messageDeleteConfirm,
+        ),
+        content: Text(m.subject),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('message.deleteConfirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(withdraw ? l10n.messageWithdraw : l10n.messageDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(messagesProvider.notifier).delete(m);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(withdraw ? l10n.messageWithdrawn : l10n.messageDeleted),
+        ),
+      );
+      if (router.canPop()) router.pop();
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+    }
+  }
 
   Future<void> _archive(Message m) async {
     final l10n = AppLocalizations.of(context);
@@ -56,6 +96,33 @@ class _MessagePageState extends ConsumerState<MessagePage> {
       appBar: AppBar(
         title: Text(message?.subject ?? l10n.navMessages),
         actions: [
+          if (message != null &&
+              !message.outgoing &&
+              message.fromUserId != null)
+            IconButton(
+              key: const Key('message.answer'),
+              tooltip: l10n.messageAnswer,
+              icon: const Icon(Icons.reply),
+              onPressed: () =>
+                  context.push('/messages/new?reply=${message.id}'),
+            ),
+          if (message != null)
+            IconButton(
+              key: const Key('message.forward'),
+              tooltip: l10n.messageForward,
+              icon: const Icon(Icons.forward),
+              onPressed: () =>
+                  context.push('/messages/new?forward=${message.id}'),
+            ),
+          if (message != null && message.deleteMode > 0)
+            IconButton(
+              key: const Key('message.delete'),
+              tooltip: message.deleteMode == 2
+                  ? l10n.messageWithdraw
+                  : l10n.messageDelete,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _delete(message),
+            ),
           if (message != null && message.canArchive)
             IconButton(
               key: const Key('message.archive'),
@@ -139,6 +206,7 @@ class _MessageBody extends StatelessWidget {
                   const SizedBox(height: 24),
                   _ReplyBox(message: m),
                 ],
+                if (m.outgoing) _SentDetail(messageId: m.id),
               ],
             ),
           ),
@@ -321,6 +389,56 @@ class _ReplyBoxState extends ConsumerState<_ReplyBox> {
             label: Text(l10n.messageSend),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Who a sent message went to and who answered (loaded on opening).
+class _SentDetail extends ConsumerWidget {
+  const _SentDetail({required this.messageId});
+
+  final int messageId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final detail = ref.watch(sentMessageDetailProvider(messageId));
+    final d = detail.value;
+    if (detail.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 24),
+        child: LinearProgressIndicator(),
+      );
+    }
+    if (d == null) return const SizedBox.shrink();
+    final heading = theme.textTheme.titleSmall?.copyWith(
+      color: theme.colorScheme.primary,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (d.recipients.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text(
+            l10n.messageRecipientsCount(d.recipients.length),
+            style: heading,
+          ),
+          const SizedBox(height: 4),
+          Text(d.recipients.join(', ')),
+        ],
+        const SizedBox(height: 24),
+        Text(l10n.messageReplies(d.replies.length), style: heading),
+        for (final r in d.replies)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.reply_outlined),
+            title: Text(r.who),
+            subtitle: Text(
+              [?r.text, if (r.at != null) dayAndTime(l10n, r.at!)].join('\n'),
+            ),
+          ),
       ],
     );
   }

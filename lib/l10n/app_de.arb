@@ -882,5 +882,82 @@
         "type": "String"
       }
     }
+  },
+  "messageNew": "Neue Mitteilung",
+  "messagesAll": "Alle",
+  "messageAnswer": "Antworten",
+  "messageForward": "Weiterleiten",
+  "messageDelete": "Löschen",
+  "messageWithdraw": "Zurückziehen",
+  "messageDeleteConfirm": "Mitteilung löschen?",
+  "messageWithdrawConfirm": "Mitteilung zurückziehen? Die Empfänger sehen sie dann nicht mehr.",
+  "messageDeleted": "Gelöscht",
+  "messageWithdrawn": "Zurückgezogen",
+  "messageChooseRecipients": "Empfänger wählen",
+  "messageWrite": "Mitteilung schreiben",
+  "messageSearch": "Suche",
+  "messageSearchHint": "Max Mustermann, 3A …",
+  "messageAdd": "Hinzufügen",
+  "messageRemove": "Entfernen",
+  "messageRecipients": "Empfänger",
+  "messageRecipientsHint": "Bitte verwende die Suche, um Empfänger hinzuzufügen.",
+  "messageNext": "Weiter",
+  "messageEditRecipients": "Bearbeiten",
+  "messageSubject": "Betreff",
+  "messageBody": "Mitteilung",
+  "messageBodyHint": "Text verfassen …",
+  "messageQuotedBelow": "Die ursprüngliche Mitteilung wird darunter angehängt.",
+  "messageForwardedBelow": "Die weitergeleitete Mitteilung wird darunter angehängt.",
+  "messageQuoteReply": "Antwort auf:",
+  "messageQuoteForward": "Weitergeleitete Mitteilung:",
+  "messageResponseOptions": "Antwortmöglichkeiten",
+  "messageWhoSeesReplies": "Wer kann Antworten sehen",
+  "messageRecipientDetails": "Detailauswahl Empfänger ({selected}/{total})",
+  "@messageRecipientDetails": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "messageSelectAll": "Alle",
+  "messageSelectNone": "Keine",
+  "messageSendConfirm": "{count, plural, =1{An 1 Empfänger senden?} other{An {count} Empfänger senden?}}",
+  "@messageSendConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageSentDone": "Mitteilung gesendet",
+  "messageSendRefused": "Der Server hat die Mitteilung abgelehnt ({code}).",
+  "@messageSendRefused": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "messageDiscard": "Entwurf verwerfen?",
+  "messageDiscardYes": "Verwerfen",
+  "messageRecipientsCount": "{count, plural, =1{1 Empfänger} other{{count} Empfänger}}",
+  "@messageRecipientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageReplies": "{count, plural, =0{Noch keine Antworten} =1{1 Antwort} other{{count} Antworten}}",
+  "@messageReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/messages/compose_page.dart';
 import 'features/messages/message_page.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/session.dart';
@@ -83,6 +84,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.unsupported,
         builder: (_, _) => const UnsupportedRolePage(),
+      ),
+      GoRoute(
+        path: '/messages/new',
+        builder: (_, state) => ComposePage(
+          replyTo: int.tryParse(state.uri.queryParameters['reply'] ?? ''),
+          forward: int.tryParse(state.uri.queryParameters['forward'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/messages/message/:id',

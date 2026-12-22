@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_transport.dart';
 import '../../core/cached_notifier.dart';
 import '../auth/session.dart';
+import 'message_compose.dart';
 import 'messages_models.dart';
 
 /// docs/API.md → Messages & files.
@@ -12,8 +13,9 @@ class MessagesApi {
 
   final ApiTransport _t;
 
-  Future<List<Message>> list() async =>
-      Message.listFromJson(await _t.post('api/message/getMyMessages'));
+  Future<List<Message>> list() async => Message.listFromJson(
+    await _t.post('api/message/getMyMessages', {'filterByLabelName': ''}),
+  );
 
   /// Like opening it on the website: the sender can see it was read.
   Future<void> markAsRead(int messageId) =>
@@ -99,6 +101,20 @@ class MessagesController extends CachedNotifier<List<Message>> {
     }
   }
 
+  /// Deletes a received message or withdraws a sent one.
+  Future<void> delete(Message message) async {
+    final session = ref.read(sessionProvider);
+    if (session == null) return;
+    await ComposeApi(session.transport).delete(message.id);
+    final list = state.value;
+    if (list != null) {
+      state = AsyncData([
+        for (final m in list)
+          if (m.id != message.id) m,
+      ]);
+    }
+  }
+
   /// Sends the answer, then reloads so the conversation shows it.
   Future<void> reply(Message message, String text) async {
     final session = ref.read(sessionProvider);
@@ -111,3 +127,12 @@ class MessagesController extends CachedNotifier<List<Message>> {
     }
   }
 }
+
+/// A sent message's replies and recipients (`getMessage`), loaded when it
+/// is opened.
+final sentMessageDetailProvider = FutureProvider.autoDispose
+    .family<MessageDetail?, int>((ref, id) async {
+      final session = ref.watch(sessionProvider);
+      if (session == null) return null;
+      return ComposeApi(session.transport).message(id);
+    });

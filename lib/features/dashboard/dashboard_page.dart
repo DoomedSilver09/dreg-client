@@ -161,6 +161,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ),
       ],
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'dashboard_page',
         onPressed: _add,
         icon: const Icon(Icons.add),
         label: Text(l10n.reminderAdd),

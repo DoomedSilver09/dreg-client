@@ -49,6 +49,8 @@ class FixtureTransport implements ApiTransport {
     'api/message/markAsRead',
     'api/message/archiveMessage',
     'api/message/reply',
+    'api/message/sendMessage',
+    'api/message/deleteMessage',
     'api/notification/markAsRead',
     'api/profile/updateNotificationSettings',
     'api/profile/updateProfile',
@@ -64,6 +66,46 @@ class FixtureTransport implements ApiTransport {
     if (_writes.contains(path)) return {'success': true};
 
     switch (path) {
+      // Writing messages (demo people, made up).
+      case 'api/message/getRecipients':
+        final q = '${body['filter'] ?? ''}'.toLowerCase();
+        return [
+          for (final r in _demoRecipients)
+            if ('${r['name']}'.toLowerCase().contains(q)) r,
+        ];
+      case 'api/message/getInitialRecipients':
+        return [_demoRecipients.first];
+      case 'api/message/getRecipientsDetails':
+        final groups = mapsIn(body['recipientGroups']).toList();
+        return {
+          'recipientsNumber': groups.length,
+          'recipientsDetails': [
+            for (final g in groups)
+              {
+                ...g,
+                'details': [
+                  {'id': g['id'], 'name': g['name'], 'selected': true},
+                ],
+              },
+          ],
+        };
+      case 'api/message/getTypes':
+        return {
+          'types': [
+            {'typeId': null, 'name': 'Keine', 'responseRequired': false},
+            {'typeId': 1, 'name': 'Text', 'responseRequired': true},
+          ],
+          'permissions': [
+            {'id': 1, 'name': 'Nur ich'},
+            {'id': 2, 'name': 'Alle Empfänger'},
+          ],
+        };
+      case 'api/message/getMessage':
+        return {
+          'message': {'id': body['messageId']},
+          'messageRecipientNames': ['Rossi Maria (Lehrperson)'],
+          'replies': <Object?>[],
+        };
       case 'api/courseContent/getCourse':
         // Only Mathematik has a course in the demo; the server answers
         // others with nothing (or 403).
@@ -247,3 +289,10 @@ final String demoPdf = () {
   );
   return out.toString();
 }();
+
+const _demoRecipients = <Map<String, Object?>>[
+  {'id': 41, 'type': 'teacher', 'name': 'Rossi Maria (Lehrperson)'},
+  {'id': 42, 'type': 'teacher', 'name': 'Smith John (Lehrperson)'},
+  {'id': 7, 'type': 'class', 'name': '3A Klassenrat'},
+  {'id': 77, 'type': 'student', 'name': 'Huber Jonas (3A - Schüler/in)'},
+];

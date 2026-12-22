@@ -9,7 +9,33 @@ import '../shell/page_scaffold.dart';
 import 'messages_models.dart';
 import 'messages_providers.dart';
 
-enum MessageBox { inbox, sent, archived }
+/// The website's folders ("Empfangen", "Gesendet", "Archiviert", "Alle").
+enum MessageBox { inbox, sent, archived, all }
+
+/// Like the website: a message is in a folder unless its label for it is
+/// false. Without labels: by direction and archive flag.
+bool inBox(Message m, MessageBox box) {
+  final label =
+      m.labels[switch (box) {
+        MessageBox.inbox => 'incoming',
+        MessageBox.sent => 'outgoing',
+        MessageBox.archived => 'archived',
+        MessageBox.all => 'all',
+      }];
+  if (m.labels.isNotEmpty && label != null) {
+    // An archived message leaves the other folders (except "all").
+    if (box != MessageBox.archived && box != MessageBox.all && m.archived) {
+      return false;
+    }
+    return label;
+  }
+  return switch (box) {
+    MessageBox.inbox => !m.outgoing && !m.archived,
+    MessageBox.sent => m.outgoing && !m.archived,
+    MessageBox.archived => m.archived,
+    MessageBox.all => true,
+  };
+}
 
 /// Which messages a tab shows, newest first, matching [query] (subject,
 /// sender, recipients or text; case ignored).
@@ -17,11 +43,7 @@ List<Message> messagesIn(MessageBox box, List<Message> all, String query) {
   final q = query.trim().toLowerCase();
   return [
     for (final m in all)
-      if (switch (box) {
-            MessageBox.inbox => !m.outgoing && !m.archived,
-            MessageBox.sent => m.outgoing && !m.archived,
-            MessageBox.archived => m.archived,
-          } &&
+      if (inBox(m, box) &&
           (q.isEmpty ||
               [
                 m.subject,
@@ -61,6 +83,13 @@ class _MessagesPageState extends ConsumerState<MessagesPage> {
       length: MessageBox.values.length,
       child: PageScaffold(
         title: l10n.navMessages,
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'messages_page',
+          key: const Key('messages.new'),
+          onPressed: () => context.push('/messages/new'),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.messageNew),
+        ),
         body: Column(
           children: [
             MaxWidth(
@@ -89,6 +118,8 @@ class _MessagesPageState extends ConsumerState<MessagesPage> {
             ),
             TabBar(
               key: const Key('messages.tabs'),
+              isScrollable: true,
+              tabAlignment: TabAlignment.center,
               tabs: [
                 Tab(
                   child: Row(
@@ -109,6 +140,7 @@ class _MessagesPageState extends ConsumerState<MessagesPage> {
                 ),
                 Tab(text: l10n.messagesSent),
                 Tab(text: l10n.messagesArchived),
+                Tab(text: l10n.messagesAll),
               ],
             ),
             Expanded(
@@ -163,6 +195,7 @@ class _MessageList extends ConsumerWidget {
                       MessageBox.inbox => Icons.mail_outline,
                       MessageBox.sent => Icons.send_outlined,
                       MessageBox.archived => Icons.archive_outlined,
+                      MessageBox.all => Icons.all_inbox_outlined,
                     },
                     text: searching
                         ? l10n.messagesNoMatch
@@ -170,12 +203,14 @@ class _MessageList extends ConsumerWidget {
                             MessageBox.inbox => l10n.messagesEmpty,
                             MessageBox.sent => l10n.messagesSentEmpty,
                             MessageBox.archived => l10n.messagesArchivedEmpty,
+                            MessageBox.all => l10n.messagesEmpty,
                           },
                   ),
                 ),
               ],
             )
           : ListView.builder(
+              padding: const EdgeInsets.only(bottom: 88),
               itemCount: messages.length,
               itemBuilder: (context, i) => MaxWidth(
                 child: _MessageTile(message: messages[i], box: box),
@@ -196,8 +231,8 @@ class _MessageTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final m = message;
-    // In "Sent", who it went to matters, not who sent it.
-    final from = (box == MessageBox.sent ? m.recipients : m.from) ?? '';
+    // Like the website: "From: …" for received, "To: …" for sent ones.
+    final from = (m.outgoing ? m.recipients : m.from) ?? '';
     final initial = from.isEmpty ? '?' : from.characters.first.toUpperCase();
     final strong = m.unread ? FontWeight.bold : null;
     return ListTile(
@@ -215,7 +250,8 @@ class _MessageTile extends StatelessWidget {
       ),
       subtitle: Text(
         [
-          if (from.isNotEmpty) from,
+          if (from.isNotEmpty)
+            m.outgoing ? l10n.messageTo(from) : l10n.messageFrom(from),
           if (m.sentAt != null) dayAndTime(l10n, m.sentAt!),
         ].join(' · '),
         maxLines: 1,

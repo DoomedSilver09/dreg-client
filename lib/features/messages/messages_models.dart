@@ -134,7 +134,24 @@ class Message {
     this.needsResponse = false,
     this.response,
     this.history = const [],
+    this.fromUserId,
+    this.labels = const {},
+    this.deleteMode = 0,
+    this.rawText,
   });
+
+  /// The sender's user id (for "Reply": a new message to them).
+  final int? fromUserId;
+
+  /// The website's folders: `label_incoming`, `label_outgoing`,
+  /// `label_archived`, `label_all`, `label_shared` (name without prefix).
+  final Map<String, bool> labels;
+
+  /// `deleteMessageEnabled`: 0 no, 1 delete, 2 withdraw (sent messages).
+  final int deleteMode;
+
+  /// The text as stored (a Quill delta string), to quote it.
+  final String? rawText;
 
   final int id;
 
@@ -188,6 +205,10 @@ class Message {
     needsResponse: needsResponse,
     response: response,
     history: history,
+    fromUserId: fromUserId,
+    labels: {...labels, 'archived': ?archived},
+    deleteMode: deleteMode,
+    rawText: rawText,
   );
 
   static Message? fromJson(Map<String, Object?> json) {
@@ -202,6 +223,13 @@ class Message {
         (asBool(j['archived']) ?? false) ||
         (asBool(j['rarchived']) ?? false);
     return Message(
+      fromUserId: asInt(j['fromUserId']),
+      labels: {
+        for (final e in j.entries)
+          if (e.key.startsWith('label_')) e.key.substring(6): ?asBool(e.value),
+      },
+      deleteMode: asInt(j['deleteMessageEnabled']) ?? 0,
+      rawText: asString(j['text']),
       outgoing: outgoing,
       archived: archived,
       canArchive: (asInt(j['archiveMessageEnabled']) ?? 0) > 0,
