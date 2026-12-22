@@ -58,7 +58,7 @@ void main() {
       prefs: {'settings.noticeAccepted': true},
       overrides: [desktopShellProvider.overrideWithValue(shell)],
     );
-    expect(shell.applied.first, (tray: false, autostart: false));
+    expect(shell.applied.first, (tray: true, autostart: true));
     await tester.tap(find.text('Demo ansehen'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Einstellungen'));
@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('desktop.autostart')));
     await tester.pumpAndSettle();
-    expect(shell.applied.last, (tray: true, autostart: true));
+    expect(shell.applied.last, (tray: false, autostart: false));
     expect(container.read(desktopShellProvider), same(shell));
   });
 

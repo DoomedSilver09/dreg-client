@@ -4,7 +4,9 @@ import '../../core/preferences.dart';
 
 /// Windows and Linux: keep running in the tray, start on login.
 class DesktopSettings {
-  const DesktopSettings({this.tray = false, this.autostart = false});
+  /// Both on by default, so notifications arrive without opening the app;
+  /// while hidden it checks only every 15 minutes.
+  const DesktopSettings({this.tray = true, this.autostart = true});
 
   /// Closing the window hides it; the app keeps checking in the tray.
   final bool tray;
@@ -26,8 +28,8 @@ class DesktopSettingsController extends Notifier<DesktopSettings> {
   DesktopSettings build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     return DesktopSettings(
-      tray: prefs.getBool(_tray) ?? false,
-      autostart: prefs.getBool(_autostart) ?? false,
+      tray: prefs.getBool(_tray) ?? true,
+      autostart: prefs.getBool(_autostart) ?? true,
     );
   }
 

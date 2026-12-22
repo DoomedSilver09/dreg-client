@@ -303,7 +303,8 @@ class SyncController extends Notifier<SyncStatus> {
     if (upcoming case final days? when !outcome.failed) {
       await _refreshWidgets(session, days);
     }
-    if (!outcome.failed) await _saveForOffline(session);
+    // Hidden (tray, minimised): only the light check, to save power.
+    if (!outcome.failed && _visible) await _saveForOffline(session);
     if (!outcome.failed) await _checkOtherAccounts(session, now);
   }
 

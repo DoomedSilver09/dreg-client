@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../app.dart' show currentLocalizations;
+import '../../core/account_key.dart';
 import '../../core/api/api_transport.dart';
 import '../../core/api/auth_api.dart';
 import '../../core/api/http_transport.dart';
@@ -53,7 +54,13 @@ class AndroidBackgroundScheduler implements BackgroundScheduler {
       _unique,
       'sync',
       frequency: SyncSettings.backgroundInterval,
-      constraints: Constraints(networkType: NetworkType.connected),
+      // Battery-friendly: only with a network, and not while the battery
+      // is low. WorkManager keeps the schedule across restarts of the
+      // phone, so this also "starts on boot".
+      constraints: Constraints(
+        networkType: NetworkType.connected,
+        requiresBatteryNotLow: true,
+      ),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );
   }
@@ -69,6 +76,12 @@ BackgroundScheduler platformBackgroundScheduler() =>
     !kIsWeb && Platform.isAndroid
     ? AndroidBackgroundScheduler()
     : const NoBackgroundScheduler();
+
+/// In the background, all subjects are loaded at most this often.
+const backgroundGradesEvery = Duration(hours: 1);
+
+String _gradesAtKey(String accountId) =>
+    'sync.bgGradesAt.${accountKey(accountId)}';
 
 /// Written by the open app after each sync; the background task skips its
 /// run while the app is open, so the two never sign in at the same time.
@@ -216,9 +229,22 @@ Future<void> checkSavedAccount({
               : null,
         ),
         seen: SeenStore(prefs, account.id),
-        gradesDue: true,
+        // The heavy part (semester switch + all subjects) at most hourly;
+        // the bell still reports new grades on every check.
+        gradesDue: switch (prefs.getInt(_gradesAtKey(account.id))) {
+          null => true,
+          final at =>
+            now.difference(DateTime.fromMillisecondsSinceEpoch(at)) >=
+                backgroundGradesEvery,
+        },
         now: now,
       );
+      if (outcome.checkedGrades) {
+        await prefs.setInt(
+          _gradesAtKey(account.id),
+          now.millisecondsSinceEpoch,
+        );
+      }
       if (upcoming case final days? when widgets != null && !outcome.failed) {
         await widgets(transport, days);
       }

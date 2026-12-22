@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/system_settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/account_look.dart';
 import '../auth/session.dart';
@@ -119,6 +120,7 @@ class SyncSettingsSection extends ConsumerWidget {
             // notifications.
             onChanged: (v) => set((s) => s.copyWith(background: v)),
           ),
+        if (canBackground && s.background) const _BatteryHint(),
       ],
     );
   }
@@ -150,5 +152,54 @@ class SyncSettingsSection extends ConsumerWidget {
           .read(syncSettingsProvider.notifier)
           .update((s) => s.copyWith(refreshMinutes: picked));
     }
+  }
+}
+
+/// Android: when battery optimisation is on, the background check may be
+/// delayed for hours or stopped. Shows a shortcut to switch it off.
+class _BatteryHint extends StatefulWidget {
+  const _BatteryHint();
+
+  @override
+  State<_BatteryHint> createState() => _BatteryHintState();
+}
+
+class _BatteryHintState extends State<_BatteryHint> {
+  static const _system = SystemSettings();
+  bool _optimized = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+    // Back from the system settings: look again.
+    _lifecycle = AppLifecycleListener(onResume: _check);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final v = await _system.batteryOptimized() ?? false;
+    if (mounted && v != _optimized) setState(() => _optimized = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_optimized) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      key: const Key('sync.batteryHint'),
+      leading: Icon(Icons.battery_alert_outlined, color: scheme.tertiary),
+      title: Text(l10n.syncBatteryHint),
+      subtitle: Text(l10n.syncBatteryHintSubtitle),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: _system.openAppSettings,
+    );
   }
 }
