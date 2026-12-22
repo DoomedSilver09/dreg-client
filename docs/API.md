@@ -100,6 +100,14 @@ Response of `dashboard`: list of days.
   the grade; `date` is the day it counts for. dreg-client shows both
   ("eingetragen …") and uses `createdTimeStamp` for the news page.
   `created` is a ready-made "Lehrer, Datum" string.
+  Parsed tolerantly (role: student/parent): `createdTimeStamp`, then
+  `createdAt`/`created_at`/`insertTimeStamp`/`enteredAt`, then any other key
+  naming a creation/insert time (not `cancelled…`/`updated…`), then a date
+  inside `created`. Accepted formats: `yyyy-MM-dd HH:mm:ss`, ISO 8601,
+  `dd.MM.yyyy[ HH:mm[:ss]]`, Unix seconds or milliseconds. Observations
+  carry the same fields and get the same treatment.
+- Dashboard items are checked for the same fields (in case the server adds
+  them); if none, the app shows when it first saw them ("Gesehen …").
 - Dashboard items (homework, tests, reminders) carry **no** creation time —
   only the due day. dreg-client records when it first saw them instead.
   *Unconfirmed:* the live server may send more fields than the old client
@@ -230,10 +238,13 @@ No new endpoints in milestone 4; this is how often the app asks:
 - While open: `notification/unread` + `dashboard/dashboard` every 2 minutes
   (5, 15 or off), every 15 minutes when minimised or hidden in the desktop
   tray; `all_subjects` only every 15 minutes or when the bell reports news.
+  While hidden, nothing is downloaded for offline use.
   Exponential backoff on errors.
-- Android background check (WorkManager, at most every 15 minutes): the
+- Android background check (WorkManager, at most every 15 minutes, only
+  with a network and not while the battery is low; survives restarts): the
   same, only while notifications are on or a home-screen widget is placed;
-  `all_subjects` only for notifications.
+  `all_subjects` at most hourly per account (the bell still reports new
+  grades every check).
 - Home-screen widgets: `calendar/student` for this week at most every
   6 hours (plus next week once today's lessons are over and it isn't saved
   yet). The widgets' homework comes from the dashboard request above.

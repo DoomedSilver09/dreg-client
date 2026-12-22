@@ -61,8 +61,14 @@ Works today:
   grades stay on the device and are never sent)
 - Android home-screen widgets: "Today" (timetable) and "Upcoming"
   (homework and tests of the next 3 days)
-- Windows and Linux: keep running in the tray and start when you sign in
-  (Settings → Computer). On GNOME the tray needs the
+- Two designs: "Jordan" on phones (river, reeds and palms, teal and sand)
+  and "Zion" on computers (golden city walls and towers); "Classic" is the
+  plain look (Settings → Design). Each comes in light and dark.
+- Every grade, observation and test shows when it was entered
+  ("Eingetragen Mo., 2.11., 14:05").
+- Windows and Linux: keep running in the tray and start when you sign in,
+  both on by default (Settings → Computer); hidden, it only checks for news
+  every 15 minutes. On GNOME the tray needs the
   [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/).
 - Several accounts (e.g. one per child): own name and colour per account,
   quick switch from the top bar, notifications for all of them

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### New look, entry times, battery-friendly autostart
+- Designs "Jordan" (phones: river landscape, teal and sand) and "Zion"
+  (computers: golden walls, towers and dome), light and dark, with a
+  greeting card on the overview (open items this week, tests). "Classic"
+  keeps the old look; Settings → Design.
+- When it was entered is shown under every grade, observation and overview
+  item ("Eingetragen …"); homework without a server time shows when the app
+  first saw it. The entry time is read from more field names and formats.
+- Android background check: only with a network and not on low battery;
+  all subjects at most hourly. A hint in Settings → Refresh opens the
+  system settings when battery optimisation would hold notifications back.
+- Windows and Linux: tray and start at sign-in are on by default; while
+  hidden the app only checks for news.
+
 ### Milestone 5, part 1: several accounts (parents)
 - Accounts get an own name and a colour (switcher → pencil), only on this
   device: useful when a parent's accounts for several children all show
