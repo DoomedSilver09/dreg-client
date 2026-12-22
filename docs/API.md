@@ -158,7 +158,7 @@ hour (the last one's end time is the real end). `lessonContents[]` items with
 
 | Method | Path | Body / query | Notes |
 |---|---|---|---|
-| POST | `api/message/getMyMessages` | – | All messages, read and unread. |
+| POST | `api/message/getMyMessages` | `{"filterByLabelName": ""}` | All messages, read and unread (the website sends the empty filter and filters by label itself). |
 | POST | `api/message/markAsRead` | `{"messageId"}` | dreg-client calls it when a message is **opened**, like the website (maintainer's decision; the sender may see it). |
 | POST | `api/message/archiveMessage` | `{"messageId","archiveType"}` | `archiveType` 1 archives, 2 brings it back. Only offered when `archiveMessageEnabled` > 0. |
 | POST | `api/message/reply` | `{"messageId","response":{"response":"<text>"}}` | Answer to a message with `showReply: true`. An answer with a non-empty `error` or `success: false` counts as refused. |
@@ -187,9 +187,39 @@ tab), `archiveMessageEnabled` (> 0: can be archived/brought back),
 Sometimes a message is wrapped as `{"message": {...}}`. Messages without
 any labels count as incoming and not archivable.
 
-- **Writing a new message: endpoint unknown.** Neither source shows one;
-  a HAR of sending a message on the website is needed before the app
-  offers it.
+Folders as on the website: a message is in "Empfangen" / "Gesendet" /
+"Archiviert" / "Alle" unless its `label_incoming` / `label_outgoing` /
+`label_archived` / `label_all` is `false` (there is also `label_shared`).
+`fromUserId`, `toUserId` (> 0: received), `deleteMessageEnabled` (1 delete,
+2 withdraw a sent one).
+
+### Writing (role: student)
+
+Learned from the website's own public script
+(`/v2/scripts/main.min.js`, `SendMessageController`; the HTML templates
+need a session, so display field names are not confirmed). Not yet
+captured from the app.
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `api/message/getRecipients` | `{"filter"}` | Search, from 2 characters. List of recipient groups; each has `id` and `type` (identity), plus a display name (dreg-client reads `name`, `label`, … defensively). dreg-client waits 400 ms after typing. |
+| POST | `api/message/getInitialRecipients` | `{"initialRecipientIds": [<fromUserId>]}` | The sender as a recipient group, for "Reply". |
+| POST | `api/message/getRecipientsDetails` | `{"recipientGroups": [<groups as received>]}` | `{recipientsNumber, recipientsDetails: [{…group, details: [{…person, selected, disabled}]}]}`. The website sets every `disabled` to false. |
+| POST | `api/message/getTypes` | `{}` | `{types: [{typeId, responseRequired, signatureRequired, …}], permissions: [{id, …}]}`; the first of each is the default ("Keine", "Nur ich" in the website). |
+| POST | `api/message/sendMessage` | `{"recipientsDetails": [<as received, selected changed>], "message": {"subject","text","signatureRequired","responseRequired","responseType","permission","submissions"}}` | `text` is a Quill delta as a JSON string. `responseType` = the type's `typeId`, `permission` = the permission's `id`. `submissions`: `{"kind":"forwarded","sourceMessageId","sourceSubmissionId"}` or `{"kind":"temporary","submissionId"}`. Answer `{"success": true}`, else `error` (a message key). |
+| POST | `api/message/deleteMessage` | `{"messageId"}` | Delete (received) or withdraw (sent). |
+| POST | `api/message/getMessage` | `{"messageId"}` | A sent message: `{message, replies, messageRecipientNames}`. |
+| POST | `api/message/getMessageRecipientsOnly` | `{"messageId"}` | `{messageRecipientNames}` for a received one (not used). |
+
+- "Reply" on the website = a **new message** to `fromUserId` with
+  subject "RE: …" and the original text quoted (italic) below; "Forward" =
+  "WG: …" with the attachments as `forwarded` submissions. `api/message/reply`
+  is only the answer to a message that asks for one.
+- New attachments (not in dreg-client yet): upload to
+  `api/message/messageSubmissionUpload` (multipart, form fields `title`,
+  `categoryId`), then `api/message/messageSubmissionCreateTemporaryEntry`
+  `{"entry"}` → `submissionId`, sent as `kind: "temporary"`.
+- dreg-client asks before sending ("Send to n recipients?").
 
 - Delta ops seen/handled: string `insert`s with `bold`, `italic`,
   `underline`, `strike`, `link`; line formats on the `"\n"` insert (`list`:
@@ -336,7 +366,8 @@ How to record and redact a capture: [`CAPTURE.md`](CAPTURE.md).
 
 - Absences: justify / announce from the app (the app shows a hint and
   "Open in browser" instead)
-- Messages: writing a new message (and choosing recipients)
+- Messages: display field names of recipients, reply types and replies;
+  uploading new attachments
 - Course materials: the file download address
 - Parent: how one login switches between several children
 - Teacher: everything

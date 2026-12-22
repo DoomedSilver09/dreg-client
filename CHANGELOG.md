@@ -12,10 +12,15 @@
   scrolls and the list is built lazily.
 - "Grades close" countdown: tap it to set the date your school uses, or go
   back to the end of the semester.
-- Messages: tabs Inbox / Sent / Archive, search, archive and bring back,
-  earlier answers, and a reply box for messages that ask for an answer
-  (`api/message/archiveMessage`, `api/message/reply`). Writing a brand-new
-  message needs a capture first (address unknown).
+- Messages like on the website: folders Received / Sent / Archived / All,
+  search, archive and bring back, delete or withdraw, earlier answers, and
+  an answer box for messages that ask for one.
+- Write messages: "New message" → search and add recipients → subject,
+  text, response options, who sees the replies, pick exactly who gets it →
+  send (asks first). "Reply" writes to the sender ("RE: …", original
+  quoted), "Forward" passes it on with its attachments. Sent messages show
+  their recipients and replies. Endpoints from the website's own script;
+  new file attachments are not supported yet.
 - Desktop: hidden in the tray (e.g. after autostart) the app checks every
   5 minutes instead of 15. Android stays at 15 minutes, the system's
   minimum for background work.
