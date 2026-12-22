@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,6 +47,38 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   ComposeMode _mode = ComposeMode.new_;
   List<Map<String, Object?>> _forwarded = const [];
   bool _sending = false;
+  bool _uploading = false;
+
+  /// The website allows a few files of up to some MB; stay well below.
+  static const _maxBytes = 20 * 1024 * 1024;
+
+  Future<void> _attach() async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await FilePicker.pickFiles();
+    final file = picked.firstOrNull;
+    if (file == null || !mounted) return;
+    if ((await file.length() ?? 0) > _maxBytes) {
+      if (mounted) _snack(l10n.messageFileTooBig);
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() => _uploading = true);
+    try {
+      final a = await _api!.upload(bytes, file.name);
+      if (mounted) setState(() => _forwarded = [..._forwarded, a]);
+    } on Object catch (e) {
+      if (mounted) {
+        _snack(
+          e is SendRefused
+              ? l10n.messageUploadFailed(e.code)
+              : describeError(l10n, e),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
 
   ComposeApi? get _api {
     final s = ref.read(sessionProvider);
@@ -222,15 +255,16 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         ),
         type: _type!,
         permission: _permission!,
-        submissions: _forwarded
-            .map(
-              (f) => {
-                'kind': 'forwarded',
-                'sourceMessageId': f['sourceMessageId'],
-                'sourceSubmissionId': f['sourceSubmissionId'],
-              },
-            )
-            .toList(),
+        submissions: [
+          for (final f in _forwarded)
+            f['kind'] == 'temporary'
+                ? {'kind': 'temporary', 'submissionId': f['submissionId']}
+                : {
+                    'kind': 'forwarded',
+                    'sourceMessageId': f['sourceMessageId'],
+                    'sourceSubmissionId': f['sourceSubmissionId'],
+                  },
+        ],
       );
       unawaited(
         ref.read(messagesProvider.notifier).refresh().catchError((_) {}),
@@ -435,8 +469,22 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
+              _label(l10n.messageAttachments),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('compose.attach'),
+                  onPressed: _uploading || _sending ? null : _attach,
+                  icon: _uploading
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.attach_file),
+                  label: Text(l10n.messageAttachFile),
+                ),
+              ),
               if (_forwarded.isNotEmpty) ...[
-                _label(l10n.messageAttachments),
                 for (final f in _forwarded)
                   ListTile(
                     contentPadding: EdgeInsets.zero,

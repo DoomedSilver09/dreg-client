@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import '../../core/api/api_transport.dart';
 import '../../core/api/json.dart';
@@ -204,6 +205,30 @@ class ComposeApi {
     if (j != null && j['success'] != true && j['success'] != 1) {
       throw SendRefused(asText(j['error']) ?? 'unknown');
     }
+  }
+
+  /// Uploads a new attachment, like the website's file upload; the answer's
+  /// `submissionId` goes into the message as a `temporary` submission.
+  Future<Map<String, Object?>> upload(Uint8List bytes, String name) async {
+    final j = asMap(
+      await _t.upload(
+        'api/message/messageSubmissionUpload',
+        bytes: bytes,
+        fileName: name,
+        fields: {'title': name},
+      ),
+    );
+    final id = asInt(j?['submissionId']) ?? asInt(j?['entryId']);
+    if (j == null || j['error'] != null || id == null || id == 0) {
+      throw SendRefused(
+        asText(j?['message']) ?? asText(j?['error']) ?? 'upload',
+      );
+    }
+    return {
+      'kind': 'temporary',
+      'submissionId': id,
+      'originalName': asText(j['originalName']) ?? name,
+    };
   }
 
   /// Deletes a received message, or withdraws a sent one.

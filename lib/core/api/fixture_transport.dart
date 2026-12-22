@@ -256,6 +256,19 @@ class FixtureTransport implements ApiTransport {
   Future<Uint8List> download(String path, Map<String, Object?> query) async =>
       Uint8List.fromList(latin1.encode(demoPdf));
 
+  /// Demo: every upload becomes a temporary attachment.
+  @override
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) async => {
+    'submissionId': 900 + bytes.length % 100,
+    'originalName': fileName,
+    'title': fields['title'] ?? fileName,
+  };
+
   @override
   void clearSession() {}
 

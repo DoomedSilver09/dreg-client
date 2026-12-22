@@ -114,6 +114,16 @@ class CachingTransport implements ApiTransport {
       _track(() => inner.download(path, query));
 
   @override
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) => _track(
+    () => inner.upload(path, bytes: bytes, fileName: fileName, fields: fields),
+  );
+
+  @override
   void clearSession() => inner.clearSession();
 }
 
@@ -169,6 +179,14 @@ class OfflineCopy implements ApiTransport {
   @override
   Future<Uint8List> download(String path, Map<String, Object?> query) async =>
       throw NotCachedException(path: path);
+
+  @override
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) async => throw NotCachedException(path: path);
 
   @override
   void clearSession() {}

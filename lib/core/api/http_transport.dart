@@ -117,6 +117,37 @@ class HttpTransport implements ApiTransport {
     return await once() ?? _lost(path);
   }
 
+  @override
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) async {
+    Future<String> once() async {
+      try {
+        final res = await _dio.postUri<String>(
+          urlFor(path),
+          data: FormData.fromMap({
+            ...fields,
+            'file': MultipartFile.fromBytes(bytes, filename: fileName),
+          }),
+          options: Options(responseType: ResponseType.plain),
+        );
+        return res.data ?? '';
+      } on DioException catch (e) {
+        throw _mapError(e, path);
+      }
+    }
+
+    final text = await _withRelogin(path, once);
+    try {
+      return text.trim().isEmpty ? null : jsonDecode(text);
+    } on FormatException {
+      throw ApiException('Response is not JSON', path: path);
+    }
+  }
+
   Future<Uint8List> _sendBytes(String path, Map<String, Object?> query) async {
     try {
       final res = await _dio.requestUri<List<int>>(

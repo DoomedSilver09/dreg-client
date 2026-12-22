@@ -117,5 +117,17 @@ class FakeSchool implements ApiTransport {
   }
 
   @override
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) async {
+    _net(path);
+    requests.add('UPLOAD $path');
+    return _data.upload(path, bytes: bytes, fileName: fileName, fields: fields);
+  }
+
+  @override
   void clearSession() {}
 }

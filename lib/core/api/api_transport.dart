@@ -31,6 +31,15 @@ abstract interface class ApiTransport {
   /// returns its bytes.
   Future<Uint8List> download(String path, Map<String, Object?> query);
 
+  /// Uploads a file as multipart form data (field `file`) with [fields];
+  /// returns the JSON answer.
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  });
+
   /// Forgets the session cookies.
   void clearSession();
 }
