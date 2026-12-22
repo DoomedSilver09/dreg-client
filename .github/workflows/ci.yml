@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # flutter test builds the native assets for the host: the tray's
       # library (cnativeapi) needs GTK 3, X11 and Xi development files.
       - run: |
