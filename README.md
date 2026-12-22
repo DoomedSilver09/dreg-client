@@ -96,8 +96,10 @@ this repository's GitHub release (`github.com`, which hands it out from
 GitHub's download servers). No telemetry, no analytics, no ads. Passwords are kept only
 in the system's secure storage (Android Keystore, Windows DPAPI,
 Linux Secret Service) and only if you tick "Stay signed in".
-To tell what is new, the app remembers only IDs and times of entries it has
-seen (no grades, subjects or texts), and forgets them when you sign out.
+To tell what is new, the app remembers IDs and times of entries it has
+seen; for the news page it also keeps a list of what was new (subject,
+short text, when it was entered and when the app noticed it). Both stay in
+the app's private storage and are deleted when you sign out.
 For offline use it keeps a copy of your grades, timetable, messages etc. and
 downloaded attachments in the app's private folder on the device (never
 your password). It is deleted when you sign out (switchable) or with
