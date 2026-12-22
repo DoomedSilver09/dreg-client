@@ -60,6 +60,11 @@ class SyncSettings {
   /// Spec: background sync at most every 15 minutes (also Android's minimum).
   static const backgroundInterval = Duration(minutes: 15);
 
+  /// Desktop, window hidden in the tray (e.g. after autostart): the app
+  /// still runs, so it checks every 5 minutes (the maintainer's choice; one
+  /// light request, grades at most hourly).
+  static const desktopHiddenInterval = Duration(minutes: 5);
+
   static const _p = 'sync.';
 
   static SyncSettings fromPrefs(SharedPreferences p) {

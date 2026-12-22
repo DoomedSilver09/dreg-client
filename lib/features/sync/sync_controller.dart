@@ -89,7 +89,7 @@ class SyncStatus {
 }
 
 /// Delay until the next sync: the chosen interval while the app is in
-/// front, 15 minutes while a desktop window is hidden, nothing while an
+/// front, 5 minutes while a desktop window is hidden, nothing while an
 /// Android app is in the background (the background task takes over).
 /// Failures double the delay, up to 30 minutes.
 @visibleForTesting
@@ -105,7 +105,7 @@ Duration? nextDelay({
     base = Duration(minutes: refreshMinutes);
   } else {
     if (!desktop) return null;
-    base = SyncSettings.backgroundInterval;
+    base = SyncSettings.desktopHiddenInterval;
   }
   if (failures == 0) return base;
   const cap = Duration(minutes: 30);
@@ -155,7 +155,7 @@ class SyncController extends Notifier<SyncStatus> {
   }
 
   /// The window was shown or hidden (app lifecycle, or the desktop tray:
-  /// hidden there, the app checks every 15 minutes).
+  /// hidden there, the app checks every 5 minutes).
   void windowVisible(bool visible) {
     if (visible == _visible) return;
     _visible = visible;

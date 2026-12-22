@@ -213,7 +213,7 @@ void main() {
       );
     });
 
-    test('hidden: 15 minutes on desktop, background task on Android', () {
+    test('hidden: 5 minutes on desktop, background task on Android', () {
       expect(
         nextDelay(
           refreshMinutes: 2,
@@ -221,7 +221,7 @@ void main() {
           desktop: true,
           failures: 0,
         ),
-        const Duration(minutes: 15),
+        const Duration(minutes: 5),
       );
       expect(
         nextDelay(
