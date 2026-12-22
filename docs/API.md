@@ -263,3 +263,14 @@ How to record and redact a capture: [`CAPTURE.md`](CAPTURE.md).
 - Parent: how one login switches between several children
 - Teacher: everything
 - Everything above: re-verify against the live server and mark ✅
+
+## Updates (GitHub, not the school server)
+- `GET https://api.github.com/repos/<repo>/releases/latest`, at most once
+  per start and on "Check now"; can be turned off. Uses `tag_name`,
+  `html_url`, `assets[].name`, `assets[].browser_download_url` and
+  `assets[].digest` (`"sha256:<hex>"`).
+- Android "Update": `GET` the `.apk` asset's `browser_download_url`, only if
+  it is `https://github.com/<repo>/releases/download/…` (redirects to
+  GitHub's download host). The file must match `digest` when present; it is
+  kept in the app's cache (`updates/`, replaced on the next update).
+

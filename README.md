@@ -70,6 +70,8 @@ Works today:
   both on by default (Settings → Computer); hidden, it only checks for news
   every 15 minutes. On GNOME the tray needs the
   [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/).
+- One-tap updates on Android: "Update" downloads the new version, checks
+  it and opens the installer (allow "Install unknown apps" once).
 - Several accounts (e.g. one per child): own name and colour per account,
   quick switch from the top bar, notifications for all of them
 - Tells you when a new version is out (can be turned off)
@@ -82,7 +84,9 @@ Planned (see the milestones in [`PROMPT.md`](PROMPT.md)):
 ### Privacy
 
 The app only talks to your school's server and, for the update check, to
-`api.github.com`. No telemetry, no analytics, no ads. Passwords are kept only
+`api.github.com`; when you tap "Update" on Android it downloads the APK from
+this repository's GitHub release (`github.com`, which hands it out from
+GitHub's download servers). No telemetry, no analytics, no ads. Passwords are kept only
 in the system's secure storage (Android Keystore, Windows DPAPI,
 Linux Secret Service) and only if you tick "Stay signed in".
 To tell what is new, the app remembers only IDs and times of entries it has
@@ -151,6 +155,9 @@ That bumps the version, tags `v1.2.0` and pushes. GitHub Actions
 ### Android signing (do this once, before the first real release)
 
 Android only installs an update if it's signed with the same key as before.
+This is also what makes the in-app "Update" button work: it downloads the new
+APK, checks its SHA-256 against the release and opens Android's installer.
+If the keys differ, the app says so instead of failing in the installer.
 
 ```bash
 keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias dreg

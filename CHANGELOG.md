@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### One-tap updates on Android
+- "Update" (banner and Settings → Check for updates) downloads the APK from
+  the GitHub release inside the app, checks its SHA-256 and opens Android's
+  installer. Asks once for "Install unknown apps" (new permission
+  `REQUEST_INSTALL_PACKAGES`) and warns when the new APK is signed with
+  another key. Desktop still opens the release page.
+
 ### New look, entry times, battery-friendly autostart
 - Designs "Jordan" (phones: river landscape, teal and sand) and "Zion"
   (computers: golden walls, towers and dome), light and dark, with a
