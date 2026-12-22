@@ -4,6 +4,9 @@ import '../../l10n/app_localizations.dart';
 import '../absences/absences_page.dart';
 import '../calculator/calculator_page.dart';
 import '../certificate/certificate.dart';
+import '../classbook/classbook.dart';
+import '../classbook/materials.dart';
+import '../export/export_page.dart';
 import '../calendar/calendar_page.dart';
 import '../dashboard/dashboard_page.dart';
 import '../grades/grades_page.dart';
@@ -79,6 +82,27 @@ final appDestinations = <AppDestination>[
     selectedIcon: Icons.notifications,
     label: (l) => l.navNotifications,
     page: const NotificationsPage(),
+  ),
+  AppDestination(
+    path: '/classbook',
+    icon: Icons.menu_book_outlined,
+    selectedIcon: Icons.menu_book,
+    label: (l) => l.navClassbook,
+    page: const ClassbookPage(),
+  ),
+  AppDestination(
+    path: '/materials',
+    icon: Icons.folder_outlined,
+    selectedIcon: Icons.folder,
+    label: (l) => l.navMaterials,
+    page: const MaterialsPage(),
+  ),
+  AppDestination(
+    path: '/export',
+    icon: Icons.ios_share_outlined,
+    selectedIcon: Icons.ios_share,
+    label: (l) => l.navExport,
+    page: const ExportPage(),
   ),
   AppDestination(
     path: '/certificate',

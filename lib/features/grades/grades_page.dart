@@ -9,6 +9,7 @@ import '../calculator/calculator_math.dart';
 import '../calculator/simulations.dart';
 import '../subjects/subject_looks.dart';
 import 'grade_math.dart';
+import 'grade_insights.dart';
 import 'grades_export.dart';
 import 'grade_models.dart';
 import 'grades_providers.dart';
@@ -143,6 +144,7 @@ class _SubjectList extends ConsumerWidget {
             ),
           ),
         ),
+        GradeInsights(overview: overview),
         if (simulated.isNotEmpty)
           MaxWidth(
             child: Card(

@@ -26,7 +26,7 @@ void main() {
 
     await tester.tap(find.text('Noten').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mathematik'));
+    await tester.tap(find.widgetWithText(ListTile, 'Mathematik'));
     await tester.pumpAndSettle();
     expect(find.text('Notenverlauf'), findsOneWidget); // chart
     await tester.tap(find.byTooltip('Notenrechner'));
@@ -71,7 +71,7 @@ void main() {
     expect(find.text('6,64'), findsOneWidget);
 
     // Remove it again from the calculator.
-    await tester.tap(find.text('Mathematik'));
+    await tester.tap(find.widgetWithText(ListTile, 'Mathematik'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Notenrechner'));
     await tester.pumpAndSettle();

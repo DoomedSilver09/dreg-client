@@ -9,6 +9,7 @@ import '../grades/grade_math.dart';
 import '../shell/page_scaffold.dart';
 import '../sync/sync_controller.dart';
 import 'dashboard_hero.dart';
+import 'countdowns.dart';
 import 'study_plan.dart';
 import 'dashboard_models.dart';
 import 'dashboard_providers.dart';
@@ -100,6 +101,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       body: Column(
         children: [
           const DashboardHero(),
+          if (_upcoming) const CountdownRow(),
           if (_upcoming) const StudyPlanCard(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

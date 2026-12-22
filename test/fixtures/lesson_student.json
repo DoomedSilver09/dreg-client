@@ -1,0 +1,78 @@
+[
+  {
+    "date": "2026-12-16",
+    "hour": 1,
+    "toHour": 2,
+    "subject": {
+      "id": 3,
+      "name": "Mathematik"
+    },
+    "classId": 42,
+    "className": "3A",
+    "teachers": [
+      {
+        "firstName": "Maria",
+        "lastName": "Rossi"
+      }
+    ],
+    "lessonContents": [
+      {
+        "name": "Lineare Gleichungssysteme: Einsetzungsverfahren"
+      }
+    ],
+    "homeworkExams": [
+      {
+        "name": "S. 58 Nr. 3, 4",
+        "homeworkTypeName": "Hausaufgabe"
+      }
+    ],
+    "observations": [],
+    "lessonTypeName": "Unterricht",
+    "isSubstitute": false
+  },
+  {
+    "date": "2026-12-16",
+    "hour": 3,
+    "subject": {
+      "id": 5,
+      "name": "Englisch"
+    },
+    "classId": 42,
+    "teachers": [
+      {
+        "firstName": "John",
+        "lastName": "Smith"
+      }
+    ],
+    "lessonContents": [
+      {
+        "name": "Unit 5: reading"
+      }
+    ],
+    "observations": [
+      {
+        "typeName": "Hausaufgabe vergessen",
+        "note": ""
+      }
+    ],
+    "classComment": "Klasse unruhig"
+  },
+  {
+    "date": "2026-12-15",
+    "hour": 2,
+    "subject": {
+      "id": 4,
+      "name": "Deutsch"
+    },
+    "classId": 42,
+    "teachers": [
+      "Anna Bauer"
+    ],
+    "lessonContents": [
+      {
+        "name": "Erörterung: Aufbau"
+      }
+    ],
+    "isSubstitute": true
+  }
+]

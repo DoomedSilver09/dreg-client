@@ -754,5 +754,102 @@
   "subjectShort": "Kürzel",
   "subjectColor": "Farbe",
   "subjectFocus": "Fokusfach",
-  "subjectFocusSubtitle": "Steht oben und bekommt mehr Lerntage"
+  "subjectFocusSubtitle": "Steht oben und bekommt mehr Lerntage",
+  "navClassbook": "Klassenbuch",
+  "navMaterials": "Materialien",
+  "navExport": "Daten exportieren",
+  "classbookEmpty": "Keine Einträge im Klassenbuch.",
+  "classbookSubstitute": "Supplenz",
+  "materialsEmpty": "Keine Unterrichtsmaterialien gefunden.",
+  "breakChristmas": "Weihnachtsferien",
+  "breakCarnival": "Faschingsferien",
+  "breakEaster": "Osterferien",
+  "breakSummer": "Sommerferien",
+  "countdownDays": "{days, plural, =0{heute} =1{1 Tag} other{{days} Tage}}",
+  "@countdownDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownFrom": "ab ca. {date}",
+  "@countdownFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownOn": "ca. {date}",
+  "@countdownOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownDeadline": "Notenschluss {semester}. Semester",
+  "@countdownDeadline": {
+    "placeholders": {
+      "semester": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownProgress": "{percent} % geschafft",
+  "@countdownProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesReportAverage": "Zeugnisdurchschnitt (geschätzt)",
+  "gradesTrend": "Trend (30 Tage)",
+  "gradesStrongest": "Stärkstes Fach",
+  "trendRising": "steigend",
+  "trendFalling": "fallend",
+  "trendSteady": "gleichbleibend",
+  "testsTab": "Prüfungen",
+  "testsUpcoming": "Kommende Prüfungen",
+  "testsPast": "Vergangene Prüfungen",
+  "testsNone": "Keine",
+  "calendarWeekView": "Wochenansicht",
+  "calendarListView": "Tagesliste",
+  "notifyMensa": "Mensa: jetzt anmelden",
+  "syncMensa": "Mensa-Erinnerung",
+  "syncMensaAt": "{days} ab {time}",
+  "@syncMensaAt": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMensaExplain": "An den gewählten Tagen einmal erinnern, dich für die Mensa anzumelden.",
+  "exportChoose": "Was soll in die Datei?",
+  "exportChooseSubtitle": "Nur auf deinem Gerät erstellt, nichts wird hochgeladen.",
+  "exportAllTitle": "Digitales Register",
+  "exportHomework": "Hausaufgaben",
+  "exportTimetable": "Stundenplan (diese Woche)",
+  "exportHours": "Stunden",
+  "exportStatus": "Status",
+  "exportReason": "Begründung",
+  "exportTeachers": "Lehrpersonen",
+  "exportRooms": "Räume",
+  "exportFrom": "Von",
+  "exportMessageSubject": "Betreff",
+  "exportText": "Text",
+  "exportPartial": "Nicht alles konnte geladen werden; fehlende Teile fehlen in der Datei.",
+  "exportIcs": "Prüfungen & Aufgaben in den Kalender",
+  "exportIcsSubtitle": "Kalenderdatei (.ics) zum Importieren in jede Kalender-App, ohne Berechtigung",
+  "settingsAppLock": "App-Sperre",
+  "settingsAppLockSubtitle": "Fingerabdruck, Gesicht oder Geräte-PIN beim Öffnen",
+  "lockReason": "dreg-client entsperren",
+  "lockTitle": "Gesperrt",
+  "lockUnlock": "Entsperren"
 }

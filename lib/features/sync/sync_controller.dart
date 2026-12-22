@@ -288,6 +288,7 @@ class SyncController extends Notifier<SyncStatus> {
           now.difference(last) >= SyncSettings.backgroundInterval,
       now: now,
       remindTestsAt: ref.read(syncSettingsProvider).testReminderHour,
+      mensa: ref.read(syncSettingsProvider).mensa,
     );
     // The user may have signed out meanwhile.
     if (!ref.mounted || ref.read(sessionProvider) != session) return;

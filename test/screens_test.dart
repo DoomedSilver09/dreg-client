@@ -94,12 +94,26 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Gesamtdurchschnitt'), findsOneWidget);
-      expect(find.text('Mathematik'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Mathematik'), findsOneWidget);
       // Maths: (5.5 + 6.25 + 7 * 0.5) / 2.5 = 6.10
       expect(find.text('6,10'), findsOneWidget);
-      expect(find.text('Noch keine Noten'), findsOneWidget); // Religion
+      // Religion, below the new insights card.
+      final list = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Noch keine Noten'),
+        300,
+        scrollable: list.last,
+      );
+      expect(find.text('Noch keine Noten'), findsOneWidget);
 
-      await tester.tap(find.text('Mathematik'));
+      await tester.scrollUntilVisible(
+        find.widgetWithText(ListTile, 'Mathematik'),
+        -300,
+        scrollable: list.last,
+      );
+      await tester.tap(find.widgetWithText(ListTile, 'Mathematik'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, 'Mathematik'), findsOneWidget);
       expect(find.text('Test (annulliert)'), findsOneWidget);

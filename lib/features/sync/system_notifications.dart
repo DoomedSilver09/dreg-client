@@ -73,6 +73,7 @@ String notificationRoute(String route, NotifyAccount? account) {
       subject == null
           ? l10n.notifyTestTomorrow
           : l10n.notifyTestTomorrowIn(subject),
+    NewsKind.mensa => l10n.notifyMensa,
     NewsKind.message => l10n.notifyMessage,
     NewsKind.absence => l10n.notifyAbsence,
     NewsKind.other => hideDetails ? l10n.notifyOther : item.text,
@@ -81,6 +82,7 @@ String notificationRoute(String route, NotifyAccount? account) {
   final body = switch (item.kind) {
     NewsKind.message || NewsKind.absence => item.detail ?? item.text,
     NewsKind.other => item.detail,
+    NewsKind.mensa => null,
     _ => item.text,
   };
   return (title: title, body: _short(body));

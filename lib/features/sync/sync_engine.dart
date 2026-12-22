@@ -51,6 +51,7 @@ Future<SyncOutcome> runSync({
   required bool gradesDue,
   required DateTime now,
   int? remindTestsAt,
+  ({Set<int> days, int hour})? mensa,
 }) async {
   Object? error;
   var loaded = 0;
@@ -108,6 +109,19 @@ Future<SyncOutcome> runSync({
         }
       }
     }
+  }
+  if (mensa != null &&
+      mensa.days.contains(now.weekday) &&
+      now.hour >= mensa.hour &&
+      await seen.markOnce('m:${now.year}-${now.month}-${now.day}')) {
+    reminders.add(
+      NewsItem(
+        key: 'm:${now.year}-${now.month}-${now.day}',
+        kind: NewsKind.mensa,
+        text: '',
+        route: '/dashboard',
+      ),
+    );
   }
   return SyncOutcome(
     fresh: fresh,

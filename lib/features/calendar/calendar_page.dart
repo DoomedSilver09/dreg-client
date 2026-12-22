@@ -10,6 +10,7 @@ import '../shell/app_shell.dart';
 import '../shell/page_scaffold.dart';
 import 'calendar_models.dart';
 import 'calendar_providers.dart';
+import 'tests_list.dart';
 
 /// Week timetable. Swipe (or use the arrows) to change the week; weeks are
 /// only fetched when shown and stay cached afterwards.
@@ -27,6 +28,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   final _pages = PageController(initialPage: _origin);
   final _thisMonday = currentSchoolWeek(DateTime.now());
   int _page = _origin;
+  bool _tests = false;
+  bool _grid = false;
 
   DateTime _mondayFor(int page) =>
       _thisMonday.add(Duration(days: 7 * (page - _origin)));
@@ -52,9 +55,43 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         '${DateFormat.MMMd(l10n.localeName).format(monday)} – '
         '${DateFormat.yMMMd(l10n.localeName).format(friday)}';
 
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final mode = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: SegmentedButton<bool>(
+        key: const Key('calendar.mode'),
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(value: false, label: Text(l10n.navCalendar)),
+          ButtonSegment(value: true, label: Text(l10n.testsTab)),
+        ],
+        selected: {_tests},
+        onSelectionChanged: (s) => setState(() => _tests = s.first),
+      ),
+    );
+    if (_tests) {
+      return PageScaffold(
+        title: l10n.navCalendar,
+        body: Column(
+          children: [
+            mode,
+            const Expanded(child: TestsList()),
+          ],
+        ),
+      );
+    }
     return PageScaffold(
       title: l10n.navCalendar,
       actions: [
+        if (!wide)
+          IconButton(
+            key: const Key('calendar.grid'),
+            tooltip: _grid ? l10n.calendarListView : l10n.calendarWeekView,
+            icon: Icon(
+              _grid ? Icons.view_agenda_outlined : Icons.view_week_outlined,
+            ),
+            onPressed: () => setState(() => _grid = !_grid),
+          ),
         if (_page != _origin)
           IconButton(
             tooltip: l10n.calendarThisWeek,
@@ -64,6 +101,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       ],
       body: Column(
         children: [
+          mode,
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Row(
@@ -93,7 +131,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               controller: _pages,
               onPageChanged: (p) => setState(() => _page = p),
               itemBuilder: (context, page) =>
-                  _WeekView(monday: _mondayFor(page)),
+                  _WeekView(monday: _mondayFor(page), grid: _grid),
             ),
           ),
         ],
@@ -103,9 +141,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 }
 
 class _WeekView extends ConsumerWidget {
-  const _WeekView({required this.monday});
+  const _WeekView({required this.monday, this.grid = false});
 
   final DateTime monday;
+  final bool grid;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,7 +168,7 @@ class _WeekView extends ConsumerWidget {
                   ),
                 ],
               )
-            : wide
+            : wide || grid
             ? _WeekGrid(days: w.days)
             : _DayList(days: days);
         return RefreshIndicator(

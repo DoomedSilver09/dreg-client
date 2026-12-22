@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -98,6 +99,25 @@ class SyncSettingsSection extends ConsumerWidget {
           onChanged: s.notify
               ? (v) => set((s) => s.copyWith(hideDetails: v))
               : null,
+        ),
+        ListTile(
+          key: const Key('sync.mensa'),
+          enabled: s.notify,
+          leading: const Icon(Icons.restaurant),
+          title: Text(l10n.syncMensa),
+          subtitle: Text(
+            s.mensaDays.isEmpty
+                ? l10n.syncTestReminderOff
+                : l10n.syncMensaAt(
+                    [
+                      for (final d in (s.mensaDays.toList()..sort()))
+                        DateFormat.E(l10n.localeName)
+                            .format(DateTime(2024, 1, d)),
+                    ].join(', '),
+                    '${s.mensaHour}:00',
+                  ),
+          ),
+          onTap: s.notify ? () => _pickMensa(context, s, set) : null,
         ),
         ListTile(
           key: const Key('sync.testReminder'),
@@ -230,5 +250,74 @@ class _BatteryHintState extends State<_BatteryHint> {
       trailing: const Icon(Icons.open_in_new),
       onTap: _system.openAppSettings,
     );
+  }
+}
+
+Future<void> _pickMensa(
+  BuildContext context,
+  SyncSettings current,
+  void Function(SyncSettings Function(SyncSettings)) set,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final picked = await showDialog<({Set<int> days, int hour})>(
+    context: context,
+    builder: (context) {
+      var days = {...current.mensaDays};
+      var hour = current.mensaHour;
+      return StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(l10n.syncMensa),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.syncMensaExplain),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (var d = 1; d <= 6; d++)
+                    FilterChip(
+                      key: Key('mensa.day.$d'),
+                      // 1 Jan 2024 was a Monday.
+                      label: Text(
+                        DateFormat.E(l10n.localeName)
+                            .format(DateTime(2024, 1, d)),
+                      ),
+                      selected: days.contains(d),
+                      onSelected: (on) =>
+                          setState(() => on ? days.add(d) : days.remove(d)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButton<int>(
+                value: hour,
+                onChanged: (h) => setState(() => hour = h ?? hour),
+                items: [
+                  for (var h = 6; h <= 14; h++)
+                    DropdownMenuItem(value: h, child: Text('$h:00')),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('mensa.save'),
+              onPressed: () => Navigator.pop(context, (days: days, hour: hour)),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  if (picked != null) {
+    set((s) => s.copyWith(mensaDays: picked.days, mensaHour: picked.hour));
   }
 }

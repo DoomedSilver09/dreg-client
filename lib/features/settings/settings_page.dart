@@ -10,6 +10,7 @@ import '../auth/unofficial_notice.dart';
 import '../../core/db/offline_data.dart';
 import '../desktop/desktop_settings_section.dart';
 import '../sync/sync_settings_section.dart';
+import '../lock/app_lock.dart';
 import 'settings.dart';
 import 'update.dart';
 import 'update_flow.dart';
@@ -38,6 +39,7 @@ class SettingsPage extends ConsumerWidget {
               subtitle: Text(_designName(l10n, settings.design)),
               onTap: () => _pickDesign(context, ref, settings.design),
             ),
+            const AppLockTile(),
             ListTile(
               key: const Key('settings.accent'),
               leading: Icon(

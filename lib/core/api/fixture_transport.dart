@@ -41,6 +41,7 @@ class FixtureTransport implements ApiTransport {
     'api/message/getMyMessages': 'messages.json',
     'api/notification/unread': 'notifications_unread.json',
     'api/profile/get': 'profile.json',
+    'api/lesson/student': 'lesson_student.json',
   };
 
   /// Endpoints that would change data on the server; they just succeed.
@@ -61,6 +62,11 @@ class FixtureTransport implements ApiTransport {
     if (_writes.contains(path)) return {'success': true};
 
     switch (path) {
+      case 'api/courseContent/getCourse':
+        // Only Mathematik has a course in the demo; the server answers
+        // others with nothing (or 403).
+        if (body['subjectId'] != 3) return '';
+        return jsonDecode(await _load('course_content.json'));
       case 'api/calendar/student':
         // Show the reference timetable in whatever week was asked for.
         final start = DateTime.tryParse('${body['startDate']}');
@@ -189,6 +195,7 @@ class FixtureTransport implements ApiTransport {
   Future<String> getText(String path) async {
     if (path == '' || path == '/') return _load('home.html');
     if (path == 'student/certificate') return _load('certificate.html');
+    if (path.startsWith('register/student')) return '';
     if (path == 'logout') return '';
     throw ApiException('No demo data for this page', path: path);
   }

@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,44 +129,126 @@ class _Stats extends StatelessWidget {
       (l10n.absencesStatForSchool, stats.forSchool?.toString()),
     ].where((t) => t.$2 != null).toList();
     if (tiles.isEmpty) return const SizedBox.shrink();
+    final scheme = theme.colorScheme;
+    final pie = [
+      (stats.justified, scheme.primary, l10n.absencesStatJustified),
+      (stats.notJustified, scheme.error, l10n.absencesStatNotJustified),
+      (stats.forSchool, scheme.tertiary, l10n.absencesStatForSchool),
+    ].where((p) => (p.$1 ?? 0) > 0).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Card.filled(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final perRow = c.maxWidth >= 560 ? 6 : 3;
-              final w = c.maxWidth / perRow;
-              return Wrap(
-                runSpacing: 12,
-                children: [
-                  for (final (label, value) in tiles)
-                    SizedBox(
-                      width: w,
-                      child: Column(
-                        children: [
-                          Text(value!, style: theme.textTheme.headlineSmall),
-                          const SizedBox(height: 2),
-                          Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+          child: Column(
+            children: [
+              LayoutBuilder(
+                builder: (context, c) {
+                  final perRow = c.maxWidth >= 560 ? 6 : 3;
+                  final w = c.maxWidth / perRow;
+                  return Wrap(
+                    runSpacing: 12,
+                    children: [
+                      for (final (label, value) in tiles)
+                        SizedBox(
+                          width: w,
+                          child: Column(
+                            children: [
+                              Text(
+                                value!,
+                                style: theme.textTheme.headlineSmall,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                    ],
+                  );
+                },
+              ),
+              if (pie.length > 1) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  key: const Key('absences.pie'),
+                  height: 140,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 120,
+                        child: PieChart(
+                          PieChartData(
+                            centerSpaceRadius: 28,
+                            sectionsSpace: 2,
+                            sections: [
+                              for (final (n, color, _) in pie)
+                                PieChartSectionData(
+                                  value: n!.toDouble(),
+                                  color: color,
+                                  radius: 36,
+                                  title: '$n',
+                                  titleStyle: theme.textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                ],
-              );
-            },
+                      const SizedBox(width: 16),
+                      Flexible(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final (_, color, label) in pie)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.circle, size: 12, color: color),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        label,
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
     );
   }
 }
+
+String absenceStatusText(AppLocalizations l10n, AbsenceStatus s) => switch (s) {
+  AbsenceStatus.justified => l10n.absenceJustified,
+  AbsenceStatus.forSchool => l10n.absenceForSchool,
+  AbsenceStatus.notJustified => l10n.absenceNotJustified,
+  AbsenceStatus.notYetJustified => l10n.absenceNotYetJustified,
+};
 
 /// "1.–6. Stunde", "1., 3. Stunde" in the user's language.
 String hoursText(AppLocalizations l10n, Iterable<int> hours) {

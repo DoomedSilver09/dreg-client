@@ -17,7 +17,16 @@ class SyncSettings {
     this.background = true,
     this.allAccounts = true,
     this.testReminderHour = 18,
+    this.mensaDays = const {},
+    this.mensaHour = 9,
   });
+
+  /// Weekdays (1 = Monday) with a canteen reminder; empty: off.
+  final Set<int> mensaDays;
+  final int mensaHour;
+
+  ({Set<int> days, int hour})? get mensa =>
+      mensaDays.isEmpty ? null : (days: mensaDays, hour: mensaHour);
 
   /// From this hour on, the evening before a test, one reminder; null off.
   final int? testReminderHour;
@@ -70,6 +79,11 @@ class SyncSettings {
         final h when reminderHours.contains(h) => h,
         _ => null, // -1: off
       },
+      mensaDays: {
+        for (final d in p.getStringList('${_p}mensaDays') ?? const <String>[])
+          if (int.tryParse(d) case final n? when n >= 1 && n <= 7) n,
+      },
+      mensaHour: (p.getInt('${_p}mensaHour') ?? 9).clamp(6, 14),
     );
   }
 
@@ -84,6 +98,8 @@ class SyncSettings {
     await p.setBool('${_p}background', background);
     await p.setBool('${_p}allAccounts', allAccounts);
     await p.setInt('${_p}testReminderHour', testReminderHour ?? -1);
+    await p.setStringList('${_p}mensaDays', [for (final d in mensaDays) '$d']);
+    await p.setInt('${_p}mensaHour', mensaHour);
   }
 
   SyncSettings copyWith({
@@ -97,6 +113,8 @@ class SyncSettings {
     bool? background,
     bool? allAccounts,
     int? Function()? testReminderHour,
+    Set<int>? mensaDays,
+    int? mensaHour,
   }) => SyncSettings(
     refreshMinutes: refreshMinutes ?? this.refreshMinutes,
     notify: notify ?? this.notify,
@@ -110,6 +128,8 @@ class SyncSettings {
     testReminderHour: testReminderHour != null
         ? testReminderHour()
         : this.testReminderHour,
+    mensaDays: mensaDays ?? this.mensaDays,
+    mensaHour: mensaHour ?? this.mensaHour,
   );
 }
 

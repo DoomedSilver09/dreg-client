@@ -61,7 +61,10 @@ bool newsFilterMatches(NewsFilter f, NewsKind k) => switch (f) {
   NewsFilter.all => true,
   NewsFilter.grades => k == NewsKind.grade || k == NewsKind.observation,
   NewsFilter.school =>
-    k == NewsKind.test || k == NewsKind.homework || k == NewsKind.reminder,
+    k == NewsKind.test ||
+        k == NewsKind.homework ||
+        k == NewsKind.reminder ||
+        k == NewsKind.mensa,
   NewsFilter.messages => k == NewsKind.message || k == NewsKind.other,
   NewsFilter.absences => k == NewsKind.absence,
 };
@@ -195,6 +198,7 @@ class _EntryTile extends StatelessWidget {
         scheme.surfaceContainerHighest,
       ),
       NewsKind.reminder => (Icons.alarm, scheme.errorContainer),
+      NewsKind.mensa => (Icons.restaurant, scheme.tertiaryContainer),
       NewsKind.other => (
         Icons.notifications_none,
         scheme.surfaceContainerHighest,

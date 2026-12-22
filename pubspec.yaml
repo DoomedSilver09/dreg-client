@@ -31,6 +31,7 @@ dependencies:
   intl: any
   # Material widgets moved out of the Flutter SDK in 3.47+.
   launch_at_startup: ^0.6.0
+  local_auth: ^3.0.4
   material_ui: ^1.14.0
   open_filex: ^5.0.0
   path_provider: ^2.1.7

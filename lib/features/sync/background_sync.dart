@@ -239,6 +239,7 @@ Future<void> checkSavedAccount({
         },
         now: now,
         remindTestsAt: settings.notify ? settings.testReminderHour : null,
+        mensa: settings.notify ? settings.mensa : null,
       );
       if (outcome.checkedGrades) {
         await prefs.setInt(

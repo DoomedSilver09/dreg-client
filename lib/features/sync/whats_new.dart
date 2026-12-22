@@ -14,6 +14,9 @@ enum NewsKind {
 
   /// The app's own reminder: a test tomorrow (not something new).
   reminder,
+
+  /// The app's own reminder to sign up for the school canteen.
+  mensa,
   other,
 }
 
@@ -59,7 +62,7 @@ class NewsItem {
     NewsKind.test || NewsKind.homework => s.homework,
     NewsKind.message => s.messages,
     NewsKind.absence => s.absences,
-    NewsKind.reminder || NewsKind.other => true,
+    NewsKind.reminder || NewsKind.mensa || NewsKind.other => true,
   };
 }
 
