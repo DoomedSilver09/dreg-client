@@ -47,6 +47,8 @@ class FixtureTransport implements ApiTransport {
   /// Endpoints that would change data on the server; they just succeed.
   static const _writes = {
     'api/message/markAsRead',
+    'api/message/archiveMessage',
+    'api/message/reply',
     'api/notification/markAsRead',
     'api/profile/updateNotificationSettings',
     'api/profile/updateProfile',

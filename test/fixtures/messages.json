@@ -16,7 +16,13 @@
         "originalName": "Elternsprechtag.pdf",
         "file": "f3a1c0de.pdf"
       }
-    ]
+    ],
+    "label_incoming": true,
+    "label_outgoing": false,
+    "label_archived": false,
+    "archiveMessageEnabled": 1,
+    "showReply": true,
+    "needsResponse": true
   },
   {
     "id": 300,
@@ -27,5 +33,33 @@
     "recipientString": "4AI",
     "fromName": "Anna Beispiel",
     "submissions": []
+  },
+  {
+    "id": 302,
+    "subject": "Frage zur Projektwoche",
+    "text": "{\"ops\": [{\"insert\": \"Sehr geehrte Frau Rossi, wann beginnt die Projektwoche?\\n\"}]}",
+    "fromName": "Lena Muster",
+    "recipientString": "Maria Rossi",
+    "timeSent": "2026-01-02 16:00:00",
+    "timeRead": "2026-01-02 16:00:00",
+    "submissions": [],
+    "label_incoming": false,
+    "label_outgoing": true,
+    "label_archived": false,
+    "archiveMessageEnabled": 1
+  },
+  {
+    "id": 299,
+    "subject": "Schulfest Anmeldung",
+    "text": "{\"ops\": [{\"insert\": \"Die Anmeldung zum Schulfest ist geschlossen.\\n\"}]}",
+    "fromName": "Direktion",
+    "recipientString": "3A",
+    "timeSent": "2025-12-20 09:00:00",
+    "timeRead": "2025-12-20 09:00:00",
+    "submissions": [],
+    "label_incoming": true,
+    "label_outgoing": false,
+    "label_archived": true,
+    "archiveMessageEnabled": 2
   }
 ]

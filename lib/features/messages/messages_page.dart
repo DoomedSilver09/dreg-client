@@ -9,56 +9,195 @@ import '../shell/page_scaffold.dart';
 import 'messages_models.dart';
 import 'messages_providers.dart';
 
-class MessagesPage extends ConsumerWidget {
+enum MessageBox { inbox, sent, archived }
+
+/// Which messages a tab shows, newest first, matching [query] (subject,
+/// sender, recipients or text; case ignored).
+List<Message> messagesIn(MessageBox box, List<Message> all, String query) {
+  final q = query.trim().toLowerCase();
+  return [
+    for (final m in all)
+      if (switch (box) {
+            MessageBox.inbox => !m.outgoing && !m.archived,
+            MessageBox.sent => m.outgoing && !m.archived,
+            MessageBox.archived => m.archived,
+          } &&
+          (q.isEmpty ||
+              [
+                m.subject,
+                m.from,
+                m.recipients,
+                m.plainText,
+              ].any((s) => s != null && s.toLowerCase().contains(q))))
+        m,
+  ];
+}
+
+class MessagesPage extends ConsumerStatefulWidget {
   const MessagesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MessagesPage> createState() => _MessagesPageState();
+}
+
+class _MessagesPageState extends ConsumerState<MessagesPage> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PageScaffold(
-      title: l10n.navMessages,
-      body: AsyncBody(
-        value: ref.watch(messagesProvider),
-        onRetry: () => ref.invalidate(messagesProvider),
-        data: (messages) => RefreshIndicator(
-          onRefresh: () => refreshWithSnack(
-            context,
-            ref.read(messagesProvider.notifier).refresh,
-          ),
-          child: messages.isEmpty
-              ? ListView(
-                  children: [
-                    SizedBox(
-                      height: 320,
-                      child: EmptyView(
-                        icon: Icons.mail_outline,
-                        text: l10n.messagesEmpty,
+    final all = ref.watch(messagesProvider);
+    final unread = all.value
+        ?.where((m) => m.unread && !m.outgoing && !m.archived)
+        .length;
+    return DefaultTabController(
+      length: MessageBox.values.length,
+      child: PageScaffold(
+        title: l10n.navMessages,
+        body: Column(
+          children: [
+            MaxWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: SearchBar(
+                  key: const Key('messages.search'),
+                  controller: _search,
+                  hintText: l10n.messagesSearch,
+                  leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  trailing: [
+                    if (_query.isNotEmpty)
+                      IconButton(
+                        tooltip: l10n.cancel,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() {
+                          _search.clear();
+                          _query = '';
+                        }),
                       ),
-                    ),
                   ],
-                )
-              : ListView.builder(
-                  itemCount: messages.length,
-                  itemBuilder: (context, i) =>
-                      MaxWidth(child: _MessageTile(message: messages[i])),
+                  onChanged: (v) => setState(() => _query = v),
                 ),
+              ),
+            ),
+            TabBar(
+              key: const Key('messages.tabs'),
+              tabs: [
+                Tab(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          l10n.messagesInbox,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (unread != null && unread > 0) ...[
+                        const SizedBox(width: 6),
+                        Badge(label: Text('$unread')),
+                      ],
+                    ],
+                  ),
+                ),
+                Tab(text: l10n.messagesSent),
+                Tab(text: l10n.messagesArchived),
+              ],
+            ),
+            Expanded(
+              child: AsyncBody(
+                value: all,
+                onRetry: () => ref.invalidate(messagesProvider),
+                data: (messages) => TabBarView(
+                  children: [
+                    for (final box in MessageBox.values)
+                      _MessageList(
+                        box: box,
+                        messages: messagesIn(box, messages, _query),
+                        searching: _query.trim().isNotEmpty,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+class _MessageList extends ConsumerWidget {
+  const _MessageList({
+    required this.box,
+    required this.messages,
+    required this.searching,
+  });
+
+  final MessageBox box;
+  final List<Message> messages;
+  final bool searching;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return RefreshIndicator(
+      onRefresh: () => refreshWithSnack(
+        context,
+        ref.read(messagesProvider.notifier).refresh,
+      ),
+      child: messages.isEmpty
+          ? ListView(
+              children: [
+                SizedBox(
+                  height: 320,
+                  child: EmptyView(
+                    icon: switch (box) {
+                      MessageBox.inbox => Icons.mail_outline,
+                      MessageBox.sent => Icons.send_outlined,
+                      MessageBox.archived => Icons.archive_outlined,
+                    },
+                    text: searching
+                        ? l10n.messagesNoMatch
+                        : switch (box) {
+                            MessageBox.inbox => l10n.messagesEmpty,
+                            MessageBox.sent => l10n.messagesSentEmpty,
+                            MessageBox.archived => l10n.messagesArchivedEmpty,
+                          },
+                  ),
+                ),
+              ],
+            )
+          : ListView.builder(
+              itemCount: messages.length,
+              itemBuilder: (context, i) => MaxWidth(
+                child: _MessageTile(message: messages[i], box: box),
+              ),
+            ),
+    );
+  }
+}
+
 class _MessageTile extends StatelessWidget {
-  const _MessageTile({required this.message});
+  const _MessageTile({required this.message, required this.box});
 
   final Message message;
+  final MessageBox box;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final m = message;
-    final from = m.from ?? '';
+    // In "Sent", who it went to matters, not who sent it.
+    final from = (box == MessageBox.sent ? m.recipients : m.from) ?? '';
     final initial = from.isEmpty ? '?' : from.characters.first.toUpperCase();
     final strong = m.unread ? FontWeight.bold : null;
     return ListTile(
@@ -85,6 +224,16 @@ class _MessageTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (m.canReply && m.response == null && box == MessageBox.inbox)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Icon(
+                Icons.reply,
+                size: 20,
+                color: theme.colorScheme.tertiary,
+                semanticLabel: l10n.messageAnswerWanted,
+              ),
+            ),
           if (m.attachments.isNotEmpty)
             Icon(
               Icons.attach_file,

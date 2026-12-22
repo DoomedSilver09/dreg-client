@@ -10,7 +10,15 @@ String delta(List<Map<String, Object?>> ops) => jsonEncode({'ops': ops});
 void main() {
   test('parses the messages fixture', () async {
     final list = Message.listFromJson(await loadJsonFixture('messages.json'));
-    expect(list.map((m) => m.id), [301, 300]); // newest first
+    expect(list.map((m) => m.id), [301, 300, 302, 299]); // newest first
+    final byId = {for (final m in list) m.id: m};
+    expect(
+      (byId[301]!.canReply, byId[301]!.outgoing, byId[301]!.archived),
+      (true, false, false),
+    );
+    // No labels at all: an incoming message that cannot be archived.
+    expect((byId[300]!.outgoing, byId[300]!.canArchive), (false, false));
+    expect((byId[302]!.outgoing, byId[299]!.archived), (true, true));
     final m = list.first;
     expect(m.subject, 'Elternsprechtag am 22. Jänner');
     expect(m.from, 'Direktion');

@@ -127,9 +127,33 @@ class Message {
     this.from,
     this.recipients,
     this.attachments = const [],
+    this.outgoing = false,
+    this.archived = false,
+    this.canArchive = false,
+    this.canReply = false,
+    this.needsResponse = false,
+    this.response,
+    this.history = const [],
   });
 
   final int id;
+
+  /// Sent by the user (the "Sent" tab).
+  final bool outgoing;
+  final bool archived;
+
+  /// The server lets this message be archived / brought back.
+  final bool canArchive;
+
+  /// The sender asked for an answer (`showReply`).
+  final bool canReply;
+  final bool needsResponse;
+
+  /// The user's answer or the server's badge for it, if any.
+  final String? response;
+
+  /// Earlier answers in this conversation (`historyString`).
+  final List<TextLine> history;
   final String subject;
   final List<TextLine> lines;
   final DateTime? sentAt;
@@ -144,21 +168,47 @@ class Message {
 
   String get plainText => lines.map((l) => l.plain).join('\n');
 
-  Message markedRead(DateTime at) => Message(
+  Message markedRead(DateTime at) => _copy(readAt: readAt ?? at);
+
+  Message withArchived(bool value) => _copy(archived: value);
+
+  Message _copy({DateTime? readAt, bool? archived}) => Message(
     id: id,
     subject: subject,
     lines: lines,
     sentAt: sentAt,
-    readAt: readAt ?? at,
+    readAt: readAt ?? this.readAt,
     from: from,
     recipients: recipients,
     attachments: attachments,
+    outgoing: outgoing,
+    archived: archived ?? this.archived,
+    canArchive: canArchive,
+    canReply: canReply,
+    needsResponse: needsResponse,
+    response: response,
+    history: history,
   );
 
-  static Message? fromJson(Map<String, Object?> j) {
+  static Message? fromJson(Map<String, Object?> json) {
+    // Sometimes wrapped: {"message": {...}}.
+    final j = asMap(json['message']) ?? json;
     final id = asInt(j['id']);
     if (id == null) return null;
+    final outgoing =
+        asBool(j['label_outgoing']) ?? (asBool(j['label_incoming']) == false);
+    final archived =
+        (asBool(j['label_archived']) ?? false) ||
+        (asBool(j['archived']) ?? false) ||
+        (asBool(j['rarchived']) ?? false);
     return Message(
+      outgoing: outgoing,
+      archived: archived,
+      canArchive: (asInt(j['archiveMessageEnabled']) ?? 0) > 0,
+      canReply: asBool(j['showReply']) ?? false,
+      needsResponse: asBool(j['needsResponse']) ?? false,
+      response: asText(j['response']) ?? asText(j['badge']),
+      history: parseMessageText(j['historyString']),
       id: id,
       subject: asText(j['subject']) ?? '',
       lines: parseMessageText(j['text']),

@@ -22,6 +22,22 @@ class MessagePage extends ConsumerStatefulWidget {
 class _MessagePageState extends ConsumerState<MessagePage> {
   bool _marked = false;
 
+  Future<void> _archive(Message m) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final archive = !m.archived;
+    try {
+      await ref.read(messagesProvider.notifier).setArchived(m, archive);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(archive ? l10n.messageArchived : l10n.messageRestored),
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+    }
+  }
+
   void _markOnce(Message m) {
     if (_marked || !m.unread) return;
     _marked = true;
@@ -37,7 +53,24 @@ class _MessagePageState extends ConsumerState<MessagePage> {
         .firstOrNull;
     if (message != null) _markOnce(message);
     return Scaffold(
-      appBar: AppBar(title: Text(message?.subject ?? l10n.navMessages)),
+      appBar: AppBar(
+        title: Text(message?.subject ?? l10n.navMessages),
+        actions: [
+          if (message != null && message.canArchive)
+            IconButton(
+              key: const Key('message.archive'),
+              tooltip: message.archived
+                  ? l10n.messageUnarchive
+                  : l10n.messageArchive,
+              icon: Icon(
+                message.archived
+                    ? Icons.unarchive_outlined
+                    : Icons.archive_outlined,
+              ),
+              onPressed: () => _archive(message),
+            ),
+        ],
+      ),
       body: AsyncBody(
         value: messages,
         onRetry: () => ref.invalidate(messagesProvider),
@@ -84,6 +117,28 @@ class _MessageBody extends StatelessWidget {
                   ),
                 const Divider(height: 32),
                 MessageText(lines: m.lines),
+                if (m.history.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.messageHistory,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  MessageText(lines: m.history),
+                ],
+                if (m.response != null) ...[
+                  const SizedBox(height: 16),
+                  Chip(
+                    avatar: const Icon(Icons.check, size: 18),
+                    label: Text(l10n.messageYourAnswer(m.response!)),
+                  ),
+                ],
+                if (m.canReply) ...[
+                  const SizedBox(height: 24),
+                  _ReplyBox(message: m),
+                ],
               ],
             ),
           ),
@@ -193,4 +248,80 @@ IconData fileIcon(String name) {
     'ppt' || 'pptx' || 'odp' => Icons.slideshow_outlined,
     _ => Icons.insert_drive_file_outlined,
   };
+}
+
+/// Answer to a message that asks for one. Sent only on "Send".
+class _ReplyBox extends ConsumerStatefulWidget {
+  const _ReplyBox({required this.message});
+
+  final Message message;
+
+  @override
+  ConsumerState<_ReplyBox> createState() => _ReplyBoxState();
+}
+
+class _ReplyBoxState extends ConsumerState<_ReplyBox> {
+  final _text = TextEditingController();
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final text = _text.text.trim();
+    if (text.isEmpty) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(messagesProvider.notifier).reply(widget.message, text);
+      _text.clear();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.messageReplySent)));
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const Key('message.reply'),
+          controller: _text,
+          enabled: !_sending,
+          minLines: 3,
+          maxLines: 8,
+          maxLength: 2000,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: l10n.messageReply,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: FilledButton.icon(
+            key: const Key('message.send'),
+            onPressed: _sending || _text.text.trim().isEmpty ? null : _send,
+            icon: _sending
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.send),
+            label: Text(l10n.messageSend),
+          ),
+        ),
+      ],
+    );
+  }
 }
