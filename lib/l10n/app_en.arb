@@ -278,5 +278,21 @@
   "notifyForAccount": "{account} · {title}",
   "widgetFooterAccount": "{account} · {footer}",
   "syncAllAccounts": "Check all accounts",
-  "syncAllAccountsSubtitle": "Notifications for the other accounts with a saved password too, e.g. for each child. Every 15 minutes; not with two-factor sign-in."
+  "syncAllAccountsSubtitle": "Notifications for the other accounts with a saved password too, e.g. for each child. Every 15 minutes; not with two-factor sign-in.",
+  "settingsDesign": "Design",
+  "designAuto": "Automatic",
+  "designAutoSubtitle": "Jordan on the phone, Zion on the computer",
+  "designJordan": "Jordan – river in the desert",
+  "designZion": "Zion – city on the hill",
+  "designClassic": "Classic",
+  "heroMorning": "Good morning, {name}!",
+  "heroDay": "Hello, {name}!",
+  "heroEvening": "Good evening, {name}!",
+  "heroOpen": "{count, plural, =0{Nothing open} other{{count} open this week}}",
+  "heroTests": "{count, plural, =1{1 test} other{{count} tests}}",
+  "entryEntered": "Entered {time}",
+  "entrySeen": "Seen {time}",
+  "entrySeenExplained": "The server doesn't say when this was entered. This is when the app first saw it.",
+  "syncBatteryHint": "Battery optimisation holds back notifications",
+  "syncBatteryHintSubtitle": "Android may delay the background check. Tap here and set \"Battery\" to \"Unrestricted\". The app still checks only every 15 minutes and not when the battery is low."
 }

@@ -63,9 +63,59 @@ DateTime? asDate(Object? v) {
   return DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
 }
 
-/// `yyyy-MM-dd HH:mm:ss` (server local time) → local [DateTime].
+/// `yyyy-MM-dd HH:mm:ss` (server local time) → local [DateTime]. Also
+/// accepts `dd.MM.yyyy[ HH:mm[:ss]]` and Unix seconds/milliseconds.
 DateTime? asDateTime(Object? v) {
+  if (v is int && v > 100000000) {
+    return DateTime.fromMillisecondsSinceEpoch(v < 100000000000 ? v * 1000 : v);
+  }
   final s = asString(v)?.trim();
   if (s == null || s.isEmpty) return null;
-  return DateTime.tryParse(s.replaceFirst(' ', 'T'));
+  final iso = DateTime.tryParse(s.replaceFirst(' ', 'T'));
+  if (iso != null) return iso;
+  return _dottedDateTime.firstMatch(s) == null ? null : _dotted(s);
+}
+
+final _dottedDateTime = RegExp(
+  r'(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?',
+);
+
+DateTime? _dotted(String s) {
+  final m = _dottedDateTime.firstMatch(s);
+  if (m == null) return null;
+  int n(int i) => int.tryParse(m[i] ?? '') ?? 0;
+  if (n(2) < 1 || n(2) > 12 || n(1) < 1 || n(1) > 31) return null;
+  return DateTime(n(3), n(2), n(1), n(4), n(5), n(6));
+}
+
+final _entryKey = RegExp(
+  r'creat|insert|entered|timestamp|time_stamp',
+  caseSensitive: false,
+);
+
+/// When a teacher entered something. The known field is `createdTimeStamp`;
+/// other spellings and a date inside the `created` text ("Lehrer,
+/// 16.12.2026 14:05") are accepted too, in case the server differs.
+/// Ignores `cancelled…` and `updated…` fields.
+DateTime? entryTime(Map<String, Object?> j) {
+  for (final k in const [
+    'createdTimeStamp',
+    'createdAt',
+    'created_at',
+    'insertTimeStamp',
+    'enteredAt',
+  ]) {
+    if (asDateTime(j[k]) case final t?) return t;
+  }
+  for (final e in j.entries) {
+    final k = e.key.toLowerCase();
+    if (k.contains('cancel') || k.contains('update') || k == 'created') {
+      continue;
+    }
+    if (_entryKey.hasMatch(k)) {
+      if (asDateTime(e.value) case final t?) return t;
+    }
+  }
+  final created = asString(j['created']);
+  return created == null ? null : _dotted(created) ?? asDateTime(created);
 }

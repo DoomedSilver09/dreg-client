@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/widgets/entry_time.dart';
 import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
 import '../calculator/grade_chart.dart';
@@ -136,18 +137,21 @@ class _DetailList extends StatelessWidget {
                     ? const TextStyle(decoration: TextDecoration.lineThrough)
                     : null,
               ),
-              subtitle: Text(
-                [
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    [
                       if (g.date != null) shortDate(l10n, g.date!),
                       if (g.type != null && g.type != g.name) g.type!,
                       l10n.gradeWeight(g.weight),
                       if (g.cancelled) l10n.gradeCancelled,
-                    ].join(' · ') +
-                    (g.createdAt == null
-                        ? ''
-                        : '\n${l10n.newsEnteredAt(dayAndTime(l10n, g.createdAt!))}'),
+                    ].join(' · '),
+                  ),
+                  EntryTime(entered: g.createdAt),
+                ],
               ),
-              isThreeLine: g.createdAt != null,
               onTap: () => _showGrade(context, g),
             ),
           ),
@@ -158,11 +162,18 @@ class _DetailList extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.visibility_outlined),
                 title: Text(o.type),
-                subtitle: Text(
-                  [
-                    if (o.date != null) shortDate(l10n, o.date!),
-                    ?o.note,
-                  ].join(' · '),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      [
+                        if (o.date != null) shortDate(l10n, o.date!),
+                        ?o.note,
+                      ].join(' · '),
+                    ),
+                    EntryTime(entered: o.createdAt),
+                  ],
                 ),
               ),
             ),

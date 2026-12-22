@@ -3,7 +3,13 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/platform.dart';
 import '../../core/preferences.dart';
+import '../../core/theme.dart';
+
+/// Which look the app has; [auto] = the Jordan river on phones, Zion on
+/// the computer.
+enum DesignChoice { auto, jordan, zion, classic }
 
 /// User-adjustable settings. Immutable; change them via [SettingsController].
 class AppSettings {
@@ -13,7 +19,18 @@ class AppSettings {
     this.languageCode,
     this.updateCheck = true,
     this.noticeAccepted = false,
+    this.design = DesignChoice.auto,
   });
+
+  final DesignChoice design;
+
+  AppDesign get resolvedDesign => switch (design) {
+    DesignChoice.auto =>
+      AppPlatform.isDesktop ? AppDesign.zion : AppDesign.jordan,
+    DesignChoice.jordan => AppDesign.jordan,
+    DesignChoice.zion => AppDesign.zion,
+    DesignChoice.classic => AppDesign.classic,
+  };
 
   final ThemeMode themeMode;
 
@@ -37,12 +54,14 @@ class AppSettings {
     String? Function()? languageCode,
     bool? updateCheck,
     bool? noticeAccepted,
+    DesignChoice? design,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     amoled: amoled ?? this.amoled,
     languageCode: languageCode != null ? languageCode() : this.languageCode,
     updateCheck: updateCheck ?? this.updateCheck,
     noticeAccepted: noticeAccepted ?? this.noticeAccepted,
+    design: design ?? this.design,
   );
 }
 
@@ -52,6 +71,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kLanguage = 'settings.language';
   static const _kUpdateCheck = 'settings.updateCheck';
   static const _kNotice = 'settings.noticeAccepted';
+  static const _kDesign = 'settings.design';
 
   @override
   AppSettings build() {
@@ -65,6 +85,9 @@ class SettingsController extends Notifier<AppSettings> {
       languageCode: AppSettings.supportedLanguages.contains(lang) ? lang : null,
       updateCheck: p.getBool(_kUpdateCheck) ?? true,
       noticeAccepted: p.getBool(_kNotice) ?? false,
+      design:
+          DesignChoice.values.asNameMap()[p.getString(_kDesign)] ??
+          DesignChoice.auto,
     );
   }
 
@@ -93,6 +116,11 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setUpdateCheck(bool value) async {
     state = state.copyWith(updateCheck: value);
     await _p.setBool(_kUpdateCheck, value);
+  }
+
+  Future<void> setDesign(DesignChoice value) async {
+    state = state.copyWith(design: value);
+    await _p.setString(_kDesign, value.name);
   }
 
   Future<void> acceptNotice() async {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/school_host.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/design_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../home_widgets/home_widgets.dart';
 import '../auth/account_look.dart';
@@ -132,28 +134,130 @@ class _AppShellState extends ConsumerState<AppShell> {
           const OfflineBanner(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        // Sections outside the bar highlight "More".
-        selectedIndex: barIndex >= 0 ? barIndex : primary.length,
-        onDestinationSelected: (i) => i < primary.length
-            ? _go(primary[i])
-            : _scaffoldKey.currentState?.openDrawer(),
-        destinations: [
-          for (final i in primary)
+      bottomNavigationBar: _DesignedBar(
+        child: NavigationBar(
+          // Sections outside the bar highlight "More".
+          selectedIndex: barIndex >= 0 ? barIndex : primary.length,
+          onDestinationSelected: (i) => i < primary.length
+              ? _go(primary[i])
+              : _scaffoldKey.currentState?.openDrawer(),
+          destinations: [
+            for (final i in primary)
+              NavigationDestination(
+                icon: Icon(appDestinations[i].icon),
+                selectedIcon: Icon(appDestinations[i].selectedIcon),
+                label: appDestinations[i].label(l10n),
+              ),
             NavigationDestination(
-              icon: Icon(appDestinations[i].icon),
-              selectedIcon: Icon(appDestinations[i].selectedIcon),
-              label: appDestinations[i].label(l10n),
+              icon: Badge(
+                isLabelVisible: unseen > 0,
+                label: Text('$unseen'),
+                child: const Icon(Icons.menu),
+              ),
+              label: l10n.navMore,
             ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: unseen > 0,
-              label: Text('$unseen'),
-              child: const Icon(Icons.menu),
-            ),
-            label: l10n.navMore,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The phone's bottom bar; in the Jordan and Zion designs with a wavy (or
+/// battlemented) top edge.
+class _DesignedBar extends StatelessWidget {
+  const _DesignedBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final design = DesignDecor.of(context);
+    if (design == AppDesign.classic) return child;
+    final color =
+        Theme.of(context).navigationBarTheme.backgroundColor ??
+        Theme.of(context).colorScheme.surfaceContainer;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: CustomPaint(
+            size: const Size.fromHeight(12),
+            painter: _BarTopPainter(design, color),
           ),
-        ],
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _BarTopPainter extends CustomPainter {
+  const _BarTopPainter(this.design, this.color);
+
+  final AppDesign design;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Path()..moveTo(0, size.height);
+    if (design == AppDesign.jordan) {
+      for (var x = 0.0; x <= size.width; x += 4) {
+        p.lineTo(x, size.height * .55 + math.sin(x / 38) * size.height * .4);
+      }
+    } else {
+      for (var x = 0.0; x < size.width; x += 24) {
+        p
+          ..lineTo(x, size.height * .45)
+          ..lineTo(x + 12, size.height * .45)
+          ..lineTo(x + 12, 0)
+          ..lineTo(math.min(x + 24, size.width), 0);
+      }
+    }
+    p
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(p, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_BarTopPainter old) =>
+      old.design != design || old.color != color;
+}
+
+/// In the Jordan and Zion designs the drawer shows the landscape at its
+/// foot (the river, or the city on its hill).
+class _DrawerFrame extends StatelessWidget {
+  const _DrawerFrame({required this.permanent, required this.child});
+
+  final bool permanent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: AppTheme.drawerWidth,
+      child: ClipRRect(
+        borderRadius: permanent
+            ? BorderRadius.zero
+            : BorderRadiusDirectional.horizontal(end: const Radius.circular(24))
+                  .resolve(Directionality.of(context)),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ColoredBox(color: scheme.surfaceContainerLow),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 200,
+              child: DesignArt(sky: false),
+            ),
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -192,10 +296,12 @@ class _Drawer extends ConsumerWidget {
       if (!permanent) Navigator.of(context).pop();
     }
 
-    return NavigationDrawer(
+    final designed = DesignDecor.of(context) != AppDesign.classic;
+    final drawer = NavigationDrawer(
       selectedIndex: selected,
       onDestinationSelected: onSelected,
-      elevation: permanent ? 0 : null,
+      elevation: permanent || designed ? 0 : null,
+      backgroundColor: designed ? Colors.transparent : null,
       children: [
         InkWell(
           key: const Key('drawer.accounts'),
@@ -291,8 +397,13 @@ class _Drawer extends ConsumerWidget {
             ),
           ),
         ),
+        // Room for the landscape at the foot of the drawer.
+        if (designed) const SizedBox(height: 120),
       ],
     );
+    return designed
+        ? _DrawerFrame(permanent: permanent, child: drawer)
+        : drawer;
   }
 }
 

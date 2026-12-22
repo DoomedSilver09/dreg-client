@@ -278,5 +278,21 @@
   "notifyForAccount": "{account} · {title}",
   "widgetFooterAccount": "{account} · {footer}",
   "syncAllAccounts": "Controlla tutti gli account",
-  "syncAllAccountsSubtitle": "Notifiche anche per gli altri account con password salvata, p. es. per ogni figlio. Ogni 15 minuti; non con l'accesso a due fattori."
+  "syncAllAccountsSubtitle": "Notifiche anche per gli altri account con password salvata, p. es. per ogni figlio. Ogni 15 minuti; non con l'accesso a due fattori.",
+  "settingsDesign": "Design",
+  "designAuto": "Automatico",
+  "designAutoSubtitle": "Giordano sul telefono, Sion sul computer",
+  "designJordan": "Giordano – fiume nel deserto",
+  "designZion": "Sion – città sul monte",
+  "designClassic": "Classico",
+  "heroMorning": "Buongiorno, {name}!",
+  "heroDay": "Ciao, {name}!",
+  "heroEvening": "Buonasera, {name}!",
+  "heroOpen": "{count, plural, =0{Niente in sospeso} other{{count} in sospeso questa settimana}}",
+  "heroTests": "{count, plural, =1{1 verifica} other{{count} verifiche}}",
+  "entryEntered": "Inserito {time}",
+  "entrySeen": "Visto {time}",
+  "entrySeenExplained": "Il server non dice quando è stato inserito. È il momento in cui l'app l'ha visto per la prima volta.",
+  "syncBatteryHint": "L'ottimizzazione batteria frena le notifiche",
+  "syncBatteryHintSubtitle": "Android può ritardare il controllo in background. Tocca qui e imposta «Batteria» su «Senza restrizioni». L'app controlla comunque solo ogni 15 minuti e non con batteria scarica."
 }

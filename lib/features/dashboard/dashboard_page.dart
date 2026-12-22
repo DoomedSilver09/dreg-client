@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/widgets/async_body.dart';
+import '../../core/widgets/entry_time.dart';
 import '../../l10n/app_localizations.dart';
 import '../grades/grade_math.dart';
 import '../shell/page_scaffold.dart';
 import '../sync/sync_controller.dart';
+import 'dashboard_hero.dart';
 import 'dashboard_models.dart';
 import 'dashboard_providers.dart';
 
@@ -96,6 +98,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       ),
       body: Column(
         children: [
+          const DashboardHero(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: SegmentedButton<bool>(
@@ -210,11 +213,8 @@ class _ItemCard extends ConsumerWidget {
     final seen = ref.watch(
       firstSeenProvider.select((m) => m['d:${item.type.name}:${item.id}']),
     );
-    final subtitle = [
-      item.subject,
-      item.subtitle,
-      if (seen != null) l10n.dashboardFirstSeen(dayAndTime(l10n, seen)),
-    ].nonNulls.join(' · ');
+    final subtitle = [item.subject, item.subtitle].nonNulls.join(' · ');
+    final hasTime = item.enteredAt != null || seen != null;
 
     final Widget leading = switch (item.type) {
       DashboardItemType.grade => CircleAvatar(
@@ -250,7 +250,16 @@ class _ItemCard extends ConsumerWidget {
                 )
               : null,
         ),
-        subtitle: subtitle.isEmpty ? null : Text(subtitle),
+        subtitle: subtitle.isEmpty && !hasTime
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (subtitle.isNotEmpty) Text(subtitle),
+                  if (hasTime) EntryTime(entered: item.enteredAt, seen: seen),
+                ],
+              ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

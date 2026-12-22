@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/design_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/account_look.dart';
 import '../auth/account_switcher.dart';
@@ -30,6 +32,9 @@ class PageScaffold extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
+        bottom: DesignDecor.of(context) == AppDesign.classic
+            ? null
+            : const DesignEdge(),
         actions: [
           ...?actions,
           if (account != null)

@@ -65,7 +65,7 @@ void main() {
       find.descendant(of: find.byType(Badge), matching: find.text('1')),
       findsWidgets,
     );
-    expect(find.textContaining('neu seit'), findsOneWidget);
+    expect(find.textContaining('Gesehen'), findsOneWidget);
 
     await tester.tap(find.text('Benachrichtigungen'));
     await tester.pumpAndSettle();

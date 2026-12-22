@@ -31,6 +31,13 @@ class SettingsPage extends ConsumerWidget {
           children: [
             _Header(l10n.settingsAppearance),
             ListTile(
+              key: const Key('settings.design'),
+              leading: const Icon(Icons.landscape_outlined),
+              title: Text(l10n.settingsDesign),
+              subtitle: Text(_designName(l10n, settings.design)),
+              onTap: () => _pickDesign(context, ref, settings.design),
+            ),
+            ListTile(
               leading: const Icon(Icons.brightness_6_outlined),
               title: Text(l10n.settingsTheme),
             ),
@@ -278,5 +285,49 @@ class _Header extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _designName(AppLocalizations l10n, DesignChoice d) => switch (d) {
+  DesignChoice.auto => l10n.designAuto,
+  DesignChoice.jordan => l10n.designJordan,
+  DesignChoice.zion => l10n.designZion,
+  DesignChoice.classic => l10n.designClassic,
+};
+
+Future<void> _pickDesign(
+  BuildContext context,
+  WidgetRef ref,
+  DesignChoice current,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final picked = await showDialog<DesignChoice>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.settingsDesign),
+      children: [
+        RadioGroup<DesignChoice>(
+          groupValue: current,
+          onChanged: (v) => Navigator.pop(context, v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final d in DesignChoice.values)
+                RadioListTile<DesignChoice>(
+                  key: Key('design.${d.name}'),
+                  value: d,
+                  title: Text(_designName(l10n, d)),
+                  subtitle: d == DesignChoice.auto
+                      ? Text(l10n.designAutoSubtitle)
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  if (picked != null) {
+    await ref.read(settingsProvider.notifier).setDesign(picked);
   }
 }

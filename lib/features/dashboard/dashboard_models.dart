@@ -49,6 +49,7 @@ class DashboardItem {
     this.deadline,
     this.grade,
     this.homeworkKind,
+    this.enteredAt,
   });
 
   final int id;
@@ -72,6 +73,10 @@ class DashboardItem {
   /// For [DashboardItemType.gradeGroup]: 0 = test, >0 = kinds of homework.
   final int? homeworkKind;
 
+  /// When the teacher entered it, if the server says (it usually doesn't
+  /// for homework and tests; then the app shows when it first saw it).
+  final DateTime? enteredAt;
+
   bool get isTest =>
       type == DashboardItemType.gradeGroup && (homeworkKind ?? 0) == 0;
 
@@ -88,6 +93,7 @@ class DashboardItem {
     deadline: deadline,
     grade: grade,
     homeworkKind: homeworkKind,
+    enteredAt: enteredAt,
   );
 
   static DashboardItem? fromJson(Map<String, Object?> j) {
@@ -107,6 +113,7 @@ class DashboardItem {
       deadline: asDateTime(j['deadline']),
       grade: asText(j['grade']),
       homeworkKind: asInt(j['homework']),
+      enteredAt: entryTime(j),
     );
   }
 }

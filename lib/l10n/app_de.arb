@@ -589,5 +589,70 @@
     }
   },
   "syncAllAccounts": "Alle Konten prüfen",
-  "syncAllAccountsSubtitle": "Benachrichtigungen auch für die anderen Konten mit gespeichertem Passwort, z. B. für jedes Kind. Alle 15 Minuten; nicht bei Zwei-Faktor-Anmeldung."
+  "syncAllAccountsSubtitle": "Benachrichtigungen auch für die anderen Konten mit gespeichertem Passwort, z. B. für jedes Kind. Alle 15 Minuten; nicht bei Zwei-Faktor-Anmeldung.",
+  "settingsDesign": "Design",
+  "designAuto": "Automatisch",
+  "designAutoSubtitle": "Jordan auf dem Handy, Zion am Computer",
+  "designJordan": "Jordan – Fluss in der Wüste",
+  "designZion": "Zion – Stadt auf dem Berg",
+  "designClassic": "Klassisch",
+  "heroMorning": "Guten Morgen, {name}!",
+  "@heroMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heroDay": "Hallo, {name}!",
+  "@heroDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heroEvening": "Guten Abend, {name}!",
+  "@heroEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heroOpen": "{count, plural, =0{Nichts offen} other{{count} offen diese Woche}}",
+  "@heroOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heroTests": "{count, plural, =1{1 Prüfung} other{{count} Prüfungen}}",
+  "@heroTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryEntered": "Eingetragen {time}",
+  "@entryEntered": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySeen": "Gesehen {time}",
+  "@entrySeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySeenExplained": "Der Server sagt nicht, wann das eingetragen wurde. Das ist der Zeitpunkt, an dem die App es zum ersten Mal gesehen hat.",
+  "syncBatteryHint": "Akku-Optimierung bremst die Benachrichtigungen",
+  "syncBatteryHintSubtitle": "Android kann die Prüfung im Hintergrund verzögern. Tippe hier und stelle unter „Akku“ auf „Nicht eingeschränkt“. Die App prüft trotzdem nur alle 15 Minuten und nicht bei niedrigem Akku."
 }

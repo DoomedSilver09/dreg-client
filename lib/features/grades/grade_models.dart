@@ -58,7 +58,7 @@ class Grade {
       name: asText(j['name']),
       description: asText(j['description']),
       createdBy: asText(j['created']),
-      createdAt: asDateTime(j['createdTimeStamp']),
+      createdAt: entryTime(j),
       cancelled: asBool(j['cancelled']) ?? false,
       cancelledAt: asDateTime(j['cancelledTimeStamp']),
       semester: asInt(j['semester']),
@@ -73,6 +73,7 @@ class Observation {
     this.note,
     this.date,
     this.createdBy,
+    this.createdAt,
     this.cancelled = false,
   });
 
@@ -80,6 +81,9 @@ class Observation {
   final String? note;
   final DateTime? date;
   final String? createdBy;
+
+  /// When the teacher entered it.
+  final DateTime? createdAt;
   final bool cancelled;
 
   static Observation? fromJson(Map<String, Object?> j) {
@@ -89,6 +93,7 @@ class Observation {
       note: asText(j['note']),
       date: asDate(j['date']),
       createdBy: asText(j['created']),
+      createdAt: entryTime(j),
       cancelled: asBool(j['cancelled']) ?? false,
     );
   }

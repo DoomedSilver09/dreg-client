@@ -32,7 +32,7 @@ String dayAndTime(AppLocalizations l10n, DateTime t, {DateTime? now}) {
   final day = switch (diff) {
     0 => l10n.today,
     -1 => l10n.yesterday,
-    _ => DateFormat.Md(l10n.localeName).format(t),
+    _ => DateFormat.MEd(l10n.localeName).format(t),
   };
   return '$day, $time';
 }
