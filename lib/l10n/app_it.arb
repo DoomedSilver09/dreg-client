@@ -174,7 +174,7 @@
   "syncBackground": "Controlla anche in background",
   "syncBackgroundSubtitle": "Ogni 15 minuti quando l'app è chiusa (il minimo di Android): per le notifiche e i widget della schermata Home. Solo con \"Resta connesso\".",
   "newsEmpty": "Ancora nessuna novità.",
-  "newsExplain": "Per i voti l'orario indica quando il docente li ha inseriti, per le notifiche quando la scuola le ha inviate. Per verifiche e compiti il server non invia un orario: qui è indicato quando l'app li ha visti per la prima volta (con l'app aperta, con una precisione di circa 2 minuti).",
+  "newsExplain": "Per i voti l'ora indica quando il docente li ha inseriti (e, se dopo, quando l'app li ha notati), per le notifiche quando la scuola le ha inviate. Per verifiche e compiti il server non invia un orario: lì c'è quando l'app li ha visti per la prima volta – con l'app aperta con circa 2 minuti di precisione, sul computer in background (barra delle applicazioni) 5 minuti, sul telefono circa 15 minuti. L'elenco resta salvato fino alla disconnessione.",
   "gradeEnteredAt": "Inserito il",
   "notifyGradeIn": "Nuovo voto in {subject}",
   "notifyObservationIn": "Nuova osservazione in {subject}",
@@ -464,5 +464,6 @@
   "phoneCalendarSync": "Inserisci nel calendario del telefono",
   "phoneCalendarSyncSubtitle": "Verifiche e compiti appaiono automaticamente in un calendario „Scuola“ e restano aggiornati. Disattivare lo elimina.",
   "phoneCalendarName": "Scuola (dreg-client)",
-  "phoneCalendarDenied": "Serve il permesso per il calendario."
+  "phoneCalendarDenied": "Serve il permesso per il calendario.",
+  "newsNoticedAt": "nell'app {time}"
 }

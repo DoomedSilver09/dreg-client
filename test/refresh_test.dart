@@ -30,7 +30,8 @@ void main() {
     final sink = FakeSink();
     await pumpApp(
       tester,
-      prefs: {'settings.noticeAccepted': true},
+      // No "test tomorrow" reminder: it depends on the real time of day.
+      prefs: {'settings.noticeAccepted': true, 'sync.testReminderHour': -1},
       transport: (_) => school,
       notifications: sink,
     );

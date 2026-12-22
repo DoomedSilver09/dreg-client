@@ -7,8 +7,10 @@ import '../../core/account_key.dart';
 import 'whats_new.dart';
 
 /// Remembers which items the app has already seen, per account, to decide
-/// what is new. Stores only opaque keys (ids, dates) and when each was first
-/// seen — no subjects, texts or grades.
+/// what is new: opaque keys (ids, dates) and when each was first seen.
+/// Separately it keeps a [history] of what was new (short text, subject,
+/// times) so the news page can show it after it leaves the server's lists;
+/// both are deleted on sign-out.
 ///
 /// A source (grades, dashboard, server notifications) seen for the first
 /// time is a *baseline*: its items are recorded without being reported, so
@@ -22,8 +24,77 @@ class SeenStore {
   /// Oldest entries are dropped beyond this.
   static const maxEntries = 3000;
 
+  /// About a school year of news.
+  static const maxHistory = 1500;
+
   String get _kSeen => 'sync.seen.$_id';
   String get _kSources => 'sync.sources.$_id';
+  String get _kHistory => 'sync.history.$_id';
+
+  /// Everything that was new, oldest first, with when the app noticed it.
+  List<({NewsItem item, DateTime noticed})> history() {
+    final raw = _prefs.getString(_kHistory);
+    if (raw == null) return const [];
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List) return const [];
+      return [for (final e in list) ?_fromJson(e)];
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  static ({NewsItem item, DateTime noticed})? _fromJson(Object? e) {
+    if (e is! Map) return null;
+    final key = e['k'];
+    final text = e['t'];
+    final seen = e['s'];
+    if (key is! String || !key.contains(':') || text is! String) return null;
+    if (seen is! int) return null;
+    DateTime? time(Object? v) =>
+        v is int ? DateTime.fromMillisecondsSinceEpoch(v) : null;
+    return (
+      item: NewsItem(
+        key: key,
+        kind: NewsKind.values.asNameMap()[e['kind']] ?? NewsKind.other,
+        text: text,
+        subject: e['sub'] is String ? e['sub'] as String : null,
+        detail: e['d'] is String ? e['d'] as String : null,
+        enteredAt: time(e['e']),
+        due: time(e['due']),
+        route: e['r'] is String ? e['r'] as String : '/notifications',
+      ),
+      noticed: DateTime.fromMillisecondsSinceEpoch(seen),
+    );
+  }
+
+  Future<void> _remember(List<NewsItem> fresh, DateTime now) async {
+    if (fresh.isEmpty) return;
+    final raw = _prefs.getString(_kHistory);
+    var list = <Object?>[];
+    try {
+      final old = raw == null ? null : jsonDecode(raw);
+      if (old is List) list = old;
+    } on FormatException {
+      // Start over.
+    }
+    list.addAll([
+      for (final i in fresh)
+        {
+          'k': i.key,
+          'kind': i.kind.name,
+          't': i.text,
+          'sub': ?i.subject,
+          'd': ?i.detail,
+          'e': ?i.enteredAt?.millisecondsSinceEpoch,
+          'due': ?i.due?.millisecondsSinceEpoch,
+          'r': i.route,
+          's': now.millisecondsSinceEpoch,
+        },
+    ]);
+    if (list.length > maxHistory) list = list.sublist(list.length - maxHistory);
+    await _prefs.setString(_kHistory, jsonEncode(list));
+  }
 
   Map<String, int> _load() {
     final raw = _prefs.getString(_kSeen);
@@ -95,6 +166,7 @@ class SeenStore {
     }
     await _prefs.setString(_kSeen, jsonEncode(seen));
     await _prefs.setStringList(_kSources, {...known, ...checked}.toList());
+    await _remember(fresh, now);
     return fresh;
   }
 
@@ -102,5 +174,6 @@ class SeenStore {
   Future<void> clear() async {
     await _prefs.remove(_kSeen);
     await _prefs.remove(_kSources);
+    await _prefs.remove(_kHistory);
   }
 }

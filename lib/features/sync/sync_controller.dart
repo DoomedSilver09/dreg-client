@@ -40,6 +40,19 @@ final backgroundSchedulerProvider = Provider<BackgroundScheduler>(
 
 /// When each dashboard/grade item was first seen by the app (null: it
 /// already existed at the first sync). Refreshed after every sync.
+/// What was new, as saved by the syncs (see [SeenStore.history]).
+final newsHistoryProvider = Provider<List<({NewsItem item, DateTime noticed})>>(
+  (ref) {
+    ref.watch(syncControllerProvider.select((s) => s.lastSync));
+    final session = ref.watch(sessionProvider);
+    if (session == null || session.isDemo) return const [];
+    return SeenStore(
+      ref.watch(sharedPreferencesProvider),
+      session.account.id,
+    ).history();
+  },
+);
+
 final firstSeenProvider = Provider<Map<String, DateTime?>>((ref) {
   ref.watch(syncControllerProvider.select((s) => s.lastSync));
   final session = ref.watch(sessionProvider);

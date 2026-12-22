@@ -216,7 +216,7 @@
   "syncBackground": "Auch im Hintergrund prüfen",
   "syncBackgroundSubtitle": "Alle 15 Minuten, wenn die App geschlossen ist (das Minimum von Android): für Benachrichtigungen und die Widgets am Startbildschirm. Nur mit „Angemeldet bleiben“.",
   "newsEmpty": "Noch keine Neuigkeiten.",
-  "newsExplain": "Bei Noten zeigt die Uhrzeit, wann die Lehrkraft sie eingetragen hat, bei Benachrichtigungen, wann die Schule sie gesendet hat. Für Prüfungen und Hausaufgaben schickt der Server keine Uhrzeit – dort steht, wann die App sie zum ersten Mal gesehen hat (bei offener App auf etwa 2 Minuten genau).",
+  "newsExplain": "Bei Noten zeigt die Uhrzeit, wann die Lehrkraft sie eingetragen hat (und, falls später, wann die App sie bemerkt hat), bei Benachrichtigungen, wann die Schule sie gesendet hat. Für Prüfungen und Hausaufgaben schickt der Server keine Uhrzeit – dort steht, wann die App sie zum ersten Mal gesehen hat: bei offener App auf etwa 2 Minuten genau, am Computer im Hintergrund (Taskleiste) auf 5 Minuten, am Handy auf etwa 15 Minuten. Die Liste bleibt gespeichert, bis du dich abmeldest.",
   "gradeEnteredAt": "Eingetragen am",
   "notifyGradeIn": "Neue Note in {subject}",
   "@notifyGradeIn": {
@@ -973,5 +973,13 @@
   "phoneCalendarSync": "In den Handykalender eintragen",
   "phoneCalendarSyncSubtitle": "Prüfungen und Hausaufgaben erscheinen automatisch in einem eigenen Kalender „Schule“ und bleiben aktuell. Ausschalten löscht ihn wieder.",
   "phoneCalendarName": "Schule (dreg-client)",
-  "phoneCalendarDenied": "Ohne Kalender-Berechtigung geht das nicht."
+  "phoneCalendarDenied": "Ohne Kalender-Berechtigung geht das nicht.",
+  "newsNoticedAt": "in der App {time}",
+  "@newsNoticedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

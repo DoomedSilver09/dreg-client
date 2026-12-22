@@ -27,21 +27,28 @@ class FeedEntry {
     required this.item,
     required this.time,
     required this.timeKind,
+    this.noticed,
   });
 
   final NewsItem item;
   final DateTime time;
   final FeedTime timeKind;
+
+  /// When the app noticed it, if that is not [time] already (grades: the
+  /// teacher's time is [time]; this is when the app first saw the grade).
+  final DateTime? noticed;
 }
 
-/// Recent entries (last 60 days), newest first: grades with the time they
+/// Entries of about the last year, newest first: grades with the time they
 /// were entered, the website's notifications, and tests/homework with the
-/// time the app first saw them.
+/// time the app first saw them. What the server no longer lists (past
+/// homework, read notifications) comes from the saved history.
 final newsFeedProvider = FutureProvider<List<FeedEntry>>((ref) async {
   final session = ref.watch(sessionProvider);
   if (session == null) throw StateError('Not signed in');
   final semester = session.config.currentSemester ?? 1;
   final firstSeen = ref.watch(firstSeenProvider);
+  final history = ref.watch(newsHistoryProvider);
 
   Object? error;
   Future<T?> guard<T>(Future<T> f) async {
@@ -65,12 +72,30 @@ final newsFeedProvider = FutureProvider<List<FeedEntry>>((ref) async {
     grades: results[1] as GradesOverview?,
     upcoming: results[2] as List<DashboardDay>?,
   );
-  final since = DateTime.now().subtract(const Duration(days: 60));
-  return [
-    for (final i in items)
-      if (_entry(i, firstSeen) case final e? when e.time.isAfter(since)) e,
-  ]..sort((a, b) => b.time.compareTo(a.time));
+  return mergeFeed(items, history, firstSeen, now: DateTime.now());
 });
+
+/// Current [items] plus [history] entries the server no longer lists.
+List<FeedEntry> mergeFeed(
+  List<NewsItem> items,
+  List<({NewsItem item, DateTime noticed})> history,
+  Map<String, DateTime?> firstSeen, {
+  required DateTime now,
+}) {
+  final since = now.subtract(const Duration(days: 365));
+  final current = {for (final i in items) i.key};
+  final entries = [
+    for (final i in items) ?_entry(i, firstSeen),
+    for (final h in history)
+      if (!current.contains(h.item.key))
+        ?_entry(h.item, {h.item.key: h.noticed}),
+  ];
+  final seenKeys = <String>{};
+  return [
+    for (final e in entries)
+      if (e.time.isAfter(since) && seenKeys.add(e.item.key)) e,
+  ]..sort((a, b) => b.time.compareTo(a.time));
+}
 
 FeedEntry? _entry(NewsItem i, Map<String, DateTime?> firstSeen) {
   if (i.enteredAt case final t?) {
@@ -78,6 +103,7 @@ FeedEntry? _entry(NewsItem i, Map<String, DateTime?> firstSeen) {
       item: i,
       time: t,
       timeKind: i.source == 'n' ? FeedTime.sent : FeedTime.entered,
+      noticed: firstSeen[i.key],
     );
   }
   if (firstSeen[i.key] case final t?) {

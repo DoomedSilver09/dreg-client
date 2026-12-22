@@ -181,6 +181,12 @@ class _EntryTile extends StatelessWidget {
       FeedTime.sent => l10n.newsSentAt(time),
       FeedTime.firstSeen => l10n.newsFirstSeenAt(time),
     };
+    // Grades: also when the app noticed them, if that was later.
+    final noticed = entry.noticed;
+    final late =
+        entry.timeKind == FeedTime.entered &&
+        noticed != null &&
+        noticed.difference(entry.time).inMinutes >= 1;
     final (icon, color) = switch (i.kind) {
       NewsKind.grade => (Icons.grade_outlined, scheme.primaryContainer),
       NewsKind.observation => (
@@ -208,7 +214,10 @@ class _EntryTile extends StatelessWidget {
       if (i.subject != null) i.text,
       ?i.detail,
       if (i.due != null) l10n.newsDue(shortDate(l10n, i.due!)),
-      when,
+      if (late)
+        '$when, ${l10n.newsNoticedAt(dayAndTime(l10n, noticed))}'
+      else
+        when,
     ];
     return ListTile(
       leading: CircleAvatar(backgroundColor: color, child: Icon(icon)),

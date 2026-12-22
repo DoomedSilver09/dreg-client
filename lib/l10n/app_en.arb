@@ -174,7 +174,7 @@
   "syncBackground": "Also check in the background",
   "syncBackgroundSubtitle": "Every 15 minutes while the app is closed (Android's minimum): for notifications and the home-screen widgets. Only with \"Stay signed in\".",
   "newsEmpty": "Nothing new yet.",
-  "newsExplain": "For grades the time shows when the teacher entered them, for notifications when the school sent them. The server sends no time for tests and homework, so for those it shows when the app first saw them (to about 2 minutes while the app is open).",
+  "newsExplain": "For grades the time shows when the teacher entered them (and, if later, when the app noticed them), for notifications when the school sent them. The server sends no time for tests and homework, so for those it shows when the app first saw them: to about 2 minutes while the app is open, 5 minutes on a computer in the background (tray), about 15 minutes on a phone. The list stays saved until you sign out.",
   "gradeEnteredAt": "Entered on",
   "notifyGradeIn": "New grade in {subject}",
   "notifyObservationIn": "New observation in {subject}",
@@ -464,5 +464,6 @@
   "phoneCalendarSync": "Add to the phone calendar",
   "phoneCalendarSyncSubtitle": "Tests and homework appear automatically in a separate \"School\" calendar and stay up to date. Turning it off deletes it.",
   "phoneCalendarName": "School (dreg-client)",
-  "phoneCalendarDenied": "This needs the calendar permission."
+  "phoneCalendarDenied": "This needs the calendar permission.",
+  "newsNoticedAt": "in the app {time}"
 }
