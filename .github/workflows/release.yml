@@ -67,7 +67,7 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_BASE64 is not set: APK uses the debug key. See README → Android signing."
             cp "$APK" "dist/dreg-client-$V.apk"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: dist/*
@@ -99,7 +99,7 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc "/DAppVersion=$env:V" packaging\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*
@@ -132,7 +132,7 @@ jobs:
           nfpm pkg -f packaging/linux/nfpm.yaml -p deb -t dist/
           nfpm pkg -f packaging/linux/nfpm.yaml -p rpm -t dist/
           tar -C build/linux/x64/release/bundle -czf "dist/dreg-client-$V-linux-x64.tar.gz" .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: dist/*
