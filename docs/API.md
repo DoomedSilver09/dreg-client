@@ -224,6 +224,41 @@ with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
   reminders and exports are computed on the device from the data above;
   nothing about them is sent to the server.
 
+## Class register (Klassenbuch)
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| GET | `register/student?_=<ms>` | – | HTML page; the website opens it before asking for the lessons. dreg-client only sends it, ignores the answer and errors. |
+| POST | `api/lesson/student` | – | List of lessons (sometimes wrapped as `{"data": [...]}`). |
+
+- Role: student (parents unconfirmed). Not confirmed with a capture yet;
+  the field names come from the GPL-3.0 client
+  [Tobias-Bucci/digitales_register](https://github.com/Tobias-Bucci/digitales_register)
+  (facts only, no code taken).
+- A lesson (sometimes inside `lesson`): `date`, `hour`, `toHour`,
+  `timeStart`, `timeEnd`, `subject` (`{id, name}`), `classId` or `class` /
+  `schoolClass` (`{id, name}`), `teachers` (list of `{firstName, lastName}`,
+  `{name}` or strings), `rooms`, `lessonContents` (`[{name}]`),
+  `homeworkExams` (`[{name, homeworkTypeName}]`), `observations`
+  (`[{typeName, note}]`), `classComment`, `note`, `description`,
+  `lessonTypeName`, `isSubstitute`, `signedByOne`, `hasToBeSigned`,
+  `missingStudents`. dreg-client shows date, hours, subject, teachers,
+  contents, homework, observations and the comment; unknown fields are
+  ignored, lessons without a date dropped.
+
+## Course materials
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `api/courseContent/getCourse` | `{"classId","subjectId"}` | One course: `id`, `course` (`{id, title}`), `topics` (`[{id, title, number, entries}]`). Subjects without a course answer with an empty body or 403. |
+
+- Role: student. Same source as the class register; unconfirmed.
+- The `classId`/`subjectId` pairs come from the class register lessons.
+  One request per subject, one after another, only when the page is
+  opened. Entries show `title` (or `name`/`fileName`) and `description`;
+  only `http(s)` links in `url`/`link`/`href` are opened. File downloads
+  are not supported yet.
+
 ## Offline copy (dreg-client only)
 
 dreg-client keeps the last answer of these read-only requests in a local
@@ -282,4 +317,17 @@ How to record and redact a capture: [`CAPTURE.md`](CAPTURE.md).
   it is `https://github.com/<repo>/releases/download/…` (redirects to
   GitHub's download host). The file must match `digest` when present; it is
   kept in the app's cache (`updates/`, replaced on the next update).
+
+## Computed on the device (no requests)
+- Countdown to the next holidays and the end of the semester: from the
+  usual South Tyrolean school calendar (Christmas from 24 Dec, carnival the
+  week of Shrove Monday, Easter from Holy Thursday, summer from about
+  16 June, first semester until 31 January), shown as approximate.
+- Report-card average (each subject's average rounded, ½ up), 30-day
+  trend, strongest subject, chart of all subjects: from `all_subjects`.
+- Tests list: from the upcoming and past dashboard.
+- Canteen (Mensa) reminder: a notification on chosen weekdays; no Mensa
+  endpoint is used.
+- Export (PDF/CSV of grades, absences, tests, homework, this week's
+  timetable, messages) and the `.ics` calendar file: from the data above.
 

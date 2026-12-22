@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Class register, materials, countdowns, app lock and more
+- Class register (More → Class register): lessons with topics, homework,
+  observations and comments (`api/lesson/student`).
+- Course materials (More → Materials): topics and entries per subject
+  (`api/courseContent/getCourse`); links open in the browser.
+- Overview: countdown to the next holidays and the end of the semester
+  (approximate South Tyrolean school calendar), with progress.
+- Grades: estimated report-card average, 30-day trend, strongest subject
+  and a chart of all subjects.
+- Absences: pie chart of justified, not justified and school absences.
+- Calendar: "Tests" tab (upcoming and past) and a week grid on phones.
+- Canteen reminder on chosen weekdays (Settings → Refresh).
+- Export page (More → Export data): grades, absences, tests, homework,
+  this week's timetable and messages as PDF or CSV, plus an `.ics` file to
+  add tests and homework to any calendar app (no permission needed).
+- App lock (Settings → Appearance): fingerprint, face or device PIN on
+  start and after 30 s in the background; Android and Windows. Uses
+  `local_auth` (permission `USE_BIOMETRIC`); Android's main activity is now
+  a `FlutterFragmentActivity`.
+
 ### Report card, subject looks, study plan, export, reminders
 - Report card (More → Report card): `student/certificate` shown as a list.
 - Subjects get your own colour, short name and "focus" mark (long-press a

@@ -64,6 +64,10 @@ Works today:
 - Two designs: "Jordan" on phones (river, reeds and palms, teal and sand)
   and "Zion" on computers (golden city walls and towers); "Classic" is the
   plain look (Settings → Design). Each comes in light and dark.
+- Class register, course materials, countdowns to holidays and the end
+  of the semester, estimated report-card average and trend, tests list,
+  week view, canteen reminder, app lock (fingerprint/PIN), export of
+  everything as PDF/CSV and an .ics file for your calendar app.
 - Report card, grades export (PDF, CSV), "Study today" plan, a reminder
   the evening before tests, own subject colours, short names and focus
   subjects, filters on the news page and your own accent colour.
