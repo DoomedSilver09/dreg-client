@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.1 (2026-12-22)
+
 - News page keeps a history: every new grade, test, homework and
   notification stays listed for about a year (until you sign out), even
   after it is gone from the website's lists. Grades show when the teacher
