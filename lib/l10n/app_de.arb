@@ -959,5 +959,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "messageAttachFile": "Datei hinzufügen",
+  "messageFileTooBig": "Die Datei ist zu groß (höchstens 20 MB).",
+  "messageUploadFailed": "Hochladen fehlgeschlagen ({reason}).",
+  "@messageUploadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneCalendarSync": "In den Handykalender eintragen",
+  "phoneCalendarSyncSubtitle": "Prüfungen und Hausaufgaben erscheinen automatisch in einem eigenen Kalender „Schule“ und bleiben aktuell. Ausschalten löscht ihn wieder.",
+  "phoneCalendarName": "Schule (dreg-client)",
+  "phoneCalendarDenied": "Ohne Kalender-Berechtigung geht das nicht."
 }

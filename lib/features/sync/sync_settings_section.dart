@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../calendar/phone_calendar.dart';
 import '../../core/format.dart';
 import '../../core/system_settings.dart';
 import '../../l10n/app_localizations.dart';
@@ -100,6 +101,7 @@ class SyncSettingsSection extends ConsumerWidget {
               ? (v) => set((s) => s.copyWith(hideDetails: v))
               : null,
         ),
+        const PhoneCalendarTile(),
         ListTile(
           key: const Key('sync.mensa'),
           enabled: s.notify,

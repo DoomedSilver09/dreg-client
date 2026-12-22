@@ -16,6 +16,8 @@ import '../../core/widgets/offline_banner.dart';
 import '../auth/session.dart';
 import '../sync/sync_controller.dart';
 import '../sync/system_notifications.dart';
+import '../calendar/phone_calendar.dart';
+import '../dashboard/dashboard_providers.dart';
 import 'destinations.dart';
 
 /// Navigation frame around the signed-in pages.
@@ -78,6 +80,16 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     // Watching keeps the automatic refresh running while signed in.
     final unseen = ref.watch(syncControllerProvider.select((s) => s.unseen));
+    // Phone calendar (opt-in): follows the upcoming overview.
+    if (ref.watch(phoneCalendarSyncProvider)) {
+      ref.listen(dashboardProvider(true), (_, next) {
+        if (next.value case final days?) {
+          ref
+              .read(phoneCalendarSyncProvider.notifier)
+              .push(days, AppLocalizations.of(context).phoneCalendarName);
+        }
+      });
+    }
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     if (wide) {
       return Scaffold(

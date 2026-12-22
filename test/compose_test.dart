@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dreg_client/core/api/fixture_transport.dart';
+import 'package:dreg_client/features/calendar/phone_calendar.dart';
+import 'package:dreg_client/features/dashboard/dashboard_models.dart';
 import 'package:dreg_client/features/messages/message_compose.dart';
 import 'package:dreg_client/features/messages/messages_models.dart';
 import 'package:dreg_client/features/messages/messages_page.dart';
@@ -15,6 +18,19 @@ class _Recording extends FixtureTransport {
 
   final sent = <(String, Map<String, Object?>)>[];
   Object? answer = {'success': true};
+  Object? uploadAnswer = {'submissionId': 55, 'originalName': 'a.pdf'};
+  final uploads = <(String, String, Map<String, String>)>[];
+
+  @override
+  Future<Object?> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) async {
+    uploads.add((path, fileName, fields));
+    return uploadAnswer;
+  }
 
   @override
   Future<Object?> post(
@@ -137,6 +153,48 @@ void main() {
         isA<SendRefused>().having((e) => e.code, 'code', 'no_permission'),
       ),
     );
+  });
+
+  test('attachments are uploaded first, then sent as temporary', () async {
+    final t = _Recording();
+    final a = await ComposeApi(t).upload(Uint8List(3), 'a.pdf');
+    expect(t.uploads.single.$1, 'api/message/messageSubmissionUpload');
+    expect(t.uploads.single.$3, {'title': 'a.pdf'});
+    expect(a, {
+      'kind': 'temporary',
+      'submissionId': 55,
+      'originalName': 'a.pdf',
+    });
+    t.uploadAnswer = {'error': true, 'message': 'Zu groß'};
+    await expectLater(
+      ComposeApi(t).upload(Uint8List(3), 'b.pdf'),
+      throwsA(isA<SendRefused>().having((e) => e.code, 'code', 'Zu groß')),
+    );
+  });
+
+  test('phone calendar events: all-day, no own reminders', () {
+    final days = [
+      DashboardDay(
+        date: DateTime(2027, 1, 12),
+        items: const [
+          DashboardItem(
+            id: 1,
+            type: DashboardItemType.gradeGroup,
+            title: 'Schularbeit',
+            subject: 'Mathematik',
+            subtitle: 'Kapitel 4',
+          ),
+          DashboardItem(id: 2, type: DashboardItemType.reminder, title: 'Mein'),
+        ],
+      ),
+    ];
+    expect(phoneCalendarEvents(days), [
+      {
+        'start': DateTime.utc(2027, 1, 12).millisecondsSinceEpoch,
+        'title': 'Mathematik: Schularbeit',
+        'description': 'Kapitel 4',
+      },
+    ]);
   });
 
   testWidgets('write and send a new message, step by step', (tester) async {

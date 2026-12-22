@@ -457,5 +457,12 @@
   "messageDiscard": "Scartare la bozza?",
   "messageDiscardYes": "Scarta",
   "messageRecipientsCount": "{count, plural, =1{1 destinatario} other{{count} destinatari}}",
-  "messageReplies": "{count, plural, =0{Nessuna risposta} =1{1 risposta} other{{count} risposte}}"
+  "messageReplies": "{count, plural, =0{Nessuna risposta} =1{1 risposta} other{{count} risposte}}",
+  "messageAttachFile": "Aggiungi file",
+  "messageFileTooBig": "Il file è troppo grande (max. 20 MB).",
+  "messageUploadFailed": "Caricamento non riuscito ({reason}).",
+  "phoneCalendarSync": "Inserisci nel calendario del telefono",
+  "phoneCalendarSyncSubtitle": "Verifiche e compiti appaiono automaticamente in un calendario „Scuola“ e restano aggiornati. Disattivare lo elimina.",
+  "phoneCalendarName": "Scuola (dreg-client)",
+  "phoneCalendarDenied": "Serve il permesso per il calendario."
 }

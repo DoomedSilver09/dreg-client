@@ -457,5 +457,12 @@
   "messageDiscard": "Discard this draft?",
   "messageDiscardYes": "Discard",
   "messageRecipientsCount": "{count, plural, =1{1 recipient} other{{count} recipients}}",
-  "messageReplies": "{count, plural, =0{No replies yet} =1{1 reply} other{{count} replies}}"
+  "messageReplies": "{count, plural, =0{No replies yet} =1{1 reply} other{{count} replies}}",
+  "messageAttachFile": "Add file",
+  "messageFileTooBig": "The file is too big (20 MB at most).",
+  "messageUploadFailed": "Upload failed ({reason}).",
+  "phoneCalendarSync": "Add to the phone calendar",
+  "phoneCalendarSyncSubtitle": "Tests and homework appear automatically in a separate \"School\" calendar and stay up to date. Turning it off deletes it.",
+  "phoneCalendarName": "School (dreg-client)",
+  "phoneCalendarDenied": "This needs the calendar permission."
 }
