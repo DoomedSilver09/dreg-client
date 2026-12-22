@@ -1,3 +1,4 @@
+import '../../core/format.dart';
 import '../dashboard/dashboard_models.dart';
 import '../grades/grade_models.dart';
 import '../notifications/server_notifications.dart';
@@ -24,8 +25,12 @@ class SyncOutcome {
   const SyncOutcome({
     required this.fresh,
     required this.checkedGrades,
+    this.reminders = const [],
     this.error,
   });
+
+  /// Tests tomorrow, each reminded once (not counted as news).
+  final List<NewsItem> reminders;
 
   /// New since the last sync.
   final List<NewsItem> fresh;
@@ -45,6 +50,7 @@ Future<SyncOutcome> runSync({
   required SeenStore seen,
   required bool gradesDue,
   required DateTime now,
+  int? remindTestsAt,
 }) async {
   Object? error;
   var loaded = 0;
@@ -78,8 +84,34 @@ Future<SyncOutcome> runSync({
     },
     now: now,
   );
+  final reminders = <NewsItem>[];
+  if (remindTestsAt != null && upcoming != null && now.hour >= remindTestsAt) {
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    for (final day in upcoming) {
+      if (!isSameDay(day.date, tomorrow)) continue;
+      for (final i in day.items) {
+        if (!i.isTest || i.checked) continue;
+        final key =
+            'r:${i.type.name}:${i.id}:${tomorrow.year}-${tomorrow.month}-${tomorrow.day}';
+        if (await seen.markOnce(key)) {
+          reminders.add(
+            NewsItem(
+              key: key,
+              kind: NewsKind.reminder,
+              text: i.title,
+              subject: i.subject,
+              detail: i.subtitle,
+              due: day.date,
+              route: '/dashboard',
+            ),
+          );
+        }
+      }
+    }
+  }
   return SyncOutcome(
     fresh: fresh,
+    reminders: reminders,
     checkedGrades: grades != null,
     error: loaded == 0 ? error : null,
   );

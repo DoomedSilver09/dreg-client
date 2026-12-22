@@ -44,6 +44,20 @@ class SeenStore {
 
   bool contains(String key) => _load().containsKey(key);
 
+  String get _kReminded => 'sync.reminded.$_id';
+
+  /// True the first time [key] is asked for (reminders are sent once).
+  Future<bool> markOnce(String key) async {
+    final done = _prefs.getStringList(_kReminded) ?? const [];
+    if (done.contains(key)) return false;
+    final next = [...done, key];
+    await _prefs.setStringList(
+      _kReminded,
+      next.length > 100 ? next.sublist(next.length - 100) : next,
+    );
+    return true;
+  }
+
   /// When each item was first seen; null for items that already existed at
   /// the baseline (their real age is unknown).
   Map<String, DateTime?> firstSeen() => {

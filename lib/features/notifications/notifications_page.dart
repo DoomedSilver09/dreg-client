@@ -54,14 +54,63 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 }
 
-class _Feed extends StatelessWidget {
+/// Filter chips of the news page.
+enum NewsFilter { all, grades, school, messages, absences }
+
+bool newsFilterMatches(NewsFilter f, NewsKind k) => switch (f) {
+  NewsFilter.all => true,
+  NewsFilter.grades => k == NewsKind.grade || k == NewsKind.observation,
+  NewsFilter.school =>
+    k == NewsKind.test || k == NewsKind.homework || k == NewsKind.reminder,
+  NewsFilter.messages => k == NewsKind.message || k == NewsKind.other,
+  NewsFilter.absences => k == NewsKind.absence,
+};
+
+class _Feed extends StatefulWidget {
   const _Feed({required this.entries});
 
   final List<FeedEntry> entries;
 
   @override
+  State<_Feed> createState() => _FeedState();
+}
+
+class _FeedState extends State<_Feed> {
+  NewsFilter _filter = NewsFilter.all;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final entries = [
+      for (final e in widget.entries)
+        if (newsFilterMatches(_filter, e.item.kind)) e,
+    ];
+    final chips = MaxWidth(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Row(
+          children: [
+            for (final f in NewsFilter.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  key: Key('news.filter.${f.name}'),
+                  label: Text(switch (f) {
+                    NewsFilter.all => l10n.newsFilterAll,
+                    NewsFilter.grades => l10n.newsFilterGrades,
+                    NewsFilter.school => l10n.newsFilterSchool,
+                    NewsFilter.messages => l10n.newsFilterMessages,
+                    NewsFilter.absences => l10n.newsFilterAbsences,
+                  }),
+                  selected: _filter == f,
+                  onSelected: (_) => setState(() => _filter = f),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
     final theme = Theme.of(context);
     final note = Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -75,6 +124,7 @@ class _Feed extends StatelessWidget {
     if (entries.isEmpty) {
       return ListView(
         children: [
+          if (widget.entries.isNotEmpty) chips,
           SizedBox(
             height: 260,
             child: EmptyView(
@@ -86,7 +136,7 @@ class _Feed extends StatelessWidget {
         ],
       );
     }
-    final children = <Widget>[];
+    final children = <Widget>[chips];
     DateTime? day;
     for (final e in entries) {
       if (day == null || !isSameDay(day, e.time)) {
@@ -144,6 +194,7 @@ class _EntryTile extends StatelessWidget {
         Icons.event_busy_outlined,
         scheme.surfaceContainerHighest,
       ),
+      NewsKind.reminder => (Icons.alarm, scheme.errorContainer),
       NewsKind.other => (
         Icons.notifications_none,
         scheme.surfaceContainerHighest,

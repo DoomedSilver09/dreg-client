@@ -8,6 +8,7 @@ import '../../core/widgets/async_body.dart';
 import '../../l10n/app_localizations.dart';
 import '../calculator/grade_chart.dart';
 import 'grade_math.dart';
+import '../subjects/subject_looks.dart';
 import 'grade_models.dart';
 import 'grades_page.dart';
 import 'grades_providers.dart';
@@ -34,6 +35,13 @@ class SubjectPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(name ?? l10n.navGrades),
         actions: [
+          if (name case final n?)
+            IconButton(
+              key: const Key('subject.look'),
+              tooltip: l10n.subjectCustomize,
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () => editSubjectLook(context, ref, n),
+            ),
           IconButton(
             tooltip: l10n.calculatorTitle,
             icon: const Icon(Icons.calculate_outlined),

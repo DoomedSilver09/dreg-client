@@ -35,16 +35,34 @@ abstract final class AppTheme {
   /// Corner radius of cards and sheets in the designed looks.
   static const radius = 20.0;
 
-  static ThemeData light([AppDesign design = AppDesign.classic]) =>
-      _build(_scheme(design, Brightness.light), design);
+  static ThemeData light([
+    AppDesign design = AppDesign.classic,
+    Color? accent,
+  ]) => _build(_accented(_scheme(design, Brightness.light), accent), design);
+
+  /// The user's accent replaces the primary colours, the design keeps its
+  /// surfaces and art.
+  static ColorScheme _accented(ColorScheme s, Color? accent) {
+    if (accent == null) return s;
+    final a = ColorScheme.fromSeed(seedColor: accent, brightness: s.brightness);
+    return s.copyWith(
+      primary: a.primary,
+      onPrimary: a.onPrimary,
+      primaryContainer: a.primaryContainer,
+      onPrimaryContainer: a.onPrimaryContainer,
+      inversePrimary: a.inversePrimary,
+      surfaceTint: a.surfaceTint,
+    );
+  }
 
   /// [amoled] turns all background surfaces pure black (saves power on
   /// OLED screens) while keeping cards and sheets slightly lifted.
   static ThemeData dark({
     bool amoled = false,
     AppDesign design = AppDesign.classic,
+    Color? accent,
   }) {
-    var scheme = _scheme(design, Brightness.dark);
+    var scheme = _accented(_scheme(design, Brightness.dark), accent);
     if (amoled) {
       scheme = scheme.copyWith(
         surface: Colors.black,

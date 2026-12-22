@@ -39,6 +39,20 @@ class SettingsPage extends ConsumerWidget {
               onTap: () => _pickDesign(context, ref, settings.design),
             ),
             ListTile(
+              key: const Key('settings.accent'),
+              leading: Icon(
+                Icons.circle,
+                color: settings.accent == null
+                    ? Theme.of(context).colorScheme.primary
+                    : Color(settings.accent!),
+              ),
+              title: Text(l10n.settingsAccent),
+              subtitle: Text(
+                settings.accent == null ? l10n.accentDesign : l10n.accentOwn,
+              ),
+              onTap: () => _pickAccent(context, ref, settings.accent),
+            ),
+            ListTile(
               leading: const Icon(Icons.brightness_6_outlined),
               title: Text(l10n.settingsTheme),
             ),
@@ -295,6 +309,56 @@ String _designName(AppLocalizations l10n, DesignChoice d) => switch (d) {
   DesignChoice.zion => l10n.designZion,
   DesignChoice.classic => l10n.designClassic,
 };
+
+Future<void> _pickAccent(
+  BuildContext context,
+  WidgetRef ref,
+  int? current,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final scheme = Theme.of(context).colorScheme;
+  // -1: the design's own colours.
+  final picked = await showDialog<int>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.settingsAccent),
+      content: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final c in [null, ...AppSettings.accents])
+            InkResponse(
+              key: Key('accent.${c ?? 'design'}'),
+              onTap: () => Navigator.pop(context, c ?? -1),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c == null ? scheme.surfaceContainerHighest : Color(c),
+                  border: Border.all(
+                    color: current == c ? scheme.onSurface : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+                child: c == null
+                    ? Tooltip(
+                        message: l10n.accentDesign,
+                        child: const Icon(Icons.auto_awesome_outlined),
+                      )
+                    : null,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (picked != null) {
+    await ref
+        .read(settingsProvider.notifier)
+        .setAccent(picked == -1 ? null : picked);
+  }
+}
 
 Future<void> _pickDesign(
   BuildContext context,

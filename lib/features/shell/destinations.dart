@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../absences/absences_page.dart';
 import '../calculator/calculator_page.dart';
+import '../certificate/certificate.dart';
 import '../calendar/calendar_page.dart';
 import '../dashboard/dashboard_page.dart';
 import '../grades/grades_page.dart';
@@ -78,6 +79,13 @@ final appDestinations = <AppDestination>[
     selectedIcon: Icons.notifications,
     label: (l) => l.navNotifications,
     page: const NotificationsPage(),
+  ),
+  AppDestination(
+    path: '/certificate',
+    icon: Icons.workspace_premium_outlined,
+    selectedIcon: Icons.workspace_premium,
+    label: (l) => l.navCertificate,
+    page: const CertificatePage(),
   ),
   AppDestination(
     path: '/calculator',

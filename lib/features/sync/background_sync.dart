@@ -238,6 +238,7 @@ Future<void> checkSavedAccount({
                 backgroundGradesEvery,
         },
         now: now,
+        remindTestsAt: settings.notify ? settings.testReminderHour : null,
       );
       if (outcome.checkedGrades) {
         await prefs.setInt(
@@ -249,7 +250,10 @@ Future<void> checkSavedAccount({
         await widgets(transport, days);
       }
       if (!settings.notify) return;
-      final wanted = outcome.fresh.where((i) => i.wantedBy(settings)).toList();
+      final wanted = [
+        ...outcome.fresh.where((i) => i.wantedBy(settings)),
+        ...outcome.reminders,
+      ];
       if (wanted.isEmpty) return;
       await sink.show(
         wanted,

@@ -188,6 +188,7 @@ class FixtureTransport implements ApiTransport {
   @override
   Future<String> getText(String path) async {
     if (path == '' || path == '/') return _load('home.html');
+    if (path == 'student/certificate') return _load('certificate.html');
     if (path == 'logout') return '';
     throw ApiException('No demo data for this page', path: path);
   }

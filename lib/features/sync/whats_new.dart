@@ -4,7 +4,18 @@ import '../grades/grade_models.dart';
 import '../notifications/server_notifications.dart';
 import 'sync_settings.dart';
 
-enum NewsKind { grade, observation, test, homework, message, absence, other }
+enum NewsKind {
+  grade,
+  observation,
+  test,
+  homework,
+  message,
+  absence,
+
+  /// The app's own reminder: a test tomorrow (not something new).
+  reminder,
+  other,
+}
 
 /// Something a teacher or the school entered, as found during a sync.
 class NewsItem {
@@ -48,7 +59,7 @@ class NewsItem {
     NewsKind.test || NewsKind.homework => s.homework,
     NewsKind.message => s.messages,
     NewsKind.absence => s.absences,
-    NewsKind.other => true,
+    NewsKind.reminder || NewsKind.other => true,
   };
 }
 

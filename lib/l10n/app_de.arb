@@ -669,5 +669,90 @@
       }
     }
   },
-  "updateNow": "Aktualisieren"
+  "updateNow": "Aktualisieren",
+  "settingsAccent": "Akzentfarbe",
+  "accentDesign": "Farben des Designs",
+  "accentOwn": "Eigene Farbe",
+  "navCertificate": "Zeugnis",
+  "certificateEmpty": "Noch kein Zeugnis veröffentlicht.",
+  "exportTooltip": "Exportieren",
+  "exportPdf": "Als PDF exportieren",
+  "exportCsv": "Als CSV (Tabelle) exportieren",
+  "exportSubject": "Fach",
+  "exportDate": "Datum",
+  "exportType": "Art",
+  "exportGrade": "Note",
+  "exportWeight": "Gewichtung",
+  "exportDescription": "Beschreibung",
+  "exportEntered": "Eingetragen",
+  "exportCancelled": "Gestrichen",
+  "exportCount": "Noten",
+  "exportAverage": "Durchschnitt",
+  "exportFailed": "Export fehlgeschlagen.",
+  "exportTitle": "Noten {semester}. Semester",
+  "@exportTitle": {
+    "placeholders": {
+      "semester": {
+        "type": "int"
+      }
+    }
+  },
+  "exportFooter": "Erstellt am {date} mit dreg-client (inoffiziell)",
+  "@exportFooter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSaved": "Gespeichert: {path}",
+  "@exportSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "newsFilterAll": "Alle",
+  "newsFilterGrades": "Noten",
+  "newsFilterSchool": "Aufgaben & Prüfungen",
+  "newsFilterMessages": "Mitteilungen",
+  "newsFilterAbsences": "Absenzen",
+  "notifyTestTomorrow": "Morgen: Prüfung",
+  "notifyTestTomorrowIn": "Morgen: Prüfung in {subject}",
+  "@notifyTestTomorrowIn": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "syncTestReminder": "Erinnerung vor Prüfungen",
+  "syncTestReminderOff": "Aus",
+  "syncTestReminderOffShort": "Aus",
+  "syncTestReminderAt": "Am Abend davor ab {time}",
+  "@syncTestReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "studyPlanTitle": "Heute lernen",
+  "studyPlanItem": "{title} · {days, plural, =1{morgen} other{in {days} Tagen}}",
+  "@studyPlanItem": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectCustomize": "Fach anpassen",
+  "subjectShort": "Kürzel",
+  "subjectColor": "Farbe",
+  "subjectFocus": "Fokusfach",
+  "subjectFocusSubtitle": "Steht oben und bekommt mehr Lerntage"
 }

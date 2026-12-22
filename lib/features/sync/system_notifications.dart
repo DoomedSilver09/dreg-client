@@ -69,6 +69,10 @@ String notificationRoute(String route, NotifyAccount? account) {
       subject == null ? l10n.notifyTest : l10n.notifyTestIn(subject),
     NewsKind.homework =>
       subject == null ? l10n.notifyHomework : l10n.notifyHomeworkIn(subject),
+    NewsKind.reminder =>
+      subject == null
+          ? l10n.notifyTestTomorrow
+          : l10n.notifyTestTomorrowIn(subject),
     NewsKind.message => l10n.notifyMessage,
     NewsKind.absence => l10n.notifyAbsence,
     NewsKind.other => hideDetails ? l10n.notifyOther : item.text,

@@ -62,6 +62,7 @@ class FakeSchool implements ApiTransport {
     if (path == '') {
       return loadFixture(_user == 'anna' ? 'home_teacher.html' : 'home.html');
     }
+    if (path == 'student/certificate') return loadFixture('certificate.html');
     return '';
   }
 

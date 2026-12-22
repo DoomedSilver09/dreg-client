@@ -20,7 +20,26 @@ class AppSettings {
     this.updateCheck = true,
     this.noticeAccepted = false,
     this.design = DesignChoice.auto,
+    this.accent,
   });
+
+  /// ARGB of the user's accent colour; null keeps the design's own.
+  final int? accent;
+
+  static const accents = [
+    0xFF0B6E79,
+    0xFF1565C0,
+    0xFF3949AB,
+    0xFF6A1B9A,
+    0xFFAD1457,
+    0xFFC62828,
+    0xFFE65100,
+    0xFF8C6A1C,
+    0xFF2E7D32,
+    0xFF00838F,
+    0xFF455A64,
+    0xFF5D4037,
+  ];
 
   final DesignChoice design;
 
@@ -55,6 +74,7 @@ class AppSettings {
     bool? updateCheck,
     bool? noticeAccepted,
     DesignChoice? design,
+    int? Function()? accent,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     amoled: amoled ?? this.amoled,
@@ -62,6 +82,7 @@ class AppSettings {
     updateCheck: updateCheck ?? this.updateCheck,
     noticeAccepted: noticeAccepted ?? this.noticeAccepted,
     design: design ?? this.design,
+    accent: accent != null ? accent() : this.accent,
   );
 }
 
@@ -72,6 +93,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kUpdateCheck = 'settings.updateCheck';
   static const _kNotice = 'settings.noticeAccepted';
   static const _kDesign = 'settings.design';
+  static const _kAccent = 'settings.accent';
 
   @override
   AppSettings build() {
@@ -88,6 +110,7 @@ class SettingsController extends Notifier<AppSettings> {
       design:
           DesignChoice.values.asNameMap()[p.getString(_kDesign)] ??
           DesignChoice.auto,
+      accent: p.getInt(_kAccent),
     );
   }
 
@@ -121,6 +144,15 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDesign(DesignChoice value) async {
     state = state.copyWith(design: value);
     await _p.setString(_kDesign, value.name);
+  }
+
+  Future<void> setAccent(int? value) async {
+    state = state.copyWith(accent: () => value);
+    if (value == null) {
+      await _p.remove(_kAccent);
+    } else {
+      await _p.setInt(_kAccent, value);
+    }
   }
 
   Future<void> acceptNotice() async {

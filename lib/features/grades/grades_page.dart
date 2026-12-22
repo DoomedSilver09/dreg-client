@@ -7,7 +7,9 @@ import '../../l10n/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import '../calculator/calculator_math.dart';
 import '../calculator/simulations.dart';
+import '../subjects/subject_looks.dart';
 import 'grade_math.dart';
+import 'grades_export.dart';
 import 'grade_models.dart';
 import 'grades_providers.dart';
 
@@ -22,6 +24,32 @@ class GradesPage extends ConsumerWidget {
 
     return PageScaffold(
       title: l10n.navGrades,
+      actions: [
+        if (overview.value case final o?)
+          PopupMenuButton<ExportFormat>(
+            key: const Key('grades.export'),
+            tooltip: l10n.exportTooltip,
+            icon: const Icon(Icons.ios_share),
+            onSelected: (f) =>
+                exportGrades(context, ref, o, semester: semester, format: f),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: ExportFormat.pdf,
+                child: ListTile(
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: Text(l10n.exportPdf),
+                ),
+              ),
+              PopupMenuItem(
+                value: ExportFormat.csv,
+                child: ListTile(
+                  leading: const Icon(Icons.table_chart_outlined),
+                  title: Text(l10n.exportCsv),
+                ),
+              ),
+            ],
+          ),
+      ],
       body: Column(
         children: [
           const SemesterSwitch(),
@@ -93,6 +121,13 @@ class _SubjectList extends ConsumerWidget {
               simulated.containsKey(s.id) ? simulated[s.id] : averages[s.id],
           ]);
     final graded = overview.subjects.where((s) => s.grades.isNotEmpty).length;
+    final looks = ref.watch(subjectLooksProvider);
+    bool focus(SubjectGrades s) => looks[s.name]?.focus ?? false;
+    // Focus subjects first, otherwise the server's order.
+    final subjects = [
+      ...overview.subjects.where(focus),
+      ...overview.subjects.where((s) => !focus(s)),
+    ];
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -138,12 +173,27 @@ class _SubjectList extends ConsumerWidget {
               text: l10n.gradesEmpty,
             ),
           ),
-        for (final s in overview.subjects)
+        for (final s in subjects)
           MaxWidth(
             child: Card(
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: ListTile(
-                title: Text(s.name),
+                leading: SubjectAvatar(subject: s.name),
+                title: Row(
+                  children: [
+                    Flexible(child: Text(s.name)),
+                    if (focus(s)) ...[
+                      const SizedBox(width: 6),
+                      Icon(
+                        Icons.star_rounded,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.tertiary,
+                        semanticLabel: l10n.subjectFocus,
+                      ),
+                    ],
+                  ],
+                ),
+                onLongPress: () => editSubjectLook(context, ref, s.name),
                 subtitle: s.grades.isEmpty
                     ? Text(l10n.gradesNone)
                     : Padding(

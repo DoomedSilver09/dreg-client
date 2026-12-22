@@ -99,6 +99,35 @@ class SyncSettingsSection extends ConsumerWidget {
               ? (v) => set((s) => s.copyWith(hideDetails: v))
               : null,
         ),
+        ListTile(
+          key: const Key('sync.testReminder'),
+          enabled: s.notify,
+          leading: const Icon(Icons.alarm),
+          title: Text(l10n.syncTestReminder),
+          subtitle: Text(
+            s.testReminderHour == null
+                ? l10n.syncTestReminderOff
+                : l10n.syncTestReminderAt('${s.testReminderHour}:00'),
+          ),
+          trailing: DropdownButton<int>(
+            value: s.testReminderHour ?? -1,
+            onChanged: s.notify
+                ? (h) => set(
+                    (s) =>
+                        s.copyWith(testReminderHour: () => h == -1 ? null : h),
+                  )
+                : null,
+            items: [
+              for (final h in SyncSettings.reminderHours)
+                DropdownMenuItem(
+                  value: h ?? -1,
+                  child: Text(
+                    h == null ? l10n.syncTestReminderOffShort : '$h:00',
+                  ),
+                ),
+            ],
+          ),
+        ),
         if (ref.watch(multipleAccountsProvider))
           SwitchListTile(
             key: const Key('sync.allAccounts'),

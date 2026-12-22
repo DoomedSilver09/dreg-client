@@ -16,7 +16,13 @@ class SyncSettings {
     this.hideDetails = false,
     this.background = true,
     this.allAccounts = true,
+    this.testReminderHour = 18,
   });
+
+  /// From this hour on, the evening before a test, one reminder; null off.
+  final int? testReminderHour;
+
+  static const reminderHours = [null, 16, 17, 18, 19, 20, 21];
 
   /// Automatic refresh while the app is open; 0 = off.
   final int refreshMinutes;
@@ -59,6 +65,11 @@ class SyncSettings {
       hideDetails: p.getBool('${_p}hideDetails') ?? false,
       background: p.getBool('${_p}background') ?? true,
       allAccounts: p.getBool('${_p}allAccounts') ?? true,
+      testReminderHour: switch (p.getInt('${_p}testReminderHour')) {
+        null => 18,
+        final h when reminderHours.contains(h) => h,
+        _ => null, // -1: off
+      },
     );
   }
 
@@ -72,6 +83,7 @@ class SyncSettings {
     await p.setBool('${_p}hideDetails', hideDetails);
     await p.setBool('${_p}background', background);
     await p.setBool('${_p}allAccounts', allAccounts);
+    await p.setInt('${_p}testReminderHour', testReminderHour ?? -1);
   }
 
   SyncSettings copyWith({
@@ -84,6 +96,7 @@ class SyncSettings {
     bool? hideDetails,
     bool? background,
     bool? allAccounts,
+    int? Function()? testReminderHour,
   }) => SyncSettings(
     refreshMinutes: refreshMinutes ?? this.refreshMinutes,
     notify: notify ?? this.notify,
@@ -94,6 +107,9 @@ class SyncSettings {
     hideDetails: hideDetails ?? this.hideDetails,
     background: background ?? this.background,
     allAccounts: allAccounts ?? this.allAccounts,
+    testReminderHour: testReminderHour != null
+        ? testReminderHour()
+        : this.testReminderHour,
   );
 }
 

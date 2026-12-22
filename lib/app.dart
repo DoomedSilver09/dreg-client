@@ -43,10 +43,14 @@ class DregApp extends ConsumerWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(settings.resolvedDesign),
+      theme: AppTheme.light(
+        settings.resolvedDesign,
+        settings.accent == null ? null : Color(settings.accent!),
+      ),
       darkTheme: AppTheme.dark(
         amoled: settings.amoled,
         design: settings.resolvedDesign,
+        accent: settings.accent == null ? null : Color(settings.accent!),
       ),
       themeMode: settings.themeMode,
       locale: code == null ? null : Locale(code),

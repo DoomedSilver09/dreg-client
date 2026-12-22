@@ -287,11 +287,12 @@ class SyncController extends Notifier<SyncStatus> {
           last == null ||
           now.difference(last) >= SyncSettings.backgroundInterval,
       now: now,
+      remindTestsAt: ref.read(syncSettingsProvider).testReminderHour,
     );
     // The user may have signed out meanwhile.
     if (!ref.mounted || ref.read(sessionProvider) != session) return;
     await prefs.setInt(foregroundSyncKey, now.millisecondsSinceEpoch);
-    await _notify(outcome.fresh);
+    await _notify([...outcome.fresh, ...outcome.reminders]);
     state = state.copyWith(
       running: false,
       lastSync: outcome.failed ? null : now,
