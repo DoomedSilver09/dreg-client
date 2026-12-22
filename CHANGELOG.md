@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Report card, subject looks, study plan, export, reminders
+- Report card (More → Report card): `student/certificate` shown as a list.
+- Subjects get your own colour, short name and "focus" mark (long-press a
+  subject, or the palette button on its page); focus subjects come first.
+- "Study today" on the overview: each open test 3 days and 1 day before,
+  focus subjects also 5 and 2 days before.
+- Grades export as PDF or CSV (Grades → share button).
+- Reminder the evening before a test (Settings → Refresh, from 18:00 by
+  default, once per test, never counted as news).
+- Filters on the news page: grades, homework and tests, messages, absences.
+- Accent colour of your choice on top of every design.
+
 ### One-tap updates on Android
 - "Update" (banner and Settings → Check for updates) downloads the APK from
   the GitHub release inside the app, checks its SHA-256 and opens Android's

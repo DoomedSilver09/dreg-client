@@ -215,6 +215,15 @@ with `type: "file"` and `isDownloadable: true`; use `id`, `messageId`,
 |---|---|---|---|
 | GET | `student/certificate` | – | Returns an **HTML** fragment, not JSON. |
 
+- Role: student (parents presumably the same; unconfirmed). The layout is
+  not confirmed yet: dreg-client reads headings (`h1`–`h6`), every table row
+  (`tr` → `td`/`th` cells, shown as "first cell … last cell") and the
+  remaining paragraphs; anything else is ignored. Loaded only when the page
+  is opened, not kept offline. `test/fixtures/certificate.html` is made up.
+- Subject colours, short names, focus subjects, the study plan, test
+  reminders and exports are computed on the device from the data above;
+  nothing about them is sent to the server.
+
 ## Offline copy (dreg-client only)
 
 dreg-client keeps the last answer of these read-only requests in a local

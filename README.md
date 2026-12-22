@@ -64,6 +64,9 @@ Works today:
 - Two designs: "Jordan" on phones (river, reeds and palms, teal and sand)
   and "Zion" on computers (golden city walls and towers); "Classic" is the
   plain look (Settings → Design). Each comes in light and dark.
+- Report card, grades export (PDF, CSV), "Study today" plan, a reminder
+  the evening before tests, own subject colours, short names and focus
+  subjects, filters on the news page and your own accent colour.
 - Every grade, observation and test shows when it was entered
   ("Eingetragen Mo., 2.11., 14:05").
 - Windows and Linux: keep running in the tray and start when you sign in,
